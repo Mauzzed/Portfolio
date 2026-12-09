@@ -1679,9 +1679,9 @@
                     setTimeout(() => { 
                         loadingScreen.style.display = 'none'; 
                         if (window.ScrollTrigger) ScrollTrigger.refresh();
-                        // Trigger crisp white intro flash across all 4 desk interactables so visitors see what's interactive at a glance
-                        window._introFlashStart = performance.now() + 180;
-                        window._introFlashDone = false;
+                        // Start synchronized 4-screen boot-up sequence across phone + left/mid/right monitors
+                        window._deskBootStart = performance.now() + 160;
+                        window._deskBootAllDone = false;
                     }, 500);
                 }
                 if (typeof animate === 'function') animate();
@@ -1816,10 +1816,213 @@
         const matPlant = new THREE.MeshStandardMaterial({ color: 0x15351a, roughness: 0.7 });
         const matMat = new THREE.MeshStandardMaterial({ color: 0x020202, roughness: 0.9 });
         
-        // Emissive materials
-        const matScrnLeft = new THREE.MeshStandardMaterial({ map: tWpLeft, emissiveMap: tWpLeft, emissive: 0xffffff, emissiveIntensity: 1.5, color: 0x000000, roughness: 0.1 });
-        const matScrnMid = new THREE.MeshStandardMaterial({ map: tWpMid, emissiveMap: tWpMid, emissive: 0xffffff, emissiveIntensity: 1.5, color: 0x000000, roughness: 0.1 });
-        const matScrnRight = new THREE.MeshStandardMaterial({ map: tWpRight, emissiveMap: tWpRight, emissive: 0xffffff, emissiveIntensity: 1.5, color: 0x000000, roughness: 0.1 });
+        // --- 3D MONITOR BOOT-UP SEQUENCE CANVAS GENERATORS (Left, Center, Right Monitors) ---
+        function createMonitorBootScreen(config) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 768;
+            canvas.height = 432;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, 768, 432);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+
+            const logoImg = new Image();
+            let logoReady = false;
+            if (config.logoSrc) {
+                logoImg.onload = () => { logoReady = true; };
+                logoImg.src = config.logoSrc;
+            }
+
+            return {
+                key: config.key,
+                title: config.title,
+                subtitle: config.subtitle,
+                accent: config.accent,
+                glowRgba: config.glowRgba,
+                canvas,
+                ctx,
+                tex,
+                logoImg,
+                isLogoReady: () => logoReady,
+                delay: config.delay,
+                duration: config.duration,
+                liveTex: config.liveTex,
+                swapped: false,
+                done: false
+            };
+        }
+
+        const monBootLeft = createMonitorBootScreen({
+            key: 'left',
+            title: 'BRADLEY EXHIBITIONS',
+            subtitle: 'ART & DESIGN ARCHIVE',
+            accent: '#ff4d5a',
+            glowRgba: 'rgba(255, 77, 90, 0.24)',
+            logoSrc: 'bradley_logo.svg',
+            delay: 0.18,
+            duration: 1.55,
+            liveTex: tWpLeft
+        });
+        const monBootMid = createMonitorBootScreen({
+            key: 'mid',
+            title: 'JON ACROSS TIME',
+            subtitle: 'PLAYABLE WEBGL ENGINE',
+            accent: '#00f3ff',
+            glowRgba: 'rgba(0, 243, 255, 0.22)',
+            logoSrc: '',
+            delay: 0.36,
+            duration: 1.55,
+            liveTex: tWpMid
+        });
+        const monBootRight = createMonitorBootScreen({
+            key: 'right',
+            title: 'FUSE 2025',
+            subtitle: 'INTERACTIVE EXHIBITION',
+            accent: '#fbb03b',
+            glowRgba: 'rgba(251, 176, 59, 0.24)',
+            logoSrc: (typeof texFuseHeroBase64 !== 'undefined' && texFuseHeroBase64.length > 50) ? texFuseHeroBase64 : 'fuse_hero.png',
+            delay: 0.54,
+            duration: 1.55,
+            liveTex: tWpRight
+        });
+
+        function renderMonitorBootFrame(mon, progress, wakeFrac) {
+            const ctx = mon.ctx;
+            const W = 768, H = 432;
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, W, H);
+
+            if (wakeFrac <= 0) {
+                mon.tex.needsUpdate = true;
+                return;
+            }
+
+            // Phase 1: Crisp OLED horizontal ignition line expanding from center
+            if (wakeFrac < 1) {
+                const lineW = Math.max(24, W * wakeFrac);
+                const lineH = Math.max(3, 6 * (1 - wakeFrac * 0.5));
+                ctx.save();
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = mon.accent;
+                ctx.shadowBlur = 24;
+                ctx.fillRect((W - lineW) / 2, (H - lineH) / 2, lineW, lineH);
+                ctx.restore();
+                mon.tex.needsUpdate = true;
+                return;
+            }
+
+            // Subtle OLED ambient radial glow behind brand emblem
+            const rad = ctx.createRadialGradient(W / 2, H * 0.40, 12, W / 2, H * 0.40, 260);
+            rad.addColorStop(0, mon.glowRgba);
+            rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = rad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Branded Center Emblem
+            ctx.save();
+            if (mon.isLogoReady()) {
+                const iw = mon.logoImg.naturalWidth || 1;
+                const ih = mon.logoImg.naturalHeight || 1;
+                const maxH = (mon.key === 'right') ? 132 : 112;
+                const maxW = 240;
+                const sc = Math.min(maxW / iw, maxH / ih);
+                const dw = iw * sc;
+                const dh = ih * sc;
+                ctx.shadowColor = mon.accent;
+                ctx.shadowBlur = 26;
+                ctx.drawImage(mon.logoImg, (W - dw) / 2, 146 - dh / 2, dw, dh);
+            } else if (mon.key === 'mid') {
+                // Crisp vector arcade emblem for Jon Across Time
+                ctx.strokeStyle = mon.accent;
+                ctx.lineWidth = 4;
+                ctx.shadowColor = mon.accent;
+                ctx.shadowBlur = 24;
+                ctx.beginPath();
+                ctx.arc(W / 2, 142, 46, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.moveTo(W / 2 - 14, 122);
+                ctx.lineTo(W / 2 + 22, 142);
+                ctx.lineTo(W / 2 - 14, 162);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 54px -apple-system, BlinkMacSystemFont, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(mon.key === 'left' ? 'B' : 'FUSE', W / 2, 162);
+            }
+            ctx.restore();
+
+            // Clean Title & Subtitle
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 22px "Space Mono", monospace, sans-serif';
+            ctx.fillText(mon.title, W / 2, 236);
+
+            ctx.fillStyle = 'rgba(215, 228, 245, 0.62)';
+            ctx.font = '500 13px "Space Mono", monospace, sans-serif';
+            ctx.fillText(mon.subtitle, W / 2, 260);
+
+            // Apple-style OLED Boot Progress Bar
+            const barW = 280;
+            const barH = 7;
+            const barX = (W - barW) / 2;
+            const barY = 294;
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.beginPath();
+            ctx.roundRect(barX, barY, barW, barH, 3.5);
+            ctx.fill();
+
+            if (progress > 0) {
+                const fillW = Math.max(7, barW * Math.min(1, progress));
+                const barGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+                barGrad.addColorStop(0, mon.accent);
+                barGrad.addColorStop(1, '#ffffff');
+                ctx.save();
+                ctx.fillStyle = barGrad;
+                ctx.shadowColor = mon.accent;
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, fillW, barH, 3.5);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Status percentage readout
+            const pct = Math.min(100, Math.round(progress * 100));
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.font = '500 12px "Space Mono", monospace, sans-serif';
+            ctx.fillText(pct >= 100 ? 'READY' : `BOOTING ${pct}%`, W / 2, 326);
+            ctx.textAlign = 'left';
+
+            mon.tex.needsUpdate = true;
+        }
+
+        // Emissive materials — start dark (emissiveIntensity: 0) on boot canvases until page load triggers the 4-screen boot sequence
+        const matScrnLeft = new THREE.MeshStandardMaterial({ map: monBootLeft.tex, emissiveMap: monBootLeft.tex, emissive: 0xffffff, emissiveIntensity: 0.0, color: 0x000000, roughness: 0.1 });
+        const matScrnMid = new THREE.MeshStandardMaterial({ map: monBootMid.tex, emissiveMap: monBootMid.tex, emissive: 0xffffff, emissiveIntensity: 0.0, color: 0x000000, roughness: 0.1 });
+        const matScrnRight = new THREE.MeshStandardMaterial({ map: monBootRight.tex, emissiveMap: monBootRight.tex, emissive: 0xffffff, emissiveIntensity: 0.0, color: 0x000000, roughness: 0.1 });
+        monBootLeft.mat = matScrnLeft;
+        monBootMid.mat = matScrnMid;
+        monBootRight.mat = matScrnRight;
+
+        function finalizeMonitorBoot(mon) {
+            if (!mon || mon.swapped) return;
+            mon.swapped = true;
+            mon.done = true;
+            if (mon.mat && mon.liveTex) {
+                mon.mat.map = mon.liveTex;
+                mon.mat.emissiveMap = mon.liveTex;
+                mon.mat.color.setHex(0x000000);
+                mon.mat.emissiveIntensity = 1.5;
+                mon.mat.needsUpdate = true;
+            }
+        }
         const matPoster = new THREE.MeshBasicMaterial({ map: tPoster });
 
         // --- 3D IPHONE BOOT & CASE STUDY SCREEN GENERATOR (Native 1024x2176 on 3D Screen) ---
@@ -1834,6 +2037,7 @@
         let lunarLogoImg = new Image();
         let lunarLogoLoaded = false;
         let phoneScreenMode = 'off'; // 'off', 'booting', 'active'
+        let phoneBootComplete = false;
         let phoneBootProgress = 0;
         let phoneBootStartTime = 0;
         let phoneScrollY = 0;
@@ -1842,7 +2046,13 @@
 
         lunarLogoImg.onload = () => {
             lunarLogoLoaded = true;
-            renderPhoneBootScreen(0, 'off', 0);
+            if (phoneBootComplete) {
+                renderPhoneBootScreen(1, 'active', phoneScrollY);
+            } else if (phoneScreenMode === 'booting') {
+                renderPhoneBootScreen(phoneBootProgress, 'booting', 0);
+            } else {
+                renderPhoneBootScreen(0, 'off', 0);
+            }
         };
         lunarLogoImg.src = (typeof texLunarLogoBase64 !== 'undefined' && texLunarLogoBase64.length > 50) ? texLunarLogoBase64 : 'lunar_logo_clean.png';
 
@@ -4838,13 +5048,17 @@
             if (tWpLeft)  tWpLeft.offset.y  = 0.78;
             if (tWpRight) tWpRight.offset.y = 0.70;
 
+            // If user clicks a screen while initial boot is still playing, immediately reveal its live content
+            if (monName === 'left_monitor') finalizeMonitorBoot(monBootLeft);
+            else if (monName === 'mid_monitor') finalizeMonitorBoot(monBootMid);
+            else if (monName === 'right_monitor') finalizeMonitorBoot(monBootRight);
+
             startCamTween(view.pos, view.look, monName === 'phone' ? 0.85 : 1.1);
             if (monName === 'phone') {
-                matPhoneScreen.emissiveIntensity = 1.8;
-                if (phoneScreenMode === 'off') {
-                    phoneScreenMode = 'booting';
-                    renderPhoneBootScreen(0, 'booting', 0);
-                }
+                phoneBootComplete = true;
+                phoneScreenMode = 'active';
+                matPhoneScreen.emissiveIntensity = 1.5;
+                renderPhoneBootScreen(1, 'active', 0);
                 // Preload LunarTech Academy immediately on click so it's ready the instant the zoom finishes
                 const phoneIframe = document.getElementById('monitor-live-iframe');
                 const phoneWrapper = document.getElementById('monitor-iframe-wrapper');
@@ -5104,17 +5318,19 @@
                 }, 350);
             }
 
-            // Put 3D phone screen back to sleep and reset scroll & boot timer
-            phoneScreenMode = 'off';
-            phoneBootProgress = 0;
+            // Keep 3D phone screen loaded & active on the desk (do not put back to sleep)
+            phoneBootComplete = true;
+            phoneScreenMode = 'active';
+            phoneBootProgress = 1;
             phoneBootStartTime = 0;
             phoneScrollY = 0;
             phoneScrollTargetY = 0;
             if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) {
-                matPhoneScreen.emissiveIntensity = 0.0;
+                matPhoneScreen.color.setHex(0x000000);
+                matPhoneScreen.emissiveIntensity = 1.5;
             }
             if (typeof renderPhoneBootScreen === 'function') {
-                renderPhoneBootScreen(0, 'off', 0);
+                renderPhoneBootScreen(1, 'active', 0);
             }
 
             // Tear down CSS3D monitor embeds & Unity WebGL immediately on exit
@@ -5360,81 +5576,124 @@
             const isRightHovered = (hoveredDeskMonitor && hoveredDeskMonitor.name === "right_monitor");
             const isPhoneHovered = (hoveredDeskMonitor && hoveredDeskMonitor.name === "phone");
 
-            // Intro white flash pulse across all 4 interactables (left/mid/right monitors + 3D phone) right after load
-            let introFlashPulse = 0;
-            if (!isZoomedIn && window._introFlashStart && !window._introFlashDone) {
-                const elapsedSec = (performance.now() - window._introFlashStart) / 1000;
-                const FLASH_DUR = 1.05;
-                if (elapsedSec >= 0 && elapsedSec <= FLASH_DUR) {
-                    introFlashPulse = Math.pow(Math.sin((elapsedSec / FLASH_DUR) * Math.PI), 0.72);
-                } else if (elapsedSec > FLASH_DUR) {
-                    window._introFlashDone = true;
-                    if (matScrnLeft) matScrnLeft.color.setHex(0x000000);
-                    if (matScrnMid) matScrnMid.color.setHex(0x000000);
-                    if (matScrnRight) matScrnRight.color.setHex(0x000000);
-                    if (matPhoneScreen) {
-                        matPhoneScreen.color.setHex(0x000000);
-                        if (!isPhoneHovered) {
-                            matPhoneScreen.emissiveIntensity = 0.0;
-                            phoneScreenMode = 'off';
-                            renderPhoneBootScreen(0, 'off', 0);
+            // Synchronized 4-screen OLED boot-up sequence right after page fully loads
+            // Staggered left-to-right across desk: Phone (0.00s) -> Left (0.18s) -> Center (0.36s) -> Right (0.54s)
+            const bootNow = performance.now();
+            const bootElapsed = window._deskBootStart ? (bootNow - window._deskBootStart) / 1000 : -1;
+            const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+            const updateMonitorBoot = (mon, isHovered) => {
+                if (!mon || !mon.mat) return;
+                if (isZoomedIn) return;
+                if (mon.done) {
+                    mon.mat.color.setHex(0x000000);
+                    mon.mat.emissiveIntensity = isHovered ? 2.0 : 1.5;
+                    return;
+                }
+                if (bootElapsed < mon.delay) {
+                    mon.mat.emissiveIntensity = 0.0;
+                    return;
+                }
+                const localSec = bootElapsed - mon.delay;
+                const WAKE_END = 0.14;
+                const BAR_END = 1.32;
+                const TOTAL_DUR = mon.duration; // 1.55s
+                if (localSec < WAKE_END) {
+                    const wf = Math.max(0.02, localSec / WAKE_END);
+                    renderMonitorBootFrame(mon, 0, wf);
+                    mon.mat.emissiveIntensity = 1.65 * wf;
+                } else if (localSec < BAR_END) {
+                    const rawP = (localSec - WAKE_END) / (BAR_END - WAKE_END);
+                    const easedP = easeInOutCubic(Math.min(1, Math.max(0, rawP)));
+                    renderMonitorBootFrame(mon, easedP, 1);
+                    mon.mat.emissiveIntensity = 1.65;
+                } else {
+                    if (!mon.swapped) {
+                        mon.swapped = true;
+                        if (mon.liveTex) {
+                            mon.mat.map = mon.liveTex;
+                            mon.mat.emissiveMap = mon.liveTex;
+                            mon.mat.needsUpdate = true;
                         }
                     }
-                }
-            }
-
-            // Instant emissive brightness boost on hover (+ intro white flash pulse on load)
-            if (!isZoomedIn) {
-                const flashBoost = introFlashPulse * 2.6;
-                const flashTint = introFlashPulse * 0.85;
-                if (matScrnLeft) {
-                    matScrnLeft.emissiveIntensity = (isLeftHovered ? 2.0 : 1.5) + flashBoost;
-                    if (introFlashPulse > 0) matScrnLeft.color.setRGB(flashTint, flashTint, flashTint);
-                }
-                if (matScrnMid) {
-                    matScrnMid.emissiveIntensity = (isMidHovered ? 2.0 : 1.5) + flashBoost;
-                    if (introFlashPulse > 0) matScrnMid.color.setRGB(flashTint, flashTint, flashTint);
-                }
-                if (matScrnRight) {
-                    matScrnRight.emissiveIntensity = (isRightHovered ? 2.0 : 1.5) + flashBoost;
-                    if (introFlashPulse > 0) matScrnRight.color.setRGB(flashTint, flashTint, flashTint);
-                }
-            }
-
-            // 3D Phone Screen boot-up animation: DO NOT load progress bar until zoom is complete!
-            if (introFlashPulse > 0 && !isPhoneHovered && !isZoomedIn) {
-                matPhoneScreen.emissiveIntensity = introFlashPulse * 3.0;
-                matPhoneScreen.color.setRGB(introFlashPulse, introFlashPulse, introFlashPulse);
-                if (phoneScreenMode === 'off') {
-                    phoneScreenMode = 'booting';
-                    renderPhoneBootScreen(0, 'booting', 0);
-                }
-            } else if (isPhoneHovered && !isZoomedIn) {
-                // Smoothly ramp phone screen brightness up
-                matPhoneScreen.emissiveIntensity = Math.min(1.8, matPhoneScreen.emissiveIntensity + 0.12);
-                phoneBootProgress = 0; // No progress bar yet!
-                phoneBootStartTime = 0;
-                phoneScreenMode = 'booting';
-                renderPhoneBootScreen(0, 'booting', 0);
-            } else if (!isZoomedIn) {
-                // When mouse leaves phone without zooming in, put screen smoothly to sleep
-                if (matPhoneScreen.emissiveIntensity > 0.01) {
-                    matPhoneScreen.emissiveIntensity = Math.max(0.0, matPhoneScreen.emissiveIntensity - 0.08);
-                    if (matPhoneScreen.emissiveIntensity <= 0.02) {
-                        matPhoneScreen.emissiveIntensity = 0.0;
-                        phoneBootProgress = 0;
-                        phoneBootStartTime = 0;
-                        phoneScreenMode = 'off';
-                        renderPhoneBootScreen(0, 'off', 0);
+                    const revealFrac = Math.min(1, (localSec - BAR_END) / (TOTAL_DUR - BAR_END));
+                    const bloom = Math.sin(revealFrac * Math.PI);
+                    const baseI = isHovered ? 2.0 : 1.5;
+                    mon.mat.emissiveIntensity = baseI + bloom * 0.95;
+                    const tint = bloom * 0.28;
+                    mon.mat.color.setRGB(tint, tint, tint);
+                    if (revealFrac >= 1) {
+                        mon.done = true;
+                        mon.mat.color.setHex(0x000000);
+                        mon.mat.emissiveIntensity = baseI;
                     }
                 }
+            };
+
+            updateMonitorBoot(monBootLeft, isLeftHovered);
+            updateMonitorBoot(monBootMid, isMidHovered);
+            updateMonitorBoot(monBootRight, isRightHovered);
+
+            // 3D Phone boot-up sequence on page load — once booted, STAYS LOADED permanently (no reload on hover!)
+            if (!isZoomedIn) {
+                if (phoneBootComplete) {
+                    const targetPhoneI = isPhoneHovered ? 2.0 : 1.5;
+                    matPhoneScreen.color.setHex(0x000000);
+                    matPhoneScreen.emissiveIntensity += (targetPhoneI - matPhoneScreen.emissiveIntensity) * 0.18;
+                    if (phoneScreenMode !== 'active') {
+                        phoneScreenMode = 'active';
+                        renderPhoneBootScreen(1, 'active', phoneScrollY);
+                    }
+                } else if (bootElapsed >= 0) {
+                    const PHONE_WAKE_END = 0.14;
+                    const PHONE_BAR_END = 1.30;
+                    const PHONE_TOTAL = 1.52;
+                    if (bootElapsed < PHONE_WAKE_END) {
+                        const wf = Math.max(0.02, bootElapsed / PHONE_WAKE_END);
+                        phoneScreenMode = 'booting';
+                        phoneBootProgress = 0;
+                        renderPhoneBootScreen(0, 'booting', 0);
+                        matPhoneScreen.emissiveIntensity = 1.65 * wf;
+                    } else if (bootElapsed < PHONE_BAR_END) {
+                        const rawP = (bootElapsed - PHONE_WAKE_END) / (PHONE_BAR_END - PHONE_WAKE_END);
+                        phoneBootProgress = Math.max(0.01, easeInOutCubic(Math.min(1, rawP)));
+                        phoneScreenMode = 'booting';
+                        renderPhoneBootScreen(phoneBootProgress, 'booting', 0);
+                        matPhoneScreen.emissiveIntensity = 1.65;
+                    } else {
+                        if (phoneScreenMode !== 'active') {
+                            phoneScreenMode = 'active';
+                            phoneBootProgress = 1;
+                            renderPhoneBootScreen(1, 'active', 0);
+                        }
+                        const revealFrac = Math.min(1, (bootElapsed - PHONE_BAR_END) / (PHONE_TOTAL - PHONE_BAR_END));
+                        const bloom = Math.sin(revealFrac * Math.PI);
+                        const baseI = isPhoneHovered ? 2.0 : 1.5;
+                        matPhoneScreen.emissiveIntensity = baseI + bloom * 0.9;
+                        const tint = bloom * 0.25;
+                        matPhoneScreen.color.setRGB(tint, tint, tint);
+                        if (revealFrac >= 1) {
+                            phoneBootComplete = true;
+                            matPhoneScreen.color.setHex(0x000000);
+                            matPhoneScreen.emissiveIntensity = baseI;
+                        }
+                    }
+                } else {
+                    matPhoneScreen.emissiveIntensity = 0.0;
+                }
             } else if (isZoomedIn && activeCaseStudyId === 'lunartech' && !isGlitchTriggered) {
-                // Keep clean LunarTech OLED mark on the 3D phone while zooming in (no disappearing loading bar)
-                matPhoneScreen.emissiveIntensity = 1.8;
-                phoneBootProgress = 0;
-                phoneBootStartTime = 0;
-                phoneScreenMode = 'booting';
-                renderPhoneBootScreen(0, 'booting', 0);
+                // Keep loaded active screen visible on the 3D phone while zooming in
+                phoneBootComplete = true;
+                matPhoneScreen.color.setHex(0x000000);
+                matPhoneScreen.emissiveIntensity = 1.5;
+                if (phoneScreenMode !== 'active') {
+                    phoneScreenMode = 'active';
+                    renderPhoneBootScreen(1, 'active', 0);
+                }
+            }
+
+            if (phoneBootComplete && monBootLeft.done && monBootMid.done && monBootRight.done) {
+                window._deskBootAllDone = true;
             }
 
             // Smooth 60fps passive-scrolling textures on left/right desk monitors (CSS3D planes kept hidden)
@@ -5445,8 +5704,8 @@
             divCSSRight.style.display = 'none';
             if (!isZoomedIn) {
                 const pingpong = (Math.sin(time * 0.35) + 1) * 0.5;
-                if (tWpLeft && !isLeftHovered)  tWpLeft.offset.y  = 0.75 - pingpong * 0.75;
-                if (tWpRight && !isRightHovered) tWpRight.offset.y = 0.75 - pingpong * 0.75;
+                if (tWpLeft && monBootLeft.swapped && !isLeftHovered)  tWpLeft.offset.y  = 0.75 - pingpong * 0.75;
+                if (tWpRight && monBootRight.swapped && !isRightHovered) tWpRight.offset.y = 0.75 - pingpong * 0.75;
             } else if (!isGlitchTriggered) {
                 if (tWpLeft)  tWpLeft.offset.y  = 0.75;
                 if (tWpRight) tWpRight.offset.y = 0.75;
@@ -5512,9 +5771,7 @@
                         wrapper.style.opacity = '1';
                         setTimeout(() => {
                             if (isZoomedIn && activeCaseStudyId === 'lunartech') {
-                                phoneScreenMode = 'off';
-                                renderPhoneBootScreen(0, 'off', 0);
-                                if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) matPhoneScreen.emissiveIntensity = 0.0;
+                                if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) matPhoneScreen.emissiveIntensity = 0.25;
                             }
                         }, 280);
                     };
