@@ -96,67 +96,39 @@
         body { margin: 0; overflow-x: hidden; background-color: #05070e; font-family: 'Inter', sans-serif; }
         canvas { display: block; }
 
-        /* Fast Intro Curtain — stays up ONLY while room textures load, then snaps bar to 100% and reveals */
-        #site-intro-curtain {
-            position: fixed;
-            inset: 0;
+        /* Original Loading Screen — finishes the frame the room finishes loading */
+        #loading {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: #000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; font-size: 1.5rem; letter-spacing: 2px;
             z-index: 9999;
-            background-color: #05070e;
-            background-image: radial-gradient(ellipse at 50% 42%, rgba(42, 18, 84, 0.48) 0%, rgba(5, 7, 14, 0.96) 66%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 24px;
-            opacity: 1;
-            transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: opacity;
+            transition: opacity 0.22s ease;
         }
-        #site-intro-curtain.curtain-out {
-            opacity: 0;
-            pointer-events: none;
-        }
-        .intro-eyebrow {
-            font-family: 'Space Mono', monospace;
-            font-size: 10.5px;
-            letter-spacing: 0.24em;
-            text-transform: uppercase;
-            color: #7ee8ff;
-            margin-bottom: 14px;
-        }
-        .intro-name {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: clamp(1.65rem, 3.2vw, 2.45rem);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: #ffffff;
-            margin: 0 0 8px 0;
-        }
-        .intro-role {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 0.92rem;
-            color: rgba(195, 215, 232, 0.68);
-            margin: 0 0 28px 0;
-        }
-        .intro-bar-track {
-            width: 196px;
-            height: 2px;
-            background: rgba(145, 215, 240, 0.16);
-            border-radius: 2px;
+        #loading-bar-container {
+            width: 300px;
+            height: 10px;
+            background: #222;
+            margin-top: 20px;
+            border-radius: 5px;
             overflow: hidden;
+            border: 1px solid #444;
         }
-        #intro-bar-fill {
-            width: 10%;
+        #loading-bar {
+            width: 0%;
             height: 100%;
-            background: linear-gradient(90deg, #7ee8ff 0%, #c084fc 100%);
-            box-shadow: 0 0 12px rgba(126, 232, 255, 0.75);
-            transition: width 0.16s ease-out;
+            background: #00ffcc;
+            transition: width 0.08s ease;
         }
-        #intro-bar-fill.bar-snap {
+        #loading-bar.bar-snap {
             width: 100% !important;
-            transition: width 0.055s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 0 18px rgba(126, 232, 255, 1), 0 0 30px rgba(192, 132, 252, 0.9);
+            transition: width 0.05s ease-out;
+        }
+        #loading-text {
+            margin-top: 10px;
+            font-size: 1rem;
+            color: #888;
         }
 
         /* Valentin Chevalier Scroll-Lock Pinned Section Styles */
@@ -1080,11 +1052,10 @@
         }
     </style>
 <body>
-    <div id="site-intro-curtain" aria-label="Loading Sean Forrester Portfolio">
-        <div class="intro-eyebrow">PORTFOLIO // 2026</div>
-        <div class="intro-name">Sean Forrester</div>
-        <div class="intro-role">UI/UX Designer &amp; Interactive Developer</div>
-        <div class="intro-bar-track"><div id="intro-bar-fill"></div></div>
+    <div id="loading">
+        <div style="margin-bottom: 15px;">BUILDING HIGH FIDELITY ENVIRONMENT...</div>
+        <div id="loading-bar-container"><div id="loading-bar"></div></div>
+        <div id="loading-text">0%</div>
     </div>
 
     <!-- 3D Hero Section Canvas Container (Pinned underneath WebGL organic dissolve transition) -->
@@ -1710,7 +1681,7 @@
         window.loadingManager = loadingManager;
 
         let _introRevealed = false;
-        let _introBarPct = 10;
+        let _introBarPct = 0;
         let _spineInited = false;
         function ensureSpineInit() {
             if (_spineInited) return;
@@ -1722,9 +1693,11 @@
 
         function setIntroBarPct(pct) {
             if (_introRevealed) return;
-            _introBarPct = Math.max(_introBarPct, Math.min(86, pct));
-            const fill = document.getElementById('intro-bar-fill');
-            if (fill) fill.style.width = _introBarPct + '%';
+            _introBarPct = Math.max(_introBarPct, Math.min(92, pct));
+            const bar = document.getElementById('loading-bar');
+            const txt = document.getElementById('loading-text');
+            if (bar) bar.style.width = _introBarPct + '%';
+            if (txt) txt.innerText = _introBarPct + '%';
         }
 
         function revealSiteFromCurtain() {
@@ -1743,18 +1716,21 @@
                 } catch (e) {}
             }
 
-            // Snap the loading bar immediately to 100%, then lift the curtain the very next instant
-            const fill = document.getElementById('intro-bar-fill');
-            if (fill) {
-                fill.classList.add('bar-snap');
-                fill.style.width = '100%';
+            // Snap the original loading bar straight to 100%, then fade out immediately once the room is loaded
+            const bar = document.getElementById('loading-bar');
+            const txt = document.getElementById('loading-text');
+            if (bar) {
+                bar.classList.add('bar-snap');
+                bar.style.width = '100%';
             }
+            if (txt) txt.innerText = '100%';
 
             setTimeout(() => {
-                const curtain = document.getElementById('site-intro-curtain');
-                if (curtain) {
-                    curtain.classList.add('curtain-out');
-                    setTimeout(() => { curtain.style.display = 'none'; }, 200);
+                const loadingScreen = document.getElementById('loading');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    loadingScreen.style.pointerEvents = 'none';
+                    setTimeout(() => { loadingScreen.style.display = 'none'; }, 240);
                 }
                 if (!window._deskBootStart) {
                     window._deskBootStart = performance.now() + 30;
@@ -1768,7 +1744,7 @@
 
         loadingManager.onProgress = function(url, itemsLoaded, itemsTotal) {
             if (itemsTotal > 0) {
-                setIntroBarPct(Math.round(14 + (itemsLoaded / itemsTotal) * 72));
+                setIntroBarPct(Math.round((itemsLoaded / itemsTotal) * 90));
             }
         };
 
@@ -1778,26 +1754,11 @@
 
         // Safety fallback so visitors are never held back even on slow/offline connections
         window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => setIntroBarPct(36), 60);
             setTimeout(revealSiteFromCurtain, 2200);
         });
 
-        function animatePropEntrance(obj) {
-            if (!obj || !window._introRevealed) return;
-            const tx = obj.scale.x, ty = obj.scale.y, tz = obj.scale.z;
-            const start = performance.now();
-            const dur = 220;
-            obj.scale.set(tx * 0.90, ty * 0.90, tz * 0.90);
-            function step(now) {
-                const t = Math.min(1, (now - start) / dur);
-                const ease = 1 - Math.pow(1 - t, 3);
-                const s = 0.90 + 0.10 * ease;
-                obj.scale.set(tx * s, ty * s, tz * s);
-                if (t < 1) requestAnimationFrame(step);
-                else obj.scale.set(tx, ty, tz);
-            }
-            requestAnimationFrame(step);
-        }
+        // Props always load directly at their full final size (no small-to-big pop-in scaling)
+        function animatePropEntrance() {}
 
         function initScene() {
         window.onerror = function(msg, url, lineNo, columnNo, error) {
