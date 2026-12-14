@@ -93,8 +93,67 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Faustina:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body { margin: 0; overflow-x: hidden; background-color: #000; font-family: 'Inter', sans-serif; }
+        body { margin: 0; overflow-x: hidden; background-color: #05070e; font-family: 'Inter', sans-serif; }
         canvas { display: block; }
+
+        /* Quick Editorial Intro Curtain — stays up ONLY until 3D room textures & props finish loading */
+        #site-intro-curtain {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(ellipse at 50% 42%, rgba(42, 18, 84, 0.42) 0%, #05070e 66%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        #site-intro-curtain.curtain-out {
+            opacity: 0;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+        .intro-eyebrow {
+            font-family: 'Space Mono', monospace;
+            font-size: 10.5px;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #7ee8ff;
+            margin-bottom: 14px;
+        }
+        .intro-name {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin: 0 0 8px 0;
+        }
+        .intro-role {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.92rem;
+            color: rgba(195, 215, 232, 0.68);
+            margin: 0 0 28px 0;
+        }
+        .intro-bar-track {
+            width: 196px;
+            height: 2px;
+            background: rgba(145, 215, 240, 0.16);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        #intro-bar-fill {
+            width: 12%;
+            height: 100%;
+            background: linear-gradient(90deg, #7ee8ff 0%, #c084fc 100%);
+            box-shadow: 0 0 12px rgba(126, 232, 255, 0.75);
+            transition: width 0.14s ease-out;
+        }
 
         /* Valentin Chevalier Scroll-Lock Pinned Section Styles */
         .showcase-pinned-section {
@@ -1024,6 +1083,13 @@
         }
     </style>
 <body>
+    <div id="site-intro-curtain" aria-label="Loading Sean Forrester Portfolio">
+        <div class="intro-eyebrow">PORTFOLIO // 2026</div>
+        <div class="intro-name">Sean Forrester</div>
+        <div class="intro-role">UI/UX Designer &amp; Interactive Developer</div>
+        <div class="intro-bar-track"><div id="intro-bar-fill"></div></div>
+    </div>
+
     <!-- 3D Hero Section Canvas Container (Pinned underneath WebGL organic dissolve transition) -->
     <div id="canvas-container" style="position: sticky; top: 0; width: 100vw; height: 100vh; background: #000; z-index: 1;"></div>
 
@@ -1666,14 +1732,37 @@
         const loadingManager = new THREE.LoadingManager();
         window.loadingManager = loadingManager;
 
-        function startDeskBootSequence() {
-            if (window._deskBootStart) return;
-            window._deskBootStart = performance.now() + 120;
-            window._deskBootAllDone = false;
+        let _introRevealed = false;
+        function revealSiteFromCurtain() {
+            if (_introRevealed) return;
+            _introRevealed = true;
+            const fill = document.getElementById('intro-bar-fill');
+            if (fill) fill.style.width = '100%';
+            if (window.ScrollTrigger) ScrollTrigger.refresh();
+            // Wait one painted frame so the fully textured 3D room is already on the GPU canvas before lifting curtain
+            requestAnimationFrame(() => {
+                const curtain = document.getElementById('site-intro-curtain');
+                if (curtain) {
+                    curtain.classList.add('curtain-out');
+                    setTimeout(() => { curtain.style.display = 'none'; }, 400);
+                }
+                if (!window._deskBootStart) {
+                    window._deskBootStart = performance.now() + 90;
+                    window._deskBootAllDone = false;
+                }
+            });
         }
 
+        loadingManager.onProgress = function(url, itemsLoaded, itemsTotal) {
+            const fill = document.getElementById('intro-bar-fill');
+            if (fill && itemsTotal > 0) {
+                const pct = Math.max(12, Math.min(98, Math.round((itemsLoaded / itemsTotal) * 100)));
+                fill.style.width = pct + '%';
+            }
+        };
+
         loadingManager.onLoad = function() {
-            // Pre-compile GPU shader pipelines for instant, stutter-free rendering
+            // Pre-compile GPU shader pipelines so the very first visible frame is 100% textured with zero stutter
             if (window._heroRenderer && window._heroScene && window._heroCamera) {
                 window._heroRenderer.compile(window._heroScene, window._heroCamera);
             }
@@ -1683,15 +1772,12 @@
             if (window._carouselRenderer && window._carouselScene && window._carouselCamera) {
                 window._carouselRenderer.compile(window._carouselScene, window._carouselCamera);
             }
-
-            if (window.ScrollTrigger) ScrollTrigger.refresh();
-            // Start synchronized 4-screen OLED boot-up sequence as soon as assets are ready
-            startDeskBootSequence();
+            revealSiteFromCurtain();
         };
 
-        // Fallback so screens always begin booting promptly even on slower connections
+        // Safety fallback so visitors are never held back on slower connections
         window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(startDeskBootSequence, 1500);
+            setTimeout(revealSiteFromCurtain, 4000);
         });
 
         function initScene() {
