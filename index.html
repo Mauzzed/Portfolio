@@ -300,22 +300,15 @@
                 radial-gradient(ellipse at 50% 50%, rgba(3, 7, 14, 0.34) 0%, rgba(3, 7, 14, 0.22) 48%, rgba(2, 5, 10, 0.72) 100%),
                 linear-gradient(180deg, rgba(2, 5, 10, 0.22) 0%, rgba(2, 5, 10, 0.06) 52%, rgba(2, 5, 10, 0.82) 100%);
         }
-        #spine-preview-backdrop .spb-mode-pill {
-            position: absolute;
-            top: 30px;
-            right: 38px;
-            z-index: 2;
-            font-family: 'Space Mono', 'Courier New', monospace;
-            font-size: 10.5px;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: #7ee8ff;
-            background: rgba(4, 10, 20, 0.74);
-            border: 1px solid rgba(126, 232, 255, 0.38);
-            padding: 8px 16px;
-            border-radius: 4px;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+        #spine-preview-backdrop .spb-layer.spb-light .spb-page-img {
+            opacity: 0.36;
+            filter: contrast(1.06) saturate(1.08);
+        }
+        #spine-preview-backdrop .spb-layer.spb-light .spb-page-scrim {
+            background:
+                radial-gradient(ellipse at 0% 100%, rgba(12, 2, 4, 0.94) 0%, rgba(12, 2, 4, 0.72) 28%, transparent 56%),
+                radial-gradient(ellipse at 50% 50%, rgba(12, 2, 4, 0.44) 0%, rgba(12, 2, 4, 0.34) 50%, rgba(10, 2, 4, 0.84) 100%),
+                linear-gradient(180deg, rgba(12, 2, 4, 0.36) 0%, rgba(12, 2, 4, 0.16) 50%, rgba(12, 2, 4, 0.88) 100%);
         }
         #spine-preview-backdrop .spb-scanlines {
             position: absolute;
@@ -6311,8 +6304,7 @@
                     platform: "Web Learning & Enrollment Platform",
                     image: "lunar_mark.png",
                     imageFit: "contain",
-                    previewBg: "assets/preview_lunartech_case.jpg",
-                    previewBadge: "OPTION A // CASE STUDY BACKGROUND",
+                    previewBg: "assets/preview_lunartech_live.jpg",
                     bgTop: "#0b1020", bgBottom: "#1b2a4a", glow: "rgba(120,170,255,0.35)",
                     fogHex: 0x050e1c,
                     ambientBg: "radial-gradient(ellipse at 72% 45%, rgba(56, 155, 255, 0.28) 0%, rgba(14, 42, 88, 0.46) 38%, rgba(3, 7, 15, 0.96) 80%)",
@@ -6366,7 +6358,6 @@
                     image: "fuse_hero.png",
                     imageFit: "contain",
                     previewBg: "assets/preview_fuse_live.jpg",
-                    previewBadge: "OPTION B // LIVE SITE BACKGROUND",
                     bgTop: "#112056", bgBottom: "#10111E", glow: "rgba(251, 176, 59, 0.36)",
                     fogHex: 0x0b1230,
                     ambientBg: "radial-gradient(ellipse at 70% 45%, rgba(251, 176, 59, 0.24) 0%, rgba(17, 32, 86, 0.52) 42%, rgba(10, 12, 22, 0.96) 82%)",
@@ -6418,6 +6409,8 @@
                     stack: "WordPress · ACF / CPT · Faustina & Poppins",
                     platform: "Unified 4-Major Web Archive",
                     image: "bradley_logo.svg",
+                    previewBg: "assets/preview_exhibit_live.jpg",
+                    previewTone: "light",
                     bgTop: "#4f070e", bgBottom: "#140204", glow: "rgba(165, 0, 0, 0.48)",
                     fogHex: 0x1a0306,
                     ambientBg: "radial-gradient(ellipse at 70% 45%, rgba(165, 0, 0, 0.34) 0%, rgba(79, 7, 14, 0.48) 38%, rgba(12, 2, 4, 0.96) 80%)",
@@ -6470,6 +6463,7 @@
                     platform: "Patient Mobile & Provider Dashboard",
                     image: "lunar_mark.png",
                     imageFit: "contain",
+                    previewBg: "assets/preview_astracare_live.jpg",
                     bgTop: "#0b1020", bgBottom: "#136664", glow: "rgba(0, 229, 255, 0.35)",
                     fogHex: 0x05161a,
                     ambientBg: "radial-gradient(ellipse at 72% 45%, rgba(0, 229, 255, 0.24) 0%, rgba(19, 102, 100, 0.45) 40%, rgba(3, 8, 12, 0.96) 82%)",
@@ -6968,14 +6962,13 @@
                 // Switching previews ONLY toggles compositor opacity — zero paint, zero decode, zero stutter!
                 projectData.forEach((d, idx) => {
                     const layer = document.createElement('div');
-                    layer.className = 'spb-layer';
+                    layer.className = 'spb-layer' + (d.previewTone === 'light' ? ' spb-light' : '');
                     if (d.previewBg) {
                         layer.innerHTML = `
                             <div class="spb-page-wrap">
                                 <img class="spb-page-img" src="${d.previewBg}" decoding="async" alt="" />
                             </div>
                             <div class="spb-page-scrim"></div>
-                            ${d.previewBadge ? `<div class="spb-mode-pill">${d.previewBadge}</div>` : ''}
                             <div class="spb-hud">
                                 <div class="spb-hud-meta">${String(idx + 1).padStart(2, '0')} / ${d.year} / ${d.client}</div>
                                 <div>${d.title}</div>
