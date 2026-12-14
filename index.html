@@ -96,7 +96,7 @@
         body { margin: 0; overflow-x: hidden; background-color: #05070e; font-family: 'Inter', sans-serif; }
         canvas { display: block; }
 
-        /* Quick Editorial Intro Curtain — stays up ONLY until 3D room textures & props finish loading */
+        /* Fast Intro Curtain — stays up ONLY while room textures load, then snaps bar to 100% and reveals */
         #site-intro-curtain {
             position: fixed;
             inset: 0;
@@ -110,13 +110,11 @@
             text-align: center;
             padding: 24px;
             opacity: 1;
-            transform: scale(1);
-            transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: opacity, transform;
+            transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity;
         }
         #site-intro-curtain.curtain-out {
             opacity: 0;
-            transform: scale(1.03);
             pointer-events: none;
         }
         .intro-eyebrow {
@@ -149,11 +147,16 @@
             overflow: hidden;
         }
         #intro-bar-fill {
-            width: 12%;
+            width: 10%;
             height: 100%;
             background: linear-gradient(90deg, #7ee8ff 0%, #c084fc 100%);
             box-shadow: 0 0 12px rgba(126, 232, 255, 0.75);
-            transition: width 0.14s ease-out;
+            transition: width 0.16s ease-out;
+        }
+        #intro-bar-fill.bar-snap {
+            width: 100% !important;
+            transition: width 0.055s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 18px rgba(126, 232, 255, 1), 0 0 30px rgba(192, 132, 252, 0.9);
         }
 
         /* Valentin Chevalier Scroll-Lock Pinned Section Styles */
@@ -1691,14 +1694,8 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
     
-    <!-- Base64 Asset Data Files -->
-    <script src="assets.js"></script>
-    <script src="wood.js"></script>
-    <script src="fuse_hero.js"></script>
-    <script src="left_wp.js"></script>
-    <script src="mid_wp.js"></script>
-    <script src="right_wp.js"></script>
-    <script src="head_glb.js"></script>
+    <!-- Lightweight inline logo asset (all heavy 3D GLBs & textures now stream asynchronously without blocking load) -->
+    <script src="lunar_logo.js"></script>
 
     <!-- Main GSAP & UI Logic -->
     <script>
@@ -1706,20 +1703,6 @@
             if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
         });
     </script>
-    <script src="headphones_glb.js"></script>
-    <script src="controller_glb_new.js"></script>
-    <script src="controller2_glb.js"></script>
-    <script src="chair_glb.js"></script>
-    <script src="keyboard_glb.js"></script>
-    <script src="mouse_glb.js"></script>
-    <script src="iphone_glb.js"></script>
-    <script src="picture_frame_glb.js"></script>
-    <script src="frame_collection_glb.js"></script>
-    <script src="pegboard_glb.js"></script>
-    <script src="phone_ui.js"></script>
-    <script src="lunar_logo.js"></script>
-    <script src="vines_glb.js"></script>
-    <script src="project_images.js"></script>
 
     <script>
         let iphoneGroupGlobal;
@@ -1727,52 +1710,94 @@
         window.loadingManager = loadingManager;
 
         let _introRevealed = false;
+        let _introBarPct = 10;
+        let _spineInited = false;
+        function ensureSpineInit() {
+            if (_spineInited) return;
+            _spineInited = true;
+            if (typeof initSpineGalleryWebGL === 'function') {
+                initSpineGalleryWebGL();
+            }
+        }
+
+        function setIntroBarPct(pct) {
+            if (_introRevealed) return;
+            _introBarPct = Math.max(_introBarPct, Math.min(86, pct));
+            const fill = document.getElementById('intro-bar-fill');
+            if (fill) fill.style.width = _introBarPct + '%';
+        }
+
         function revealSiteFromCurtain() {
             if (_introRevealed) return;
             _introRevealed = true;
+            window._introRevealed = true;
+
+            // Paint the textured 3D room synchronously onto the WebGL canvas right now so zero black frame ever shows
+            if (window._heroRenderer && window._heroScene && window._heroCamera) {
+                try {
+                    window._heroRenderer.compile(window._heroScene, window._heroCamera);
+                    window._heroRenderer.render(window._heroScene, window._heroCamera);
+                    if (window._cssRenderer && window._cssScene) {
+                        window._cssRenderer.render(window._cssScene, window._heroCamera);
+                    }
+                } catch (e) {}
+            }
+
+            // Snap the loading bar immediately to 100%, then lift the curtain the very next instant
             const fill = document.getElementById('intro-bar-fill');
-            if (fill) fill.style.width = '100%';
-            if (window.ScrollTrigger) ScrollTrigger.refresh();
-            // Wait one painted frame so the fully textured 3D room is already on the GPU canvas before lifting curtain
-            requestAnimationFrame(() => {
+            if (fill) {
+                fill.classList.add('bar-snap');
+                fill.style.width = '100%';
+            }
+
+            setTimeout(() => {
                 const curtain = document.getElementById('site-intro-curtain');
                 if (curtain) {
                     curtain.classList.add('curtain-out');
-                    setTimeout(() => { curtain.style.display = 'none'; }, 400);
+                    setTimeout(() => { curtain.style.display = 'none'; }, 200);
                 }
                 if (!window._deskBootStart) {
-                    window._deskBootStart = performance.now() + 90;
+                    window._deskBootStart = performance.now() + 30;
                     window._deskBootAllDone = false;
                 }
-            });
+                if (window.ScrollTrigger) ScrollTrigger.refresh();
+                // Initialize below-the-fold 3D Spine right after the hero room is visible
+                setTimeout(ensureSpineInit, 120);
+            }, 65);
         }
 
         loadingManager.onProgress = function(url, itemsLoaded, itemsTotal) {
-            const fill = document.getElementById('intro-bar-fill');
-            if (fill && itemsTotal > 0) {
-                const pct = Math.max(12, Math.min(98, Math.round((itemsLoaded / itemsTotal) * 100)));
-                fill.style.width = pct + '%';
+            if (itemsTotal > 0) {
+                setIntroBarPct(Math.round(14 + (itemsLoaded / itemsTotal) * 72));
             }
         };
 
         loadingManager.onLoad = function() {
-            // Pre-compile GPU shader pipelines so the very first visible frame is 100% textured with zero stutter
-            if (window._heroRenderer && window._heroScene && window._heroCamera) {
-                window._heroRenderer.compile(window._heroScene, window._heroCamera);
-            }
-            if (window._spineRenderer && window._spineScene && window._spineCamera) {
-                window._spineRenderer.compile(window._spineScene, window._spineCamera);
-            }
-            if (window._carouselRenderer && window._carouselScene && window._carouselCamera) {
-                window._carouselRenderer.compile(window._carouselScene, window._carouselCamera);
-            }
             revealSiteFromCurtain();
         };
 
-        // Safety fallback so visitors are never held back on slower connections
+        // Safety fallback so visitors are never held back even on slow/offline connections
         window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(revealSiteFromCurtain, 4000);
+            setTimeout(() => setIntroBarPct(36), 60);
+            setTimeout(revealSiteFromCurtain, 2200);
         });
+
+        function animatePropEntrance(obj) {
+            if (!obj || !window._introRevealed) return;
+            const tx = obj.scale.x, ty = obj.scale.y, tz = obj.scale.z;
+            const start = performance.now();
+            const dur = 220;
+            obj.scale.set(tx * 0.90, ty * 0.90, tz * 0.90);
+            function step(now) {
+                const t = Math.min(1, (now - start) / dur);
+                const ease = 1 - Math.pow(1 - t, 3);
+                const s = 0.90 + 0.10 * ease;
+                obj.scale.set(tx * s, ty * s, tz * s);
+                if (t < 1) requestAnimationFrame(step);
+                else obj.scale.set(tx, ty, tz);
+            }
+            requestAnimationFrame(step);
+        }
 
         function initScene() {
         window.onerror = function(msg, url, lineNo, columnNo, error) {
@@ -1817,78 +1842,56 @@
         controls.target.set(-3.36, 3.80, -4.40);
         controls.update();
 
+        // Room-critical texture loader (gates the intro curtain — ONLY ~485 KB total!)
         const textureLoader = new THREE.TextureLoader(loadingManager);
-        const gltfLoader = new THREE.GLTFLoader(loadingManager);
+        // Non-blocking background loaders for monitor wallpapers (hidden behind OLED boot animation) and 3D GLB props
+        const bgTextureLoader = new THREE.TextureLoader();
+        const propGltfLoader = new THREE.GLTFLoader();
 
-        function base64ToArrayBuffer(base64) {
-            if (!base64 || typeof base64 !== 'string') return new ArrayBuffer(0);
-            let raw = (base64.includes(',') ? base64.split(',')[1] : base64).replace(/[^A-Za-z0-9+/=]/g, '');
-            const pad = raw.length % 4;
-            if (pad) raw += '='.repeat(4 - pad);
-            const binaryString = window.atob(raw);
-            const len = binaryString.length;
-            const bytes = new Uint8Array(len);
-            for (let i = 0; i < len; i++) {
-                bytes[i] = binaryString.charCodeAt(i);
-            }
-            return bytes.buffer;
-        }
-
-        function loadGlbFromBase64(base64Data, callback) {
-            if (!base64Data || typeof base64Data !== 'string' || base64Data.length < 32) return;
-            const itemUrl = 'glb_' + Math.random();
-            loadingManager.itemStart(itemUrl);
-            setTimeout(() => {
-                try {
-                    const buffer = base64ToArrayBuffer(base64Data);
-                    if (!buffer.byteLength) { loadingManager.itemEnd(itemUrl); return; }
-                    gltfLoader.parse(buffer, '', (gltf) => {
-                        try { callback(gltf); } catch(e) { console.error(e); }
-                        loadingManager.itemEnd(itemUrl);
-                    }, (err) => {
-                        console.error("GLB Parse Error:", err);
-                        loadingManager.itemEnd(itemUrl);
-                    });
-                } catch(e) {
-                    console.error("Base64 Decode Error:", e);
-                    loadingManager.itemEnd(itemUrl);
+        function loadGlbProp(url, onSuccess, onFail) {
+            propGltfLoader.load(
+                url,
+                (gltf) => {
+                    try { onSuccess(gltf); } catch (e) { console.error('GLB setup error:', url, e); }
+                },
+                undefined,
+                (err) => {
+                    console.warn('GLB load fallback:', url, err);
+                    if (typeof onFail === 'function') {
+                        try { onFail(); } catch (e) {}
+                    }
                 }
-            }, 0);
+            );
         }
 
-        const tWood = typeof texRealWoodBase64 !== 'undefined' ? textureLoader.load(texRealWoodBase64) : null;
-        const tMousepad = typeof texMousepadBase64 !== 'undefined' ? textureLoader.load(texMousepadBase64) : null;
-        const tCarpet = typeof texCarpetBase64 !== 'undefined' ? textureLoader.load(texCarpetBase64) : null;
-        if (tCarpet) { tCarpet.wrapS = THREE.RepeatWrapping; tCarpet.wrapT = THREE.RepeatWrapping; tCarpet.repeat.set(8, 8); }
+        const tMousepad = textureLoader.load('assets/tex_mousepad.jpg');
+        const tCarpet = textureLoader.load('assets/tex_carpet.jpg');
+        tCarpet.wrapS = THREE.RepeatWrapping; tCarpet.wrapT = THREE.RepeatWrapping; tCarpet.repeat.set(8, 8);
         
-        const tWpLeft = textureLoader.load('assets/live_exhibit_scroll.png');
-        if (tWpLeft) { tWpLeft.wrapT = THREE.ClampToEdgeWrapping; tWpLeft.repeat.set(1, 0.25); tWpLeft.offset.set(0, 0.75); }
+        const tWpLeft = bgTextureLoader.load('assets/live_exhibit_scroll.jpg');
+        tWpLeft.wrapT = THREE.ClampToEdgeWrapping; tWpLeft.repeat.set(1, 0.25); tWpLeft.offset.set(0, 0.75);
 
-        const tWpMid = typeof texMidWpBase64 !== 'undefined' ? textureLoader.load(texMidWpBase64) : null;
-        if (tWpMid) { tWpMid.repeat.set(1, 1); tWpMid.offset.set(0, 0); }
+        const tWpMid = bgTextureLoader.load('assets/tex_mid_wp.jpg');
+        tWpMid.repeat.set(1, 1); tWpMid.offset.set(0, 0);
 
-        const tWpRight = textureLoader.load('assets/live_fuse_scroll.png');
-        if (tWpRight) { tWpRight.wrapT = THREE.ClampToEdgeWrapping; tWpRight.repeat.set(1, 0.25); tWpRight.offset.set(0, 0.75); }
+        const tWpRight = bgTextureLoader.load('assets/live_fuse_scroll.jpg');
+        tWpRight.wrapT = THREE.ClampToEdgeWrapping; tWpRight.repeat.set(1, 0.25); tWpRight.offset.set(0, 0.75);
         
-        const tPoster = typeof texPosterBase64 !== 'undefined' ? textureLoader.load(texPosterBase64) : null;
+        const tPoster = textureLoader.load('assets/tex_poster.jpg');
 
         // 4. MATERIALS (High-Performance MeshStandardMaterial)
         const matWallDark = new THREE.MeshStandardMaterial({ color: 0x111b2b, roughness: 0.9 });
         const matCarpet = new THREE.MeshStandardMaterial({ map: tCarpet, color: 0x9955ff, roughness: 0.9, bumpMap: tCarpet, bumpScale: 0.05 });
         
-        const tWoodMain = typeof texRealWoodBase64 !== 'undefined' ? textureLoader.load(texRealWoodBase64) : null;
-        if (tWoodMain) {
-            tWoodMain.wrapS = THREE.RepeatWrapping; tWoodMain.wrapT = THREE.RepeatWrapping;
-            tWoodMain.repeat.set(4, 1.25);
-        }
+        const tWoodMain = textureLoader.load('assets/tex_wood.jpg');
+        tWoodMain.wrapS = THREE.RepeatWrapping; tWoodMain.wrapT = THREE.RepeatWrapping;
+        tWoodMain.repeat.set(4, 1.25);
         const matDeskMain = new THREE.MeshStandardMaterial({ map: tWoodMain, color: 0x8b5a2b, roughness: 0.5, bumpMap: tWoodMain, bumpScale: 0.02 }); 
         
-        const tWoodL = typeof texRealWoodBase64 !== 'undefined' ? textureLoader.load(texRealWoodBase64) : null;
-        if (tWoodL) {
-            tWoodL.wrapS = THREE.RepeatWrapping; tWoodL.wrapT = THREE.RepeatWrapping;
-            tWoodL.rotation = Math.PI / 2; tWoodL.center.set(0.5, 0.5);
-            tWoodL.repeat.set(3, 1.25);
-        }
+        const tWoodL = textureLoader.load('assets/tex_wood.jpg');
+        tWoodL.wrapS = THREE.RepeatWrapping; tWoodL.wrapT = THREE.RepeatWrapping;
+        tWoodL.rotation = Math.PI / 2; tWoodL.center.set(0.5, 0.5);
+        tWoodL.repeat.set(3, 1.25);
         const matDeskL = new THREE.MeshStandardMaterial({ map: tWoodL, color: 0x8b5a2b, roughness: 0.5, bumpMap: tWoodL, bumpScale: 0.02 }); 
         const matDeskBlack = matDeskMain;
 
@@ -1968,7 +1971,7 @@
             subtitle: 'INTERACTIVE EXHIBITION',
             accent: '#fbb03b',
             glowRgba: 'rgba(251, 176, 59, 0.24)',
-            logoSrc: (typeof texFuseHeroBase64 !== 'undefined' && texFuseHeroBase64.length > 50) ? texFuseHeroBase64 : 'fuse_hero.png',
+            logoSrc: 'assets/fuse_boot_logo.png',
             delay: 0.54,
             duration: 1.55,
             liveTex: tWpRight
@@ -2632,44 +2635,42 @@
             }
         }
 
-        // 3D GLB Gaming Chair Model Load (gaming_chair.glb via chairGlbBase64)
-        if (typeof chairGlbBase64 !== 'undefined' && chairGlbBase64.length > 50) {
-            loadGlbFromBase64(chairGlbBase64, (gltf) => {
-                const chairModel = gltf.scene;
-                chairModel.traverse((child) => {
-                    if (child.isMesh) {
-                        child.castShadow = true;
-                        child.receiveShadow = true;
-                    }
-                });
-
-                const box = new THREE.Box3().setFromObject(chairModel);
-                const size = new THREE.Vector3();
-                box.getSize(size);
-                const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
-                const fitScale = 3.6 / maxDim; // Scaled to fit camera perspective in front of desk
-
-                const chairPivot = new THREE.Group();
-                chairModel.position.set(- (box.min.x + box.max.x) / 2, -box.min.y, - (box.min.z + box.max.z) / 2);
-                chairPivot.add(chairModel);
-                // Scale baked from HUD: 4.35 (normalized: 4.35 / maxDim to match slider units)
-                const normalizedScale = 4.35 / maxDim;
-                chairPivot.scale.set(normalizedScale, normalizedScale, normalizedScale);
-
-                const chairGroup = new THREE.Group();
-                chairGroup.position.set(-3.3, 0.0, -1.95);
-                chairGroup.rotation.y = THREE.MathUtils.degToRad(170);
-                chairGroup.add(chairPivot);
-
-                chairGroup.userData = { isInteractable: true };
-                interactableObjects.push(chairGroup);
-                scene.add(chairGroup);
-
-                // Wire up chair HUD controls
-                window._chairGroup = chairGroup;
-                window._chairPivot = chairPivot;
+        // 3D GLB Gaming Chair Model Load (binary gaming_chair.glb streamed asynchronously)
+        loadGlbProp('gaming_chair.glb', (gltf) => {
+            const chairModel = gltf.scene;
+            chairModel.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
             });
-        }
+
+            const box = new THREE.Box3().setFromObject(chairModel);
+            const size = new THREE.Vector3();
+            box.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
+
+            const chairPivot = new THREE.Group();
+            chairModel.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+            chairPivot.add(chairModel);
+            // Scale baked from HUD: 4.35 (normalized: 4.35 / maxDim to match slider units)
+            const normalizedScale = 4.35 / maxDim;
+            chairPivot.scale.set(normalizedScale, normalizedScale, normalizedScale);
+
+            const chairGroup = new THREE.Group();
+            chairGroup.position.set(-3.3, 0.0, -1.95);
+            chairGroup.rotation.y = THREE.MathUtils.degToRad(170);
+            chairGroup.add(chairPivot);
+
+            chairGroup.userData = { isInteractable: true };
+            interactableObjects.push(chairGroup);
+            scene.add(chairGroup);
+            animatePropEntrance(chairGroup);
+
+            // Wire up chair HUD controls
+            window._chairGroup = chairGroup;
+            window._chairPivot = chairPivot;
+        });
 
 
         // Desk Accessories & Clutter
@@ -2684,39 +2685,37 @@
         let cornerShelfFrameGroupGlobal = null;
         let phoneContainerGroup = null;
 
-        // --- 1. Custom 3D Keyboard GLB (keyboard.glb) ---
-        if (typeof keyboardGlbBase64 !== 'undefined' && keyboardGlbBase64.length > 50) {
-            loadGlbFromBase64(keyboardGlbBase64, (gltf) => {
-                const kbdModel = gltf.scene;
-                kbdModel.traverse((child) => {
-                    if (child.isMesh) {
-                        child.castShadow = true;
-                        child.receiveShadow = true;
-                    }
-                });
-
-                const kbdBox = new THREE.Box3().setFromObject(kbdModel);
-                const center = new THREE.Vector3();
-                kbdBox.getCenter(center);
-
-                const size = new THREE.Vector3();
-                kbdBox.getSize(size);
-                const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
-                const scale = 1.35 / maxDim;
-
-                const kbdPivot = new THREE.Group();
-                kbdModel.position.set(-center.x, -center.y, -center.z);
-                kbdPivot.add(kbdModel);
-                kbdPivot.scale.set(scale, scale, scale);
-
-                kbdContainerGroup = new THREE.Group();
-                kbdContainerGroup.position.set(-2.70, 3.01, -4.30);
-                kbdContainerGroup.add(kbdPivot);
-                scene.add(kbdContainerGroup);
-                window._kbdContainerGroup = kbdContainerGroup;
+        // --- 1. Custom 3D Keyboard GLB (binary keyboard.glb streamed asynchronously) ---
+        loadGlbProp('keyboard.glb', (gltf) => {
+            const kbdModel = gltf.scene;
+            kbdModel.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
             });
-        } else {
-            // Procedural Keyboard Fallback
+
+            const kbdBox = new THREE.Box3().setFromObject(kbdModel);
+            const center = new THREE.Vector3();
+            kbdBox.getCenter(center);
+
+            const size = new THREE.Vector3();
+            kbdBox.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
+            const scale = 1.35 / maxDim;
+
+            const kbdPivot = new THREE.Group();
+            kbdModel.position.set(-center.x, -center.y, -center.z);
+            kbdPivot.add(kbdModel);
+            kbdPivot.scale.set(scale, scale, scale);
+
+            kbdContainerGroup = new THREE.Group();
+            kbdContainerGroup.position.set(-2.70, 3.01, -4.30);
+            kbdContainerGroup.add(kbdPivot);
+            scene.add(kbdContainerGroup);
+            animatePropEntrance(kbdContainerGroup);
+            window._kbdContainerGroup = kbdContainerGroup;
+        }, () => {
             const kbdGroup = new THREE.Group();
             kbdGroup.position.set(-2.70, 3.01, -4.30);
             const kbdBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.5 }));
@@ -2724,42 +2723,40 @@
             const kbdRgb = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.02, 0.46), new THREE.MeshStandardMaterial({ color: 0x00ffcc, emissive: 0x004433 }));
             kbdRgb.position.y = 0.035; kbdGroup.add(kbdRgb);
             scene.add(kbdGroup);
-        }
+        });
 
-        // --- 2. Custom Ice Claw 3D Gaming Mouse GLB (ice_claw_mouse.glb) ---
-        if (typeof mouseGlbBase64 !== 'undefined' && mouseGlbBase64.length > 50) {
-            loadGlbFromBase64(mouseGlbBase64, (gltf) => {
-                const mouseModel = gltf.scene;
-                mouseModel.traverse((child) => {
-                    if (child.isMesh) {
-                        child.castShadow = true;
-                        child.receiveShadow = true;
-                    }
-                });
-
-                const mouseBox = new THREE.Box3().setFromObject(mouseModel);
-                const center = new THREE.Vector3();
-                mouseBox.getCenter(center);
-
-                const size = new THREE.Vector3();
-                mouseBox.getSize(size);
-                const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
-                const fitScale = 0.35 / maxDim;
-
-                const mousePivot = new THREE.Group();
-                mouseModel.position.set(-center.x, -center.y, -center.z);
-                mousePivot.add(mouseModel);
-                mousePivot.scale.set(fitScale, fitScale, fitScale);
-
-                mouseContainerGroup = new THREE.Group();
-                mouseContainerGroup.position.set(-1.78, 3.05, -4.30);
-                mouseContainerGroup.rotation.y = THREE.MathUtils.degToRad(-90);
-                mouseContainerGroup.add(mousePivot);
-                scene.add(mouseContainerGroup);
-                window._mouseContainerGroup = mouseContainerGroup;
+        // --- 2. Custom Ice Claw 3D Gaming Mouse GLB (binary ice_claw_mouse.glb streamed asynchronously) ---
+        loadGlbProp('ice_claw_mouse.glb', (gltf) => {
+            const mouseModel = gltf.scene;
+            mouseModel.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
             });
-        } else {
-            // Procedural Gaming Mouse Fallback
+
+            const mouseBox = new THREE.Box3().setFromObject(mouseModel);
+            const center = new THREE.Vector3();
+            mouseBox.getCenter(center);
+
+            const size = new THREE.Vector3();
+            mouseBox.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
+            const fitScale = 0.35 / maxDim;
+
+            const mousePivot = new THREE.Group();
+            mouseModel.position.set(-center.x, -center.y, -center.z);
+            mousePivot.add(mouseModel);
+            mousePivot.scale.set(fitScale, fitScale, fitScale);
+
+            mouseContainerGroup = new THREE.Group();
+            mouseContainerGroup.position.set(-1.78, 3.05, -4.30);
+            mouseContainerGroup.rotation.y = THREE.MathUtils.degToRad(-90);
+            mouseContainerGroup.add(mousePivot);
+            scene.add(mouseContainerGroup);
+            animatePropEntrance(mouseContainerGroup);
+            window._mouseContainerGroup = mouseContainerGroup;
+        }, () => {
             const mouseGroup = new THREE.Group();
             mouseGroup.position.set(-1.78, 3.05, -4.30);
             const mouseBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, 0.38), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3 }));
@@ -2767,7 +2764,7 @@
             const mouseRgb = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.03, 0.39), new THREE.MeshStandardMaterial({ color: 0xff00aa, emissive: 0x880055 }));
             mouseGroup.add(mouseRgb);
             scene.add(mouseGroup);
-        }
+        });
 
         // Funkos (Under Monitors & Shelves)
         // Funko POP! Procedural Textures & Materials
@@ -3135,43 +3132,35 @@
         scene.add(pegboardGroup);
         pegboardGroupGlobal = pegboardGroup;
 
-        if (typeof pegboardGlbBase64 !== 'undefined' && pegboardGlbBase64.length > 50) {
-            loadGlbFromBase64(pegboardGlbBase64, (gltf) => {
-                const pbModel = gltf.scene;
-                pbModel.traverse((child) => {
-                    if (child.isMesh) {
-                        child.castShadow = true;
-                        child.receiveShadow = true;
-                    }
-                });
-
-                pbModel.updateMatrixWorld(true);
-                const pbBox = new THREE.Box3().setFromObject(pbModel);
-                const center = new THREE.Vector3();
-                pbBox.getCenter(center);
-
-                const size = new THREE.Vector3();
-                pbBox.getSize(size);
-                const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
-                const fitScale = 2.4 / maxDim; // ~2.4m tall pegboard on left wall
-
-                const pbPivot = new THREE.Group();
-                pbModel.position.set(-center.x, -center.y, -center.z);
-                pbPivot.add(pbModel);
-                pbPivot.scale.set(0.65 * 0.1, 0.65 * 1.0, 0.65 * 0.8);
-
-                pegboardGroup.add(pbPivot);
-                window._pbPivot = pbPivot;
+        loadGlbProp('ikea_pegboard.glb', (gltf) => {
+            const pbModel = gltf.scene;
+            pbModel.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
             });
-        } else {
-            // High-Fidelity Dark Pegboard (Matches Reference Screenshot)
+
+            pbModel.updateMatrixWorld(true);
+            const pbBox = new THREE.Box3().setFromObject(pbModel);
+            const center = new THREE.Vector3();
+            pbBox.getCenter(center);
+
+            const pbPivot = new THREE.Group();
+            pbModel.position.set(-center.x, -center.y, -center.z);
+            pbPivot.add(pbModel);
+            pbPivot.scale.set(0.65 * 0.1, 0.65 * 1.0, 0.65 * 0.8);
+
+            pegboardGroup.add(pbPivot);
+            animatePropEntrance(pbPivot);
+            window._pbPivot = pbPivot;
+        }, () => {
+            // High-Fidelity Dark Pegboard Fallback
             const pbBoardMat = new THREE.MeshStandardMaterial({ color: 0x151522, roughness: 0.6 });
             const pbHoleMat = new THREE.MeshBasicMaterial({ color: 0xe0e0e0 });
             const pbFrameMat = new THREE.MeshStandardMaterial({ color: 0x2a2a38, roughness: 0.5 });
-            
             const pbBoard = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.6, 1.8), pbBoardMat);
             pegboardGroup.add(pbBoard);
-            
             const frameTop = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.84), pbFrameMat);
             frameTop.position.set(0, 1.31, 0); pegboardGroup.add(frameTop);
             const frameBottom = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.84), pbFrameMat);
@@ -3180,7 +3169,6 @@
             frameLeft.position.set(0, 0, -0.92); pegboardGroup.add(frameLeft);
             const frameRight = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.68, 0.06), pbFrameMat);
             frameRight.position.set(0, 0, 0.92); pegboardGroup.add(frameRight);
-            
             for(let hy = -1.1; hy <= 1.1; hy += 0.18) {
                 for(let hz = -0.75; hz <= 0.75; hz += 0.18) {
                     const hole = new THREE.Mesh(new THREE.CircleGeometry(0.018, 12), pbHoleMat);
@@ -3189,106 +3177,100 @@
                     pegboardGroup.add(hole);
                 }
             }
-        }
+        });
 
-        // --- GLTF HD MODELS LOAD (Base64 Parsed for file:// protocol compatibility) ---
+        // --- GLTF HD MODELS LOAD (Binary .glb streamed in parallel without blocking room reveal) ---
         let hpContainerGroup = null;
         let hpInnerModel = null;
         let hpOriginalGeoMap = new Map();
         let iphoneGroupGlobal = null;
 
-        // 1. Mannequin Head (Opaque Grey Silicone) on Left Desk + Headphones on Head
-        if (typeof headGlbBase64 !== 'undefined') {
-            loadGlbFromBase64(headGlbBase64, (gltf) => {
-                const headModel = gltf.scene;
+        // 1. Mannequin Head + Headphones loaded IN PARALLEL (no sequential waterfall!)
+        const headContainer = new THREE.Group();
+        headContainer.position.set(-6.2, 3.0, -1.5);
+        headContainer.rotation.y = Math.PI * 0.65;
+        headContainer.visible = false;
+        window.headContainerGlobal = headContainer;
+        scene.add(headContainer);
 
-                const headMat = new THREE.MeshStandardMaterial({
-                    color: 0x667788,
-                    roughness: 0.18,
-                    metalness: 0.0,
-                    transparent: false,
-                    opacity: 1.0,
-                    ior: 1.48,
-                    thickness: 0.8,
-                    clearcoat: 1.0,
-                    clearcoatRoughness: 0.1
-                });
-
-                headModel.traverse((child) => {
-                    if (child.isMesh) {
-                        child.material = headMat;
-                        child.castShadow = true;
-                        child.receiveShadow = true;
-                    }
-                });
-
-                const box = new THREE.Box3().setFromObject(headModel);
-                const size = new THREE.Vector3();
-                box.getSize(size);
-                const maxDim = Math.max(size.x, size.y, size.z);
-                const targetHeight = 1.05;
-                const scaleFactor = targetHeight / maxDim;
-                headModel.scale.set(scaleFactor * 0.95, scaleFactor * 0.95, scaleFactor * 0.95);
-
-                const scaledBox = new THREE.Box3().setFromObject(headModel);
-                headModel.position.y = -scaledBox.min.y;
-
-                const headContainer = new THREE.Group();
-                headContainer.position.set(-6.2, 3.0, -1.5);
-                headContainer.rotation.y = Math.PI * 0.65;
-                headContainer.add(headModel);
-                window.headContainerGlobal = headContainer;
-
-                // Load headphones GLB and place on the head
-                if (typeof headphonesGlbBase64 !== 'undefined') {
-                    loadGlbFromBase64(headphonesGlbBase64, (hpGltf) => {
-                        const hpModel = hpGltf.scene;
-                        window.hpInnerModel = hpModel;
-                        window.hpOriginalGeoMap = new Map();
-
-                        hpModel.traverse((child) => {
-                            if (child.isMesh) {
-                                const name = (child.name || '').toLowerCase();
-                                // Remove / hide hanging cable cord meshes safely without breaking earcups or headband
-                                if (name.includes('cable') || name.includes('cord') || name.includes('wire') || name.includes('jack') || name.includes('lead') || name.includes('line') || name.includes('plug')) {
-                                    child.visible = false;
-                                }
-                                child.castShadow = true;
-                                child.receiveShadow = true;
-                                if (child.geometry && child.geometry.attributes.position) {
-                                    const pos = child.geometry.attributes.position;
-                                    window.hpOriginalGeoMap.set(child.id, Float32Array.from(pos.array));
-                                }
-                            }
-                        });
-
-                        // Center inner model
-                        let hpBox = new THREE.Box3().setFromObject(hpModel);
-                        const hpCenter = new THREE.Vector3();
-                        hpBox.getCenter(hpCenter);
-                        hpModel.position.sub(hpCenter);
-
-                        // Scale headphones to match mannequin head proportion
-                        const hpSize = new THREE.Vector3();
-                        hpBox.getSize(hpSize);
-                        const hpMaxDim = Math.max(hpSize.x, hpSize.y, hpSize.z);
-                        const baseSF = 1.05 / hpMaxDim;
-                        hpModel.scale.set(baseSF, baseSF, baseSF);
-
-                        hpContainerGroup = new THREE.Group();
-                        hpContainerGroup.position.set(-0.01, 0.43, 0.22);
-                        hpContainerGroup.add(hpModel);
-                        window.hpContainerGlobal = hpContainerGroup;
-
-                        headContainer.add(hpContainerGroup);
-
-                        if (window.updateHeadphones) window.updateHeadphones();
-                    });
-                }
-
-                scene.add(headContainer);
+        loadGlbProp('male_head_sculpt.glb', (gltf) => {
+            const headModel = gltf.scene;
+            const headMat = new THREE.MeshStandardMaterial({
+                color: 0x667788,
+                roughness: 0.18,
+                metalness: 0.0,
+                transparent: false,
+                opacity: 1.0,
+                ior: 1.48,
+                thickness: 0.8,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.1
             });
-        }
+
+            headModel.traverse((child) => {
+                if (child.isMesh) {
+                    child.material = headMat;
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
+            });
+
+            const box = new THREE.Box3().setFromObject(headModel);
+            const size = new THREE.Vector3();
+            box.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const targetHeight = 1.05;
+            const scaleFactor = targetHeight / maxDim;
+            headModel.scale.set(scaleFactor * 0.95, scaleFactor * 0.95, scaleFactor * 0.95);
+
+            const scaledBox = new THREE.Box3().setFromObject(headModel);
+            headModel.position.y = -scaledBox.min.y;
+
+            headContainer.add(headModel);
+            headContainer.visible = true;
+            animatePropEntrance(headContainer);
+        });
+
+        loadGlbProp('hyperx_gaming_headphones.glb', (hpGltf) => {
+            const hpModel = hpGltf.scene;
+            window.hpInnerModel = hpModel;
+            window.hpOriginalGeoMap = new Map();
+
+            hpModel.traverse((child) => {
+                if (child.isMesh) {
+                    const name = (child.name || '').toLowerCase();
+                    if (name.includes('cable') || name.includes('cord') || name.includes('wire') || name.includes('jack') || name.includes('lead') || name.includes('line') || name.includes('plug')) {
+                        child.visible = false;
+                    }
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    if (child.geometry && child.geometry.attributes.position) {
+                        const pos = child.geometry.attributes.position;
+                        window.hpOriginalGeoMap.set(child.id, Float32Array.from(pos.array));
+                    }
+                }
+            });
+
+            const hpBox = new THREE.Box3().setFromObject(hpModel);
+            const hpCenter = new THREE.Vector3();
+            hpBox.getCenter(hpCenter);
+            hpModel.position.sub(hpCenter);
+
+            const hpSize = new THREE.Vector3();
+            hpBox.getSize(hpSize);
+            const hpMaxDim = Math.max(hpSize.x, hpSize.y, hpSize.z);
+            const baseSF = 1.05 / hpMaxDim;
+            hpModel.scale.set(baseSF, baseSF, baseSF);
+
+            hpContainerGroup = new THREE.Group();
+            hpContainerGroup.position.set(-0.01, 0.43, 0.22);
+            hpContainerGroup.add(hpModel);
+            window.hpContainerGlobal = hpContainerGroup;
+
+            headContainer.add(hpContainerGroup);
+            if (window.updateHeadphones) window.updateHeadphones();
+            if (headContainer.visible) animatePropEntrance(hpContainerGroup);
+        });
 
         // --- PEGBOARD MOUNTED ACCESSORIES GROUP (Stationary Wall Items) ---
         // Contains all items mounted on the wall (Xbox Controllers, S-hooks, Sticky Notes, Funkos)
@@ -3299,33 +3281,32 @@
         scene.add(pegboardItemsGroup);
 
         // 1. Upper White Xbox Controller
-        if (typeof controllerGlbBase64 !== 'undefined') {
-            loadGlbFromBase64(controllerGlbBase64, (gltf) => {
-                const model = gltf.scene;
-                model.traverse((child) => {
-                    if (child.isMesh) {
-                        child.castShadow = true;
-                        child.receiveShadow = true;
-                    }
-                });
-                let box = new THREE.Box3().setFromObject(model);
-                let size = new THREE.Vector3();
-                box.getSize(size);
-                const sf = 0.42 / Math.max(size.x, size.y, size.z);
-                model.scale.set(sf, sf, sf);
-
-                box.setFromObject(model);
-                const center = new THREE.Vector3();
-                box.getCenter(center);
-                model.position.sub(center);
-
-                const ctrl1 = new THREE.Group();
-                ctrl1.position.set(0.00, -0.12, 0.07);
-                ctrl1.rotation.set(THREE.MathUtils.degToRad(45), 0, 0);
-                ctrl1.add(model);
-                pegboardItemsGroup.add(ctrl1);
+        loadGlbProp('xbox-controller/source/Xbox%20Inalambric%20Controller%20(White).glb', (gltf) => {
+            const model = gltf.scene;
+            model.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
             });
-        }
+            let box = new THREE.Box3().setFromObject(model);
+            let size = new THREE.Vector3();
+            box.getSize(size);
+            const sf = 0.42 / Math.max(size.x, size.y, size.z);
+            model.scale.set(sf, sf, sf);
+
+            box.setFromObject(model);
+            const center = new THREE.Vector3();
+            box.getCenter(center);
+            model.position.sub(center);
+
+            const ctrl1 = new THREE.Group();
+            ctrl1.position.set(0.00, -0.12, 0.07);
+            ctrl1.rotation.set(THREE.MathUtils.degToRad(45), 0, 0);
+            ctrl1.add(model);
+            pegboardItemsGroup.add(ctrl1);
+            animatePropEntrance(ctrl1);
+        });
 
         // 2. Lower White & Green Xbox Controller
         if (typeof controller2GlbBase64 !== 'undefined') {
@@ -4059,35 +4040,37 @@
 
         // Load low_poly_wall_vines_potted_plant_and_plant_box.glb and create independent 3D objects for BOTH sides
         function loadSeparatedVinesModel() {
-            if (typeof vinesGlbBase64 !== 'undefined' && vinesGlbBase64.length > 50) {
-                loadGlbFromBase64(vinesGlbBase64, (gltf) => {
-                    const gltfScene = gltf.scene;
-                    leftWallVinesGroup = createIndependentPlantObject(gltfScene, 'S_WallVines');
-                    if (leftWallVinesGroup) {
-                        leftWallVinesGroup.position.set(-7.40, 5.60, -2.15);
-                        leftWallVinesGroup.rotation.y = THREE.MathUtils.degToRad(40);
-                        scene.add(leftWallVinesGroup);
-                    }
-                    leftPottedPlantGroup = createIndependentPlantObject(gltfScene, 'S_Plant');
-                    if (leftPottedPlantGroup) {
-                        leftPottedPlantGroup.position.set(-8.35, 6.85, -3.05);
-                        leftPottedPlantGroup.rotation.y = THREE.MathUtils.degToRad(39);
-                        leftPottedPlantGroup.scale.set(0.60, 0.60, 0.60);
-                        scene.add(leftPottedPlantGroup);
-                    }
-                    rightWallVinesGroup = createIndependentPlantObject(gltfScene, 'S_WallVines');
-                    if (rightWallVinesGroup) {
-                        rightWallVinesGroup.position.set(-2.00, 5.45, -5.65);
-                        scene.add(rightWallVinesGroup);
-                    }
-                    rightPottedPlantGroup = createIndependentPlantObject(gltfScene, 'S_Plant');
-                    if (rightPottedPlantGroup) {
-                        rightPottedPlantGroup.position.set(-2.20, 6.85, -6.76);
-                        rightPottedPlantGroup.scale.set(0.60, 0.60, 0.60);
-                        scene.add(rightPottedPlantGroup);
-                    }
-                });
-            } else {
+            loadGlbProp('low_poly_wall_vines_potted_plant_and_plant_box.glb', (gltf) => {
+                const gltfScene = gltf.scene;
+                leftWallVinesGroup = createIndependentPlantObject(gltfScene, 'S_WallVines');
+                if (leftWallVinesGroup) {
+                    leftWallVinesGroup.position.set(-7.40, 5.60, -2.15);
+                    leftWallVinesGroup.rotation.y = THREE.MathUtils.degToRad(40);
+                    scene.add(leftWallVinesGroup);
+                    animatePropEntrance(leftWallVinesGroup);
+                }
+                leftPottedPlantGroup = createIndependentPlantObject(gltfScene, 'S_Plant');
+                if (leftPottedPlantGroup) {
+                    leftPottedPlantGroup.position.set(-8.35, 6.85, -3.05);
+                    leftPottedPlantGroup.rotation.y = THREE.MathUtils.degToRad(39);
+                    leftPottedPlantGroup.scale.set(0.60, 0.60, 0.60);
+                    scene.add(leftPottedPlantGroup);
+                    animatePropEntrance(leftPottedPlantGroup);
+                }
+                rightWallVinesGroup = createIndependentPlantObject(gltfScene, 'S_WallVines');
+                if (rightWallVinesGroup) {
+                    rightWallVinesGroup.position.set(-2.00, 5.45, -5.65);
+                    scene.add(rightWallVinesGroup);
+                    animatePropEntrance(rightWallVinesGroup);
+                }
+                rightPottedPlantGroup = createIndependentPlantObject(gltfScene, 'S_Plant');
+                if (rightPottedPlantGroup) {
+                    rightPottedPlantGroup.position.set(-2.20, 6.85, -6.76);
+                    rightPottedPlantGroup.scale.set(0.60, 0.60, 0.60);
+                    scene.add(rightPottedPlantGroup);
+                    animatePropEntrance(rightPottedPlantGroup);
+                }
+            }, () => {
                 // --- Procedural Shelf Vines Fallback ---
                 const vineLeafMat = new THREE.MeshStandardMaterial({ color: 0x2d6b3f, roughness: 0.8, side: THREE.DoubleSide });
                 const vineLeafMatLight = new THREE.MeshStandardMaterial({ color: 0x4a9e5c, roughness: 0.75, side: THREE.DoubleSide });
@@ -4223,7 +4206,7 @@
                 // RIGHT — potted plant on back shelf
                 rightPottedPlantGroup = createPottedPlant(-2.20, 6.85, -6.76, 0.60);
                 scene.add(rightPottedPlantGroup);
-            }
+            });
         }
 
         // 3D Model: Mother Player Character (Flowing magenta cloak, gold necklace, white flowing hair)
@@ -6171,7 +6154,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             window.scrollTo(0, 0);
             initScene();
-            initSpineGalleryWebGL();
+            // Ensure 3D Spine initializes even if user scrolls immediately
+            setTimeout(ensureSpineInit, 900);
         });
 
         // 3D WebGL Spine & Cards (Active Theory Style)
