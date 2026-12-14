@@ -2413,6 +2413,8 @@
 
         let lunarLogoImg = new Image();
         let lunarLogoLoaded = false;
+        let livePhoneSiteImg = new Image();
+        let livePhoneSiteLoaded = false;
         let phoneScreenMode = 'off'; // 'off', 'logo', 'booting', 'active'
         let phoneBootComplete = false;
         let phoneBootProgress = 0;
@@ -2425,7 +2427,7 @@
         lunarLogoImg.onload = () => {
             lunarLogoLoaded = true;
             if (phoneBootComplete) {
-                renderPhoneBootScreen(1, 'active', phoneScrollY);
+                renderPhoneBootScreen(1, 'active', 0);
             } else if (phoneScreenMode === 'booting') {
                 renderPhoneBootScreen(phoneBootProgress, 'booting', 0);
             } else if (phoneScreenMode === 'logo') {
@@ -2435,6 +2437,44 @@
             }
         };
         lunarLogoImg.src = (typeof texLunarLogoBase64 !== 'undefined' && texLunarLogoBase64.length > 50) ? texLunarLogoBase64 : 'lunar_logo_clean.png';
+
+        livePhoneSiteImg.onload = () => {
+            livePhoneSiteLoaded = true;
+            if (phoneBootComplete || phoneScreenMode === 'active') {
+                renderPhoneBootScreen(1, 'active', 0);
+            }
+        };
+        livePhoneSiteImg.src = 'assets/live_lunartech_phone.jpg';
+
+        function drawPhoneOledLogo(ctx, progress) {
+            if (lunarLogoLoaded) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(255, 255, 255, 0.75)';
+                ctx.shadowBlur = 45;
+                const markSize = 280;
+                ctx.drawImage(lunarLogoImg, (1024 - markSize) / 2, 880 - markSize / 2, markSize, markSize);
+                ctx.restore();
+            }
+            if (progress > 0) {
+                const barW = 340;
+                const barH = 7;
+                const barX = (1024 - barW) / 2;
+                const barY = 1120;
+
+                ctx.fillStyle = '#222222';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 3.5);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, Math.max(7, barW * Math.min(1, progress)), barH, 3.5);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
 
         function renderPhoneBootScreen(progress = 0, mode = 'off', scrollY = 0) {
             const ctx = phoneBootCtx;
@@ -2447,231 +2487,23 @@
             }
 
             if (mode === 'booting') {
-                // Apple-style OLED boot screen with glowing white LunarTech Logo mark
-                if (lunarLogoLoaded) {
-                    ctx.save();
-                    ctx.shadowColor = 'rgba(255, 255, 255, 0.75)';
-                    ctx.shadowBlur = 45;
-                    const markSize = 280;
-                    ctx.drawImage(lunarLogoImg, (1024 - markSize) / 2, 880 - markSize / 2, markSize, markSize);
-                    ctx.restore();
-                }
-
-                // Apple-style Boot Progress Bar: ONLY drawn once zoom is complete and progress > 0
-                if (progress > 0) {
-                    const barW = 340;
-                    const barH = 7;
-                    const barX = (1024 - barW) / 2;
-                    const barY = 1120;
-
-                    ctx.fillStyle = '#222222';
-                    ctx.beginPath();
-                    ctx.roundRect(barX, barY, barW, barH, 3.5);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#ffffff';
-                    ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
-                    ctx.shadowBlur = 12;
-                    ctx.beginPath();
-                    ctx.roundRect(barX, barY, Math.max(7, barW * Math.min(1, progress)), barH, 3.5);
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                }
+                drawPhoneOledLogo(ctx, progress);
             } else if (mode === 'active') {
-                // Background dark aesthetic with glowing gradient
-                const bgGrad = ctx.createLinearGradient(0, 0, 0, 2176);
-                bgGrad.addColorStop(0, '#060a14');
-                bgGrad.addColorStop(0.5, '#04070d');
-                bgGrad.addColorStop(1, '#090818');
-                ctx.fillStyle = bgGrad;
-                ctx.fillRect(0, 0, 1024, 2176);
-
-                const rad1 = ctx.createRadialGradient(512, 350 - scrollY * 0.4, 20, 512, 350 - scrollY * 0.4, 600);
-                rad1.addColorStop(0, 'rgba(0, 243, 255, 0.12)');
-                rad1.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = rad1;
-                ctx.fillRect(0, 0, 1024, 2176);
-
-                // --- Scrolled Case Study Content ---
-                ctx.save();
-                ctx.translate(0, -scrollY);
-
-                // Header Badge
-                ctx.fillStyle = 'rgba(0, 243, 255, 0.12)';
-                ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(50, 160, 260, 48, 24);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#00f3ff';
-                ctx.beginPath();
-                ctx.arc(74, 184, 6, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.font = '700 15px -apple-system, sans-serif';
-                ctx.fillText('UI/UX APPRENTICESHIP', 94, 190);
-
-                // Company Header (Mark + LUNARTECH)
-                if (lunarLogoLoaded) {
-                    ctx.drawImage(lunarLogoImg, 50, 235, 54, 54);
+                // Draw the REAL live mobile academy.lunartech.ai screen (zero placeholder mockup ever!)
+                if (livePhoneSiteLoaded && livePhoneSiteImg.naturalWidth > 0) {
+                    const iw = livePhoneSiteImg.naturalWidth;
+                    const ih = livePhoneSiteImg.naturalHeight;
+                    const cw = 1024, ch = 2176;
+                    const scale = Math.max(cw / iw, ch / ih);
+                    const dw = iw * scale;
+                    const dh = ih * scale;
+                    const dx = (cw - dw) * 0.5;
+                    const dy = 0;
+                    ctx.drawImage(livePhoneSiteImg, dx, dy, dw, dh);
+                } else {
+                    // Clean OLED LunarTech logo fallback while live capture decodes (never a placeholder)
+                    drawPhoneOledLogo(ctx, 0);
                 }
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '800 32px -apple-system, sans-serif';
-                ctx.fillText('LUNARTECH', 118, 274);
-
-                // Main Title
-                ctx.font = '800 48px -apple-system, sans-serif';
-                ctx.fillText('Enterprise AI &', 50, 355);
-                ctx.fillText('HealthTech Systems', 50, 412);
-
-                // Role Meta Chips
-                const drawChip = (label, val, x, w) => {
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-                    ctx.beginPath(); ctx.roundRect(x, 450, w, 52, 12); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#64748b'; ctx.font = '600 14px -apple-system, sans-serif'; ctx.fillText(label, x + 16, 482);
-                    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 15px -apple-system, sans-serif'; ctx.fillText(val, x + 64, 482);
-                };
-                drawChip('Role:', 'UI/UX Designer', 50, 270);
-                drawChip('Period:', 'Mar 2026 – Present', 335, 340);
-                drawChip('Field:', 'HealthTech AI', 690, 284);
-
-                // Section 1: Summary Card
-                ctx.fillStyle = '#0f172a';
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(50, 530, 924, 610, 32);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#00f3ff';
-                ctx.font = '700 20px -apple-system, sans-serif';
-                ctx.fillText('APPRENTICESHIP SUMMARY', 85, 585);
-
-                ctx.fillStyle = '#cbd5e1';
-                ctx.font = '400 22px -apple-system, sans-serif';
-                ctx.fillText('Architected cross-platform design systems for enterprise solutions,', 85, 630);
-                ctx.fillText('focusing on scalable UI frameworks, cognitive clarity, and visual', 85, 664);
-                ctx.fillText('consistency across native iOS, Android, and web portals.', 85, 698);
-
-                ctx.fillStyle = '#94a3b8';
-                ctx.fillText('Engineered high-fidelity interaction prototypes streamlining complex', 85, 755);
-                ctx.fillText('medical data streams into intuitive, patient-first care flows.', 85, 789);
-
-                // Metric Grid (4 Cards)
-                const drawMetric = (num, label1, label2, color, mx, my) => {
-                    ctx.fillStyle = '#1e293b';
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
-                    ctx.beginPath(); ctx.roundRect(mx, my, 410, 115, 18); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = color; ctx.font = '800 44px -apple-system, sans-serif'; ctx.fillText(num, mx + 24, my + 54);
-                    ctx.fillStyle = '#94a3b8'; ctx.font = '500 17px -apple-system, sans-serif';
-                    ctx.fillText(label1, mx + 24, my + 82);
-                    ctx.fillText(label2, mx + 24, my + 102);
-                };
-                drawMetric('50+', 'Design System Components', 'Standardized in Token Library', '#00f3ff', 85, 840);
-                drawMetric('40%', 'Reduced Intake Friction', 'Via Simplified Data Logging', '#38bdf8', 525, 840);
-                drawMetric('100%', 'WCAG AAA Mobile Standards', 'High Contrast & Touch Targets', '#a855f7', 85, 975);
-                drawMetric('2', 'Flagship Clinical Solutions', 'Active In-Production Releases', '#ec4899', 525, 975);
-
-                // Section 2: Flagship Project - AstraCare Companion
-                ctx.fillStyle = '#0a1220';
-                ctx.strokeStyle = 'rgba(0, 243, 255, 0.3)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(50, 1170, 924, 760, 32);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = '700 18px -apple-system, sans-serif';
-                ctx.fillText('FLAGSHIP PRODUCT', 85, 1225);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '800 38px -apple-system, sans-serif';
-                ctx.fillText('AstraCare Companion', 85, 1275);
-
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '400 20px -apple-system, sans-serif';
-                ctx.fillText('Patient Oncology Symptom Tracking & Chemotherapy Care App', 85, 1315);
-
-                // 3 Features
-                const drawFeature = (emoji, title, desc, fy) => {
-                    ctx.fillStyle = '#131e32';
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
-                    ctx.beginPath(); ctx.roundRect(85, fy, 854, 110, 18); ctx.fill(); ctx.stroke();
-                    ctx.font = '28px -apple-system, sans-serif'; ctx.fillText(emoji, 110, fy + 48);
-                    ctx.fillStyle = '#ffffff'; ctx.font = '700 20px -apple-system, sans-serif'; ctx.fillText(title, 160, fy + 42);
-                    ctx.fillStyle = '#94a3b8'; ctx.font = '400 17px -apple-system, sans-serif'; ctx.fillText(desc, 160, fy + 74);
-                };
-                drawFeature('🌡️', 'Tactile Symptom Severity Sliders', 'Localized 1–10 haptic sliders with color feedback for low-fatigue logging.', 1355);
-                drawFeature('📅', 'Chemotherapy Cycle Roadmap', 'Visual linear milestone tracker showing infusions, labs, and recovery windows.', 1485);
-                drawFeature('🩺', 'Clinical Liaison Telemetry Portal', 'Dual-sided synchronized data feeds for real-time physician health audits.', 1615);
-
-                // Tech tags
-                const drawTag = (text, tx) => {
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-                    ctx.beginPath(); ctx.roundRect(tx, 1755, 180, 44, 12); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 15px -apple-system, sans-serif'; ctx.fillText(text, tx + 18, 1783);
-                };
-                drawTag('Figma Tokens', 85);
-                drawTag('Mobile UX', 285);
-                drawTag('HealthTech AI', 485);
-                drawTag('WCAG AAA', 685);
-
-                // Section 3: Design Methodologies Card
-                ctx.fillStyle = '#0f172a';
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-                ctx.beginPath();
-                ctx.roundRect(50, 1960, 924, 380, 32);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#00f3ff';
-                ctx.font = '700 20px -apple-system, sans-serif';
-                ctx.fillText('DESIGN METHODOLOGIES & STAGING', 85, 2015);
-
-                ctx.fillStyle = '#cbd5e1';
-                ctx.font = '400 21px -apple-system, sans-serif';
-                ctx.fillText('Established continuous synchronization between Figma component tokens', 85, 2060);
-                ctx.fillText('and React Native staging repos, eliminating design drift across builds.', 85, 2095);
-                ctx.fillText('Conducted weekly patient accessibility reviews ensuring low motor strain.', 85, 2130);
-
-                // Footer
-                ctx.fillStyle = '#475569';
-                ctx.font = '500 18px -apple-system, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('© 2026 Sean Forrester · LunarTech UI/UX Apprenticeship', 512, 2400);
-                ctx.textAlign = 'left';
-
-                ctx.restore();
-
-                // --- Fixed Status Bar & Dynamic Island ---
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '600 28px -apple-system, sans-serif';
-                ctx.fillText('9:41', 75, 68);
-
-                // 5G & Battery indicator
-                ctx.fillRect(890, 50, 4, 16);
-                ctx.fillRect(897, 46, 4, 20);
-                ctx.fillRect(904, 42, 4, 24);
-                ctx.fillRect(911, 38, 4, 28);
-
-                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-                ctx.strokeRect(930, 42, 34, 18);
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(933, 45, 22, 12);
-                ctx.fillRect(964, 47, 3, 8);
-
-                // Scroll Indicator on right edge
-                const scrollPercent = scrollY / maxPhoneScroll;
-                const indY = 120 + scrollPercent * (2176 - 360);
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-                ctx.beginPath();
-                ctx.roundRect(1012, indY, 6, 120, 3);
-                ctx.fill();
             }
 
             texPhoneBoot.needsUpdate = true;
