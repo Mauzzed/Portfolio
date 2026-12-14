@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <!-- Made in Framer · framer.com ✨ -->
 <!-- Published Jul 30, 2026, 11:19 PM UTC -->
 <html dir="ltr">
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 	<meta name="generator" content="Framer 40f5bc6">
 	<title>2025 Student Exhibitions Archive | Case Study | Sean Forrester</title>
     <meta name="description" content="CMS architecture and web design case study for the Bradley University Department of Art & Design Student Exhibitions archive by Sean Forrester.">
@@ -670,6 +670,34 @@ html, body {
     }
 }
 </style>
+<script id="mobile-case-study-scale">
+(function() {
+    function applyMobileCaseScale() {
+        var w = window.innerWidth || document.documentElement.clientWidth || 390;
+        var stages = document.querySelectorAll('.framer-srcJj .framer-1hsk2zz, .framer-rpPsv .framer-v1ka1g');
+        stages.forEach(function(el) {
+            if (w >= 1024) {
+                el.style.zoom = '';
+                return;
+            }
+            if (w >= 810) {
+                el.style.zoom = (Math.min(1.14, w / 810)).toFixed(4);
+            } else if (w >= 450) {
+                el.style.zoom = (Math.min(1.42, (w - 16) / 390)).toFixed(4);
+            } else {
+                el.style.zoom = (w / 390).toFixed(4);
+            }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', applyMobileCaseScale);
+    window.addEventListener('load', applyMobileCaseScale);
+    window.addEventListener('resize', applyMobileCaseScale);
+    window.addEventListener('orientationchange', function() {
+        setTimeout(applyMobileCaseScale, 120);
+        setTimeout(applyMobileCaseScale, 360);
+    });
+})();
+</script>
 </head>
 <body>
 	<script async src="https://events.framer.com/script?v=2" data-fid="8ed8a4e25d07364c7cd5708592d8d4dd4be339c0b14477ebd0a86022d84e5274" data-no-nt></script>
@@ -1450,8 +1478,21 @@ html, body {
     color: rgba(180, 196, 218, 0.68);
 }
 @media (max-width: 640px) {
-    #craft-lightbox .clb-stage { padding: 16px 48px; }
+    #craft-lightbox { padding: 10px; }
+    #craft-lightbox .clb-stage { padding: 14px 44px; touch-action: pan-y; }
     #craft-lightbox .clb-nav { width: 38px; height: 38px; font-size: 16px; }
+    #craft-lightbox .clb-nav.prev { left: 8px; }
+    #craft-lightbox .clb-nav.next { right: 8px; }
+    #craft-lightbox .clb-hint { display: none; }
+}
+@media (max-height: 520px) {
+    #craft-lightbox { padding: 8px; }
+    #craft-lightbox .clb-dialog { max-height: 94vh; max-height: 94dvh; }
+    #craft-lightbox .clb-header { padding: 7px 14px; }
+    #craft-lightbox .clb-footer { padding: 7px 14px; }
+    #craft-lightbox .clb-stage { padding: 8px 48px; min-height: 180px; touch-action: pan-y; }
+    #craft-lightbox .clb-img { max-height: calc(94vh - 88px); max-height: calc(94dvh - 88px); }
+    #craft-lightbox .clb-nav { width: 36px; height: 36px; font-size: 16px; }
     #craft-lightbox .clb-hint { display: none; }
 }
 </style>
@@ -1648,6 +1689,23 @@ html, body {
             const stage = overlay.querySelector('#clb-stage');
             if (stage) stage.scrollTop = 0;
         });
+        let clbTouchX = 0, clbTouchY = 0;
+        const clbStageEl = overlay.querySelector('#clb-stage');
+        if (clbStageEl) {
+            clbStageEl.addEventListener('touchstart', function(e) {
+                if (!e.touches || e.touches.length !== 1) return;
+                clbTouchX = e.touches[0].clientX;
+                clbTouchY = e.touches[0].clientY;
+            }, { passive: true });
+            clbStageEl.addEventListener('touchend', function(e) {
+                if (!e.changedTouches || !e.changedTouches.length) return;
+                const dx = e.changedTouches[0].clientX - clbTouchX;
+                const dy = e.changedTouches[0].clientY - clbTouchY;
+                if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    stepSlide(dx < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
 
         activeLightbox = overlay;
         return overlay;

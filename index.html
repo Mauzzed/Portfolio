@@ -72,7 +72,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Sean Forrester | UI/UX Designer &amp; Interactive Web Developer</title>
     <meta name="description" content="Interactive portfolio of Sean Forrester, a UI/UX designer and web developer crafting product interfaces, brand identities, and responsive digital experiences.">
     <link rel="canonical" href="https://mauzzed.github.io/Portfolio/">
@@ -1051,6 +1051,298 @@
             color: #a0b5ce;
         }
     </style>
+    <style id="mobile-responsive-all">
+        /* Safe dynamic viewport height for mobile browser address bars */
+        #canvas-container,
+        .spine-sticky-wrapper {
+            height: 100vh !important;
+            height: 100dvh !important;
+        }
+        #at-case-study-modal,
+        #at-cs-framer-embed {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Original #loading responsive typography & bar width */
+        #loading {
+            padding: 0 24px;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: clamp(0.95rem, 3.6vw, 1.5rem) !important;
+        }
+        #loading-bar-container {
+            width: min(300px, 78vw) !important;
+        }
+
+        /* Mobile Desk Quick-Bar — hidden on desktop, shown only on mobile portrait & short landscape */
+        #mobile-desk-bar {
+            display: none;
+            position: fixed;
+            left: 50%;
+            bottom: max(14px, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            z-index: 30;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 9px;
+            border-radius: 999px;
+            background: rgba(5, 10, 20, 0.84);
+            border: 1px solid rgba(126, 232, 255, 0.28);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+            max-width: calc(100vw - 20px);
+            pointer-events: auto;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        #mobile-desk-bar.mdb-hidden,
+        #mobile-desk-bar.mdb-scrolled {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateX(-50%) translateY(14px);
+        }
+        #mobile-desk-bar .mdb-btn {
+            background: rgba(14, 26, 44, 0.78);
+            color: #d8eefb;
+            border: 1px solid rgba(126, 232, 255, 0.26);
+            border-radius: 999px;
+            padding: 7px 11px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #mobile-desk-bar .mdb-btn-work {
+            background: rgba(0, 243, 255, 0.18);
+            border-color: rgba(0, 243, 255, 0.6);
+            color: #7ee8ff;
+        }
+
+        /* Portrait live backdrop coverage: fill full tall viewport edge-to-edge with zero black gap */
+        @media (max-aspect-ratio: 1/1) {
+            #spine-preview-backdrop .spb-page-img {
+                width: auto !important;
+                min-width: 100% !important;
+                min-height: 185% !important;
+                max-width: none !important;
+            }
+        }
+
+        /* Tablets & Phones (<= 960px width) OR Short Phone Landscape (<= 500px height) */
+        @media (max-width: 960px), (max-height: 500px) {
+            #mobile-desk-bar {
+                display: flex;
+            }
+            .expertise-header {
+                position: static !important;
+                top: auto !important;
+            }
+        }
+
+        /* Mobile Portrait & Narrow Screens (<= 768px width) */
+        @media (max-width: 768px) {
+            #back-to-desk-btn {
+                top: max(12px, env(safe-area-inset-top)) !important;
+                left: max(12px, env(safe-area-inset-left)) !important;
+                padding: 9px 14px !important;
+                font-size: 11px !important;
+                border-width: 1.5px !important;
+            }
+            #opt1-case-pill {
+                top: max(12px, env(safe-area-inset-top)) !important;
+                right: max(12px, env(safe-area-inset-right)) !important;
+                padding: 5px 6px !important;
+                gap: 6px !important;
+            }
+            #opt1-case-pill .opt1-pill-meta {
+                display: none !important;
+            }
+            #opt1-open-cs-btn {
+                padding: 7px 12px !important;
+                font-size: 10.5px !important;
+                letter-spacing: 0.06em !important;
+            }
+            #spine-preview-backdrop .spb-hud {
+                left: 16px !important;
+                right: 16px !important;
+                bottom: max(18px, env(safe-area-inset-bottom)) !important;
+                font-size: 10px !important;
+                line-height: 1.55 !important;
+            }
+            .at-cs-top-bar {
+                padding: max(12px, env(safe-area-inset-top)) 14px 12px !important;
+                background: rgba(6, 10, 18, 0.94);
+                border-bottom: 1px solid rgba(145, 215, 240, 0.1);
+            }
+            .at-cs-top-brand {
+                font-size: 10px !important;
+                letter-spacing: 0.14em !important;
+            }
+            .at-cs-top-hint {
+                display: none !important;
+            }
+            .at-cs-top-pill {
+                padding: 8px 14px !important;
+                gap: 10px !important;
+                font-size: 10px !important;
+            }
+            .at-cs-top-pill .pill-line {
+                width: 18px !important;
+            }
+            #at-cs-framer-embed {
+                top: calc(54px + env(safe-area-inset-top, 0px)) !important;
+            }
+            #about-me {
+                padding: 76px 20px !important;
+                min-height: 85dvh !important;
+            }
+            .expertise-section {
+                padding: 72px 20px !important;
+            }
+            .expertise-container {
+                gap: 36px !important;
+            }
+            .expertise-card {
+                padding: 24px 22px !important;
+            }
+            .expertise-card-title {
+                font-size: 1.25rem !important;
+            }
+            .expertise-tag {
+                font-size: 10px !important;
+                padding: 5px 10px !important;
+            }
+            .process-section {
+                padding: 72px 20px 88px !important;
+            }
+            .process-header {
+                margin-bottom: 34px !important;
+            }
+            .process-grid {
+                grid-template-columns: 1fr !important;
+                gap: 16px !important;
+            }
+            .process-step {
+                padding: 24px 22px !important;
+            }
+            .site-footer {
+                padding: 64px 20px max(32px, env(safe-area-inset-bottom)) !important;
+            }
+            .site-footer-cta {
+                padding-bottom: 40px !important;
+                gap: 24px !important;
+            }
+            .site-footer-actions {
+                width: 100%;
+            }
+            .site-footer-btn {
+                padding: 12px 18px !important;
+                font-size: 10.5px !important;
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+            .site-footer-grid {
+                padding: 38px 0 !important;
+            }
+        }
+
+        /* Compact Mobile Portrait (<= 410px width) */
+        @media (max-width: 410px) {
+            #mobile-desk-bar {
+                gap: 4px;
+                padding: 5px 6px;
+            }
+            #mobile-desk-bar .mdb-btn {
+                padding: 6px 8px;
+                font-size: 9px;
+                letter-spacing: 0.04em;
+            }
+        }
+
+        /* Mobile Landscape (short viewport height <= 500px in landscape) */
+        @media (max-height: 500px) and (orientation: landscape) {
+            #mobile-desk-bar {
+                bottom: max(8px, env(safe-area-inset-bottom));
+                padding: 5px 8px;
+                gap: 6px;
+            }
+            #mobile-desk-bar .mdb-btn {
+                padding: 5px 10px;
+                font-size: 9.5px;
+            }
+            #back-to-desk-btn {
+                top: 10px !important;
+                left: max(12px, env(safe-area-inset-left)) !important;
+                padding: 7px 14px !important;
+                font-size: 11px !important;
+                border-width: 1.5px !important;
+            }
+            #opt1-case-pill {
+                top: 10px !important;
+                right: max(12px, env(safe-area-inset-right)) !important;
+                padding: 5px 8px 5px 14px !important;
+                gap: 10px !important;
+            }
+            #opt1-case-pill .opt1-pill-meta {
+                font-size: 10px !important;
+            }
+            #opt1-open-cs-btn {
+                padding: 6px 12px !important;
+                font-size: 10.5px !important;
+            }
+            #spine-preview-backdrop .spb-hud {
+                left: max(20px, env(safe-area-inset-left)) !important;
+                bottom: 12px !important;
+                font-size: 9.5px !important;
+                line-height: 1.45 !important;
+            }
+            .at-cs-top-bar {
+                padding: 8px max(18px, env(safe-area-inset-left)) !important;
+                background: rgba(6, 10, 18, 0.94);
+                border-bottom: 1px solid rgba(145, 215, 240, 0.1);
+            }
+            .at-cs-top-hint {
+                display: none !important;
+            }
+            .at-cs-top-pill {
+                padding: 6px 14px !important;
+                gap: 10px !important;
+                font-size: 10px !important;
+            }
+            #at-cs-framer-embed {
+                top: 46px !important;
+            }
+            #about-me {
+                min-height: auto !important;
+                padding: 56px max(24px, env(safe-area-inset-left)) !important;
+            }
+            .expertise-section,
+            .process-section {
+                padding: 56px max(24px, env(safe-area-inset-left)) !important;
+            }
+            .process-grid {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 14px !important;
+            }
+            .process-step,
+            .expertise-card {
+                padding: 20px 18px !important;
+            }
+            .site-footer {
+                padding: 48px max(24px, env(safe-area-inset-left)) 28px !important;
+            }
+            .site-footer-grid {
+                grid-template-columns: 1.4fr 1fr 1fr 1fr !important;
+                gap: 20px !important;
+                padding: 32px 0 !important;
+            }
+        }
+    </style>
 <body>
     <div id="loading">
         <div style="margin-bottom: 15px;">BUILDING HIGH FIDELITY ENVIRONMENT...</div>
@@ -1114,9 +1406,18 @@
         ← BACK TO DESK
     </button>
 
+    <!-- Mobile Touch Quick-Bar for 3D Desk (shown only on mobile/touch viewports while at Hero Desk) -->
+    <div id="mobile-desk-bar" aria-label="Quick inspect desk screens">
+        <button type="button" class="mdb-btn" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('phone');">Phone</button>
+        <button type="button" class="mdb-btn" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('left_monitor');">Exhibit</button>
+        <button type="button" class="mdb-btn" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('mid_monitor');">Game</button>
+        <button type="button" class="mdb-btn" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('right_monitor');">FUSE</button>
+        <button type="button" class="mdb-btn mdb-btn-work" onclick="window.scrollTo({ top: Math.round(window.innerHeight * 1.45), behavior: 'smooth' });">Work ↓</button>
+    </div>
+
     <!-- Option 1 (All 3 Monitors): Top-Right Role Badge + View Case Study Pill -->
     <div id="opt1-case-pill" style="position: fixed; top: 35px; right: 35px; z-index: 2147483647; display: none; align-items: center; gap: 14px; background: rgba(5, 12, 22, 0.92); border: 1px solid rgba(0, 243, 255, 0.45); border-radius: 30px; padding: 8px 10px 8px 20px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 0 28px rgba(0, 243, 255, 0.25); font-family: 'Space Mono', monospace;">
-        <span style="font-size: 11px; letter-spacing: 0.1em; color: #cbd5e1; text-transform: uppercase;">MY WORK · <strong id="opt1-pill-label" style="color: #fff;">2025 ART EXHIBIT</strong></span>
+        <span class="opt1-pill-meta" style="font-size: 11px; letter-spacing: 0.1em; color: #cbd5e1; text-transform: uppercase;">MY WORK · <strong id="opt1-pill-label" style="color: #fff;">2025 ART EXHIBIT</strong></span>
         <button id="opt1-open-cs-btn" type="button" style="background: #00f3ff; color: #040b14; border: none; border-radius: 22px; padding: 8px 18px; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; cursor: pointer;">VIEW CASE STUDY →</button>
     </div>
 
@@ -4460,8 +4761,61 @@
         let isZoomedIn = false;
         let activeCaseStudyId = null;
 
-        const DESK_HOME_POS = new THREE.Vector3(1.09, 5.37, 2.00);
-        const DESK_HOME_LOOK = new THREE.Vector3(-3.36, 3.80, -4.40);
+        const DESK_HOME_POS_BASE = new THREE.Vector3(1.09, 5.37, 2.00);
+        const DESK_HOME_LOOK_BASE = new THREE.Vector3(-3.36, 3.80, -4.40);
+        const DESK_HOME_POS = DESK_HOME_POS_BASE.clone();
+        const DESK_HOME_LOOK = DESK_HOME_LOOK_BASE.clone();
+
+        function computeResponsiveDeskHome() {
+            const w = window.innerWidth, h = Math.max(1, window.innerHeight);
+            const aspect = w / h;
+            if (aspect < 1.25) {
+                // Portrait phone / narrow tablet: widen vertical FOV & pull back along look ray so Phone + all 3 Monitors + Chair stay cleanly framed
+                const fov = Math.min(72, Math.max(56, 55 + (1.25 - aspect) * 21.5));
+                const pull = Math.min(1.74, Math.max(1.04, Math.sqrt(1.36 / Math.max(0.42, aspect))));
+                const look = new THREE.Vector3(-3.20, 3.86, -4.35);
+                const dir = DESK_HOME_POS_BASE.clone().sub(DESK_HOME_LOOK_BASE);
+                const pos = look.clone().addScaledVector(dir, pull);
+                pos.y = Math.min(6.35, pos.y);
+                return { fov, pos, look };
+            } else if (h <= 500 && aspect >= 1.35) {
+                // Mobile landscape: gentle pullback so top shelves, 3 monitors, phone, and bottom quick-bar fit comfortably
+                const look = new THREE.Vector3(-3.28, 3.86, -4.36);
+                const dir = DESK_HOME_POS_BASE.clone().sub(DESK_HOME_LOOK_BASE);
+                const pos = look.clone().addScaledVector(dir, 1.12);
+                return { fov: 56, pos, look };
+            }
+            return { fov: 55, pos: DESK_HOME_POS_BASE.clone(), look: DESK_HOME_LOOK_BASE.clone() };
+        }
+
+        function applyResponsiveHeroCamera(snapCamera) {
+            const cfg = computeResponsiveDeskHome();
+            DESK_HOME_POS.copy(cfg.pos);
+            DESK_HOME_LOOK.copy(cfg.look);
+            camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+            camera.fov = cfg.fov;
+            camera.updateProjectionMatrix();
+            if (!isZoomedIn) {
+                targetCamPos.copy(DESK_HOME_POS);
+                targetCamLook.copy(DESK_HOME_LOOK);
+                if (snapCamera) {
+                    camera.position.copy(DESK_HOME_POS);
+                    currentCamLook.copy(DESK_HOME_LOOK);
+                    camera.lookAt(currentCamLook);
+                }
+            } else if (activeMonitorName) {
+                const rView = getResponsiveMonitorView(activeMonitorName);
+                if (rView) {
+                    targetCamPos.copy(rView.pos);
+                    targetCamLook.copy(rView.look);
+                    if (snapCamera) {
+                        camera.position.copy(rView.pos);
+                        currentCamLook.copy(rView.look);
+                        camera.lookAt(currentCamLook);
+                    }
+                }
+            }
+        }
 
         const targetCamPos = DESK_HOME_POS.clone();
         const targetCamLook = DESK_HOME_LOOK.clone();
@@ -4471,26 +4825,59 @@
             "left_monitor": {
                 pos: new THREE.Vector3(-3.55, 4.00, -2.67),
                 look: new THREE.Vector3(-4.55, 4.00, -4.40),
-                caseStudy: "art-exhibition"
+                caseStudy: "art-exhibition",
+                scrnW: 2.15, scrnH: 1.19
             },
             "mid_monitor": {
                 pos: new THREE.Vector3(-2.50, 4.00, -2.85),
                 look: new THREE.Vector3(-2.50, 4.00, -4.89),
-                caseStudy: "game-trailer"
+                caseStudy: "game-trailer",
+                scrnW: 2.15, scrnH: 1.19
             },
             "right_monitor": {
                 pos: new THREE.Vector3(-1.45, 4.00, -2.67),
                 look: new THREE.Vector3(-0.45, 4.00, -4.40),
-                caseStudy: "fuse"
+                caseStudy: "fuse",
+                scrnW: 2.15, scrnH: 1.19
             },
             "phone": {
                 pos: new THREE.Vector3(-5.64, 3.46, -3.24),
                 look: new THREE.Vector3(-6.41, 3.42, -3.80),
-                caseStudy: "lunartech"
+                caseStudy: "lunartech",
+                scrnW: 0.38, scrnH: 0.78
             }
         };
 
+        function getResponsiveMonitorView(monName) {
+            const view = MONITOR_VIEWS[monName];
+            if (!view) return null;
+            const w = window.innerWidth, h = Math.max(1, window.innerHeight);
+            const aspect = w / h;
+            // Desktop: exact original framing
+            if (w >= 1024 && aspect >= 1.25 && h > 500) {
+                return { pos: view.pos.clone(), look: view.look.clone(), caseStudy: view.caseStudy };
+            }
+            const dir = view.pos.clone().sub(view.look);
+            const baseDist = dir.length();
+            const unitDir = dir.normalize();
+            const halfV = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+            const halfH = halfV * aspect;
+            const vFill = (h <= 500) ? 0.66 : 0.72;
+            const hFill = 0.90;
+            const reqDist = Math.max(
+                (view.scrnH * 0.5) / (halfV * vFill),
+                (view.scrnW * 0.5) / (halfH * hFill)
+            );
+            const finalDist = Math.max(baseDist, reqDist);
+            const pos = view.look.clone().addScaledVector(unitDir, finalDist);
+            return { pos, look: view.look.clone(), caseStudy: view.caseStudy };
+        }
+
+        // Apply responsive framing immediately on init (zero impact on desktop)
+        applyResponsiveHeroCamera(true);
+
         window.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return; // Never hover-dwell on touch drags
             if (window.scrollY > window.innerHeight * 0.8) return;
             const rect = renderer.domElement.getBoundingClientRect();
             deskMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -5022,14 +5409,24 @@
                 if (sy < minY) minY = sy;
                 if (sy > maxY) maxY = sy;
             }
-            const stageW = Math.round(maxX - minX);
-            const stageH = Math.round(maxY - minY);
+            // On narrow mobile screens, clamp projected stage cleanly inside the safe viewport so it never clips offscreen
+            const isCompactViewport = (w <= 960 || h <= 500);
+            if (isCompactViewport) {
+                const safeTop = (h <= 500) ? 54 : 66;
+                const pad = 10;
+                minX = Math.max(pad, minX);
+                maxX = Math.min(w - pad, maxX);
+                minY = Math.max(safeTop, minY);
+                maxY = Math.min(h - pad, maxY);
+            }
+            const stageW = Math.max(120, Math.round(maxX - minX));
+            const stageH = Math.max(120, Math.round(maxY - minY));
             wrapper.style.left = Math.round(minX) + 'px';
             wrapper.style.top = Math.round(minY) + 'px';
             wrapper.style.width = stageW + 'px';
             wrapper.style.height = stageH + 'px';
-            wrapper.style.borderRadius = monName === 'phone' ? '18px' : '0px';
-            wrapper.style.clipPath = monName === 'phone' ? 'inset(0 round 18px)' : 'inset(0)';
+            wrapper.style.borderRadius = monName === 'phone' ? '18px' : (isCompactViewport ? '8px' : '0px');
+            wrapper.style.clipPath = monName === 'phone' ? 'inset(0 round 18px)' : (isCompactViewport ? 'inset(0 round 8px)' : 'inset(0)');
             wrapper.style.contain = 'paint';
 
             if (iframe) {
@@ -5049,7 +5446,8 @@
                     iframe.style.transformOrigin = 'top left';
                     iframe.style.transform = `scale(${scale})`;
                 } else {
-                    const desktopW = 1440;
+                    // Use readable virtual viewport on small phones instead of squeezing 1440px down to 0.25x
+                    const desktopW = (stageW < 520) ? Math.max(390, Math.min(900, Math.round(stageW * 1.45))) : 1440;
                     const scale = stageW / desktopW;
                     const desktopH = Math.round(stageH / scale);
                     iframe.style.width = desktopW + 'px';
@@ -5061,12 +5459,14 @@
         }
 
         function triggerMonitorZoom(monName) {
-            const view = MONITOR_VIEWS[monName];
+            const view = getResponsiveMonitorView(monName);
             if (!view || !isHeroDeskInteractive()) return;
             isZoomedIn = true;
             isGlitchTriggered = false;
             activeMonitorName = monName;
             activeCaseStudyId = view.caseStudy;
+            const mdb = document.getElementById('mobile-desk-bar');
+            if (mdb) mdb.classList.add('mdb-hidden');
 
             // Lock parent page body scroll so trackpad gestures only scroll inside the 3D monitor
             document.body.style.overflow = 'hidden';
@@ -5465,10 +5865,13 @@
                 opt1Pill.style.display = 'none';
             }
             startCamTween(DESK_HOME_POS, DESK_HOME_LOOK, 1.1);
+            const mdb = document.getElementById('mobile-desk-bar');
+            if (mdb) mdb.classList.remove('mdb-hidden');
             renderer.domElement.style.cursor = 'default';
         }
 
         window.resetToDesk = resetToDesk;
+        window.triggerMonitorZoom = triggerMonitorZoom;
 
         if (backToDeskBtn) {
             backToDeskBtn.addEventListener('click', resetToDesk);
@@ -5562,9 +5965,21 @@
             return true;
         }
 
-        // Instant click-to-zoom on monitor screen mesh
+        // Touch-safe click/tap-to-zoom on monitor screen mesh (ignores vertical scroll swipes on phones!)
+        let deskTapX = 0, deskTapY = 0, deskTapTime = 0, deskTapValid = false;
         renderer.domElement.addEventListener('pointerdown', (e) => {
-            if (!isHeroDeskInteractive()) return;
+            if (!isHeroDeskInteractive()) { deskTapValid = false; return; }
+            deskTapX = e.clientX;
+            deskTapY = e.clientY;
+            deskTapTime = performance.now();
+            deskTapValid = true;
+        });
+        renderer.domElement.addEventListener('pointerup', (e) => {
+            if (!deskTapValid || !isHeroDeskInteractive()) return;
+            deskTapValid = false;
+            const moved = Math.hypot(e.clientX - deskTapX, e.clientY - deskTapY);
+            const dur = performance.now() - deskTapTime;
+            if (moved > 14 || dur > 550) return; // User was scrolling or long-pressing
             const rect = renderer.domElement.getBoundingClientRect();
             deskMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
             deskMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -5572,9 +5987,11 @@
             const intersects = deskRaycaster.intersectObjects(deskMonitorScreens);
             if (intersects.length > 0) {
                 const hitName = intersects[0].object.name;
-                // Guard against accidental double-click re-entry onto the device we JUST clicked 'Back to Desk' on
                 if (hitName === lastExitedDevice && Date.now() - lastExitTime < 400) return;
                 triggerMonitorZoom(hitName);
+            }
+            if (e.pointerType === 'touch') {
+                deskMouse.set(-1000, -1000);
             }
         });
 
@@ -5863,15 +6280,20 @@
             if (cssRenderer) cssRenderer.render(cssScene, camera);
         }
 
-        // 8. RESIZE HANDLER
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            if (cssRenderer) cssRenderer.setSize(window.innerWidth, window.innerHeight);
-            if (isZoomedIn && activeMonitorName) {
+        // 8. RESIZE & ORIENTATION HANDLER (Portrait <-> Landscape seamlessly re-frames 3D desk & active monitor)
+        function handleHeroResize() {
+            const w = window.innerWidth, h = Math.max(1, window.innerHeight);
+            renderer.setSize(w, h);
+            if (cssRenderer) cssRenderer.setSize(w, h);
+            applyResponsiveHeroCamera(true);
+            if (isZoomedIn && activeMonitorName && !(activeMonitorName === 'phone' && !phoneBootComplete)) {
                 fitStageToMonitor(activeMonitorName);
             }
+        }
+        window.addEventListener('resize', handleHeroResize);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(handleHeroResize, 120);
+            setTimeout(handleHeroResize, 360);
         });
 
         // 9. LIVE VINES & PLANT TUNER BINDINGS
@@ -6762,6 +7184,7 @@
             let hoveredCard = null;
 
             window.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch') return;
                 const rect = canvas.getBoundingClientRect();
                 if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
                     mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -6773,7 +7196,17 @@
             });
 
             // === CAMERA RIG SCROLL MOTION (ACTIVE THEORY WEIGHTED ARC & FOCUS) ===
-            const CAM_DIST = 1260; // Base camera distance when focused on a card
+            // Dynamically adjusts distance on mobile portrait & short landscape so 920x575 cards never clip offscreen (desktop stays 1260)
+            function getResponsiveSpineCamDist() {
+                const w = window.innerWidth, h = Math.max(1, window.innerHeight);
+                const aspect = w / h;
+                const halfV = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+                const halfH = halfV * aspect;
+                const horizNeeded = (cardWidth * 0.5) / (halfH * 0.88);
+                const vertNeeded = (cardHeight * 0.5) / (halfV * (h <= 500 ? 0.64 : 0.72));
+                return Math.max(1260, horizNeeded, vertNeeded);
+            }
+            let CAM_DIST = getResponsiveSpineCamDist();
             let targetScrollIndex = 0;
             let smoothActiveIndex = 0;
             let scrollVel = 0;
@@ -7316,9 +7749,18 @@
             });
             canvas.addEventListener('click', (e) => {
                 if (isCaseStudyOpen || smoothWipe < 0.95) return;
-                if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 8) return;
-                if (hoveredCard) {
-                    const clickedIdx = cards.indexOf(hoveredCard);
+                if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 12) return;
+                // Direct raycast at tap/click point so touch devices (with no hover) open cards reliably!
+                const rect = canvas.getBoundingClientRect();
+                const tapVec = new THREE.Vector2(
+                    ((e.clientX - rect.left) / rect.width) * 2 - 1,
+                    -((e.clientY - rect.top) / rect.height) * 2 + 1
+                );
+                raycaster.setFromCamera(tapVec, camera);
+                const hit = raycaster.intersectObjects(hitMeshes);
+                let targetCard = (hit.length > 0) ? hit[0].object.userData.cardMesh : hoveredCard;
+                if (targetCard) {
+                    const clickedIdx = cards.indexOf(targetCard);
                     if (clickedIdx >= 0) openActiveTheoryCaseStudy(clickedIdx);
                 }
             });
@@ -7418,6 +7860,11 @@
                     const showHero = (smoothPhaseP < 1.24);
                     heroContainerEl.style.visibility = showHero ? 'visible' : 'hidden';
                     document.body.style.backgroundColor = showHero ? '#000000' : '#05070e';
+                }
+                const mobileDeskBarEl = document.getElementById('mobile-desk-bar');
+                if (mobileDeskBarEl) {
+                    const hideForScroll = (smoothPhaseP > 0.04 || isCaseStudyOpen);
+                    mobileDeskBarEl.classList.toggle('mdb-scrolled', hideForScroll);
                 }
 
                 smoothWipe = Math.max(0, Math.min(1, smoothPhaseP / 1.2));
@@ -7670,11 +8117,21 @@
             }
             animateSpine();
 
-            window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
+            function handleSpineResize() {
+                const w = window.innerWidth, h = Math.max(1, window.innerHeight);
+                camera.aspect = w / h;
                 camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-                if (transRenderer) transRenderer.setSize(window.innerWidth, window.innerHeight);
+                CAM_DIST = getResponsiveSpineCamDist();
+                renderer.setSize(w, h);
+                if (transRenderer) transRenderer.setSize(w, h);
+                heroTexCaptured = false;
+                entrySpineCaptured = false;
+                exitTexCaptured = false;
+            }
+            window.addEventListener('resize', handleSpineResize);
+            window.addEventListener('orientationchange', () => {
+                setTimeout(handleSpineResize, 120);
+                setTimeout(handleSpineResize, 360);
             });
         }
     </script>
