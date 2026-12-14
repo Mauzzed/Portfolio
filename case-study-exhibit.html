@@ -1230,5 +1230,551 @@ html, body {
 <!-- SnippetEnd: aYIyxjQQb -->
 
     <!-- End of bodyEnd -->
+
+
+<style id="craft-carousel-lightbox-css">
+/* Craft & Iteration carousel hover pause + clickable zoom affordance */
+.framer-150vnkh ul.craft-carousel-paused,
+.framer-mrzfpm ul.craft-carousel-paused,
+.lunar-ticker-frame:hover .lunar-ticker-list,
+.framer-150vnkh ul:hover,
+.framer-mrzfpm ul:hover {
+    animation-play-state: paused !important;
+}
+.framer-150vnkh ul li,
+.framer-mrzfpm ul li,
+.framer-150vnkh ul img,
+.framer-mrzfpm ul img,
+.lunar-ticker-card,
+.lunar-ticker-card img {
+    cursor: zoom-in !important;
+    pointer-events: auto !important;
+}
+.framer-150vnkh ul img,
+.framer-mrzfpm ul img {
+    transition: transform 0.22s ease, filter 0.22s ease;
+}
+.framer-150vnkh ul li:hover img,
+.framer-mrzfpm ul li:hover img,
+.lunar-ticker-card:hover img {
+    filter: brightness(1.08);
+}
+
+/* Lightbox Pop-Out Overlay */
+#craft-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 8, 15, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    opacity: 0;
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    outline: none;
+    font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 24px;
+    box-sizing: border-box;
+}
+#craft-lightbox.open {
+    display: flex;
+    opacity: 1;
+}
+#craft-lightbox .clb-dialog {
+    position: relative;
+    width: min(1160px, 94vw);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    background: rgba(12, 16, 26, 0.96);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 14px;
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85), 0 0 40px rgba(212, 175, 55, 0.12);
+    overflow: hidden;
+    transform: scale(0.95) translateY(8px);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#craft-lightbox.open .clb-dialog {
+    transform: scale(1) translateY(0);
+}
+#craft-lightbox .clb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 22px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    background: rgba(8, 11, 19, 0.9);
+}
+#craft-lightbox .clb-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+#craft-lightbox .clb-section-tag {
+    font-family: "Epilogue", "Inter", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #D4AF37;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#craft-lightbox .clb-counter {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: rgba(226, 232, 240, 0.72);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+    flex: none;
+}
+#craft-lightbox .clb-close {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f1f5f9;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    flex: none;
+}
+#craft-lightbox .clb-close:hover {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: #D4AF37;
+    color: #ffffff;
+}
+#craft-lightbox .clb-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 360px;
+    max-height: 74vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 72px;
+    background: radial-gradient(ellipse at 50% 50%, rgba(212, 175, 55, 0.06) 0%, #070a11 72%);
+    overflow: auto;
+}
+#craft-lightbox .clb-img {
+    display: block;
+    max-width: 100%;
+    max-height: 68vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    transition: opacity 0.16s ease, transform 0.2s ease;
+    cursor: zoom-in;
+}
+#craft-lightbox .clb-img.zoomed {
+    max-height: none;
+    max-width: none;
+    width: min(960px, 84vw);
+    height: auto;
+    cursor: zoom-out;
+    align-self: flex-start;
+}
+#craft-lightbox .clb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    background: rgba(8, 12, 22, 0.84);
+    color: #ffffff;
+    font-size: 20px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 4;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+#craft-lightbox .clb-nav:hover {
+    background: rgba(212, 175, 55, 0.22);
+    border-color: #D4AF37;
+    transform: translateY(-50%) scale(1.06);
+}
+#craft-lightbox .clb-nav.prev { left: 16px; }
+#craft-lightbox .clb-nav.next { right: 16px; }
+#craft-lightbox .clb-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(8, 11, 19, 0.9);
+}
+#craft-lightbox .clb-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+#craft-lightbox .clb-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+#craft-lightbox .clb-dot.active {
+    background: #D4AF37;
+    transform: scale(1.2);
+}
+#craft-lightbox .clb-hint {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(180, 196, 218, 0.68);
+}
+@media (max-width: 640px) {
+    #craft-lightbox .clb-stage { padding: 16px 48px; }
+    #craft-lightbox .clb-nav { width: 38px; height: 38px; font-size: 16px; }
+    #craft-lightbox .clb-hint { display: none; }
+}
+</style>
+<script id="craft-carousel-lightbox-js">
+(function() {
+    if (window.__craftCarouselLightboxInit) return;
+    window.__craftCarouselLightboxInit = true;
+
+    const CAROUSEL_ROOT_SEL = '.framer-150vnkh, .framer-mrzfpm';
+    const pausedUls = new WeakMap(); // ul -> { anims: Animation[], frozenTransform: string }
+    let activeLightbox = null;
+    let currentItems = [];
+    let currentIdx = 0;
+    let lightboxOpen = false;
+    let pausedForLightboxUl = null;
+
+    function normalizeFullResUrl(rawUrl) {
+        if (!rawUrl) return '';
+        try {
+            const u = new URL(rawUrl, window.location.href);
+            // Request full-resolution original for framerusercontent images
+            if (u.hostname.indexOf('framerusercontent.com') !== -1) {
+                u.searchParams.delete('scale-down-to');
+            }
+            return u.href;
+        } catch (e) {
+            return rawUrl;
+        }
+    }
+
+    function dedupeKey(rawUrl) {
+        if (!rawUrl) return '';
+        try {
+            const u = new URL(rawUrl, window.location.href);
+            return u.origin + u.pathname;
+        } catch (e) {
+            return rawUrl.split('?')[0];
+        }
+    }
+
+    function getBestSrc(img) {
+        if (!img) return '';
+        const src = img.getAttribute('src') || img.currentSrc || '';
+        return normalizeFullResUrl(src);
+    }
+
+    function findCarouselUl(el) {
+        if (!el || !el.closest) return null;
+        const root = el.closest(CAROUSEL_ROOT_SEL);
+        if (!root) return null;
+        return el.closest('ul');
+    }
+
+    function pauseUl(ul) {
+        if (!ul || pausedUls.has(ul)) return;
+        ul.classList.add('craft-carousel-paused');
+        const cs = window.getComputedStyle(ul);
+        const frozen = (cs && cs.transform && cs.transform !== 'none') ? cs.transform : 'translateX(0px)';
+        const anims = [];
+        try {
+            if (typeof ul.getAnimations === 'function') {
+                ul.getAnimations({ subtree: true }).forEach(function(a) {
+                    if (a.playState === 'running') {
+                        a.pause();
+                        anims.push(a);
+                    }
+                });
+            }
+        } catch (e) {}
+        // Lock inline transform with !important so JS/Framer-Motion rAF tickers freeze at exact pixel
+        ul.style.setProperty('transform', frozen, 'important');
+        pausedUls.set(ul, { anims: anims, frozenTransform: frozen });
+    }
+
+    function resumeUl(ul) {
+        if (!ul || !pausedUls.has(ul)) return;
+        if (lightboxOpen && ul === pausedForLightboxUl) return;
+        const st = pausedUls.get(ul);
+        pausedUls.delete(ul);
+        ul.classList.remove('craft-carousel-paused');
+        // Release !important lock while preserving current transform so JS ticker continues seamlessly
+        ul.style.removeProperty('transform');
+        if (st && st.frozenTransform && st.frozenTransform !== 'none') {
+            ul.style.transform = st.frozenTransform;
+        }
+        if (st && st.anims) {
+            st.anims.forEach(function(a) {
+                try { a.play(); } catch (e) {}
+            });
+        }
+    }
+
+    function getStageLabel(ul) {
+        // Walk up to find the nearest column wrapper holding a stage heading text
+        let node = ul ? ul.parentElement : null;
+        let depth = 0;
+        while (node && depth < 7 && !node.matches(CAROUSEL_ROOT_SEL)) {
+            const texts = Array.from(node.querySelectorAll('p, h2, h3, h4'))
+                .map(function(t) { return (t.textContent || '').trim(); })
+                .filter(function(t) { return t.length >= 4 && t.length <= 52; });
+            if (texts.length > 0) {
+                return texts[0];
+            }
+            node = node.parentElement;
+            depth++;
+        }
+        // Fallback: determine carousel section index (1st, 2nd, 3rd)
+        const root = ul ? ul.closest(CAROUSEL_ROOT_SEL) : null;
+        if (root) {
+            const visibleUls = Array.from(root.querySelectorAll('ul')).filter(function(u) {
+                const r = u.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            });
+            const idx = visibleUls.indexOf(ul);
+            if (idx >= 0) return 'CAROUSEL SECTION 0' + (idx + 1);
+        }
+        return 'CRAFT & ITERATION';
+    }
+
+    function collectUniqueImages(ul) {
+        const seen = new Set();
+        const items = [];
+        const imgs = ul.querySelectorAll('img');
+        imgs.forEach(function(img) {
+            const src = getBestSrc(img);
+            if (!src) return;
+            const key = dedupeKey(src);
+            if (seen.has(key)) return;
+            seen.add(key);
+            items.push({
+                src: src,
+                key: key,
+                alt: img.getAttribute('alt') || ''
+            });
+        });
+        return items;
+    }
+
+    function ensureLightbox() {
+        if (activeLightbox) return activeLightbox;
+        const overlay = document.createElement('div');
+        overlay.id = 'craft-lightbox';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('tabindex', '-1');
+        overlay.innerHTML = [
+            '<div class="clb-dialog">',
+            '  <div class="clb-header">',
+            '    <div class="clb-title-wrap">',
+            '      <span class="clb-section-tag" id="clb-section-tag">CRAFT &amp; ITERATION</span>',
+            '      <span class="clb-counter" id="clb-counter">1 / 1</span>',
+            '    </div>',
+            '    <button type="button" class="clb-close" id="clb-close-btn">Close &times;</button>',
+            '  </div>',
+            '  <div class="clb-stage" id="clb-stage">',
+            '    <button type="button" class="clb-nav prev" id="clb-prev-btn" aria-label="Previous image">&#8592;</button>',
+            '    <img class="clb-img" id="clb-img" src="" alt="" />',
+            '    <button type="button" class="clb-nav next" id="clb-next-btn" aria-label="Next image">&#8594;</button>',
+            '  </div>',
+            '  <div class="clb-footer">',
+            '    <div class="clb-dots" id="clb-dots"></div>',
+            '    <div class="clb-hint">&#8592; / &#8594; Arrow keys to swap | Click image to zoom | Esc to close</div>',
+            '  </div>',
+            '</div>'
+        ].join('');
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) closeLightbox();
+        });
+        overlay.querySelector('#clb-close-btn').addEventListener('click', closeLightbox);
+        overlay.querySelector('#clb-prev-btn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            stepSlide(-1);
+        });
+        overlay.querySelector('#clb-next-btn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            stepSlide(1);
+        });
+        overlay.querySelector('#clb-img').addEventListener('click', function(e) {
+            e.stopPropagation();
+            this.classList.toggle('zoomed');
+            const stage = overlay.querySelector('#clb-stage');
+            if (stage) stage.scrollTop = 0;
+        });
+
+        activeLightbox = overlay;
+        return overlay;
+    }
+
+    function renderSlide() {
+        if (!activeLightbox || !currentItems.length) return;
+        const item = currentItems[currentIdx];
+        const imgEl = activeLightbox.querySelector('#clb-img');
+        const counterEl = activeLightbox.querySelector('#clb-counter');
+        const dotsEl = activeLightbox.querySelector('#clb-dots');
+        const prevBtn = activeLightbox.querySelector('#clb-prev-btn');
+        const nextBtn = activeLightbox.querySelector('#clb-next-btn');
+        const stage = activeLightbox.querySelector('#clb-stage');
+
+        imgEl.classList.remove('zoomed');
+        if (stage) stage.scrollTop = 0;
+        imgEl.style.opacity = '0.25';
+        imgEl.src = item.src;
+        imgEl.alt = item.alt || ('Slide ' + (currentIdx + 1));
+        requestAnimationFrame(function() { imgEl.style.opacity = '1'; });
+
+        counterEl.textContent = (currentIdx + 1) + ' / ' + currentItems.length;
+        const multi = currentItems.length > 1;
+        prevBtn.style.display = multi ? 'flex' : 'none';
+        nextBtn.style.display = multi ? 'flex' : 'none';
+
+        dotsEl.innerHTML = '';
+        currentItems.forEach(function(_, i) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'clb-dot' + (i === currentIdx ? ' active' : '');
+            dot.setAttribute('aria-label', 'Go to image ' + (i + 1));
+            dot.addEventListener('click', function(e) {
+                e.stopPropagation();
+                currentIdx = i;
+                renderSlide();
+            });
+            dotsEl.appendChild(dot);
+        });
+    }
+
+    function stepSlide(delta) {
+        if (!lightboxOpen || currentItems.length <= 1) return;
+        currentIdx = (currentIdx + delta + currentItems.length) % currentItems.length;
+        renderSlide();
+    }
+
+    function openLightboxForImg(img, ul) {
+        const items = collectUniqueImages(ul);
+        if (!items.length) return;
+        const clickedKey = dedupeKey(getBestSrc(img));
+        let startIdx = items.findIndex(function(it) { return it.key === clickedKey; });
+        if (startIdx < 0) startIdx = 0;
+
+        currentItems = items;
+        currentIdx = startIdx;
+        pausedForLightboxUl = ul;
+        pauseUl(ul);
+
+        const overlay = ensureLightbox();
+        overlay.querySelector('#clb-section-tag').textContent = getStageLabel(ul);
+        lightboxOpen = true;
+        document.documentElement.style.overflow = 'hidden';
+        overlay.style.display = 'flex';
+        renderSlide();
+        requestAnimationFrame(function() {
+            overlay.classList.add('open');
+            try { overlay.focus({ preventScroll: true }); } catch (e) {}
+        });
+    }
+
+    function closeLightbox() {
+        if (!lightboxOpen || !activeLightbox) return;
+        lightboxOpen = false;
+        activeLightbox.classList.remove('open');
+        document.documentElement.style.overflow = '';
+        const ulToResume = pausedForLightboxUl;
+        pausedForLightboxUl = null;
+        if (ulToResume) resumeUl(ulToResume);
+        setTimeout(function() {
+            if (!lightboxOpen && activeLightbox) activeLightbox.style.display = 'none';
+        }, 250);
+    }
+
+    // Delegated hover pause / resume across all Craft & Iteration carousels (works across Framer hydration!)
+    let hoveredUl = null;
+    document.addEventListener('pointerover', function(e) {
+        const ul = findCarouselUl(e.target);
+        if (ul === hoveredUl) return;
+        if (hoveredUl) resumeUl(hoveredUl);
+        hoveredUl = ul;
+        if (hoveredUl) pauseUl(hoveredUl);
+    }, true);
+
+    document.addEventListener('pointerout', function(e) {
+        if (!hoveredUl) return;
+        const nextUl = findCarouselUl(e.relatedTarget);
+        if (nextUl !== hoveredUl) {
+            const prev = hoveredUl;
+            hoveredUl = null;
+            resumeUl(prev);
+        }
+    }, true);
+
+    // Delegated click handler on any Craft & Iteration carousel image/card
+    document.addEventListener('click', function(e) {
+        if (lightboxOpen) return;
+        const ul = findCarouselUl(e.target);
+        if (!ul) return;
+        let img = e.target.tagName === 'IMG' ? e.target : null;
+        if (!img && e.target.closest) {
+            const card = e.target.closest('li, .lunar-ticker-card, [data-framer-background-image-wrapper]');
+            if (card) img = card.querySelector('img');
+        }
+        if (!img) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openLightboxForImg(img, ul);
+    }, true);
+
+    // Capture-phase keyboard handler so ArrowLeft/ArrowRight swap inside this section and Escape closes ONLY the pop-out
+    window.addEventListener('keydown', function(e) {
+        if (!lightboxOpen) return;
+        if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            stepSlide(1);
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            e.stopPropagation();
+            stepSlide(-1);
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            closeLightbox();
+        }
+    }, true);
+})();
+</script>
 </body>
 </html>
