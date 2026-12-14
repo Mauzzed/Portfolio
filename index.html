@@ -1,6 +1,7 @@
     <!-- 1-to-1 Borderless Monitor Screen Stage (Projected Directly Onto Active 3D Monitor Screen) -->
     <div id="monitor-iframe-wrapper" style="position: fixed; top: 0; left: 0; width: 0; height: 0; display: none; opacity: 0; z-index: 50; overflow: hidden; background: #040b14; transition: opacity 0.28s ease;">
         <iframe id="monitor-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14;"></iframe>
+        <iframe id="phone-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14; display: none;"></iframe>
         <video id="monitor-live-video" playsinline preload="auto" style="position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; pointer-events: none;"></video>
         <div id="game-trailer-overlay" style="display: none; position: absolute; inset: 0; z-index: 5; cursor: pointer; pointer-events: auto;">
             <div style="position: absolute; bottom: 18px; right: 22px; font-family: 'Space Mono', monospace, sans-serif; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.85); background: rgba(4, 11, 20, 0.72); border: 1px solid rgba(0, 243, 255, 0.45); padding: 6px 12px; border-radius: 4px; text-transform: uppercase; animation: pulse 1.6s infinite ease-in-out;">PRESS ANY KEY OR CLICK TO SKIP</div>
@@ -2079,9 +2080,9 @@
             revealSiteFromCurtain();
         };
 
-        // Safety fallback so visitors are never held back even on slow/offline connections
+        // Safety fallback so visitors are never held back even on very slow/offline connections (allows gaming_chair.glb to finish)
         window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(revealSiteFromCurtain, 2200);
+            setTimeout(revealSiteFromCurtain, 10000);
         });
 
         // Props always load directly at their full final size (no small-to-big pop-in scaling)
@@ -2130,9 +2131,10 @@
         controls.target.set(-3.36, 3.80, -4.40);
         controls.update();
 
-        // Room-critical texture loader (gates the intro curtain — ONLY ~485 KB total!)
+        // Room-critical loaders (gate the #loading screen so textures + gaming chair are 100% loaded before room reveals!)
         const textureLoader = new THREE.TextureLoader(loadingManager);
-        // Non-blocking background loaders for monitor wallpapers (hidden behind OLED boot animation) and 3D GLB props
+        const roomGltfLoader = new THREE.GLTFLoader(loadingManager);
+        // Non-blocking background loaders for monitor wallpapers (hidden behind OLED boot animation) and secondary 3D GLB props
         const bgTextureLoader = new THREE.TextureLoader();
         const propGltfLoader = new THREE.GLTFLoader();
 
@@ -2758,8 +2760,8 @@
             }
         }
 
-        // 3D GLB Gaming Chair Model Load (binary gaming_chair.glb streamed asynchronously)
-        loadGlbProp('gaming_chair.glb', (gltf) => {
+        // 3D GLB Gaming Chair Model Load (tracked by roomGltfLoader so chair is 100% loaded BEFORE room is shown!)
+        roomGltfLoader.load('gaming_chair.glb', (gltf) => {
             const chairModel = gltf.scene;
             chairModel.traverse((child) => {
                 if (child.isMesh) {
@@ -2788,11 +2790,16 @@
             chairGroup.userData = { isInteractable: true };
             interactableObjects.push(chairGroup);
             scene.add(chairGroup);
-            animatePropEntrance(chairGroup);
 
             // Wire up chair HUD controls
             window._chairGroup = chairGroup;
             window._chairPivot = chairPivot;
+        }, (xhr) => {
+            if (xhr && xhr.total > 0) {
+                setIntroBarPct(Math.round(18 + (xhr.loaded / xhr.total) * 74));
+            }
+        }, (err) => {
+            console.warn('Gaming chair load warning:', err);
         });
 
 
@@ -5216,6 +5223,7 @@
 
         const backToDeskBtn = document.getElementById('back-to-desk-btn');
         let isGlitchTriggered = false;
+        let phoneIframeInitialized = false;
         let phoneIframeLoaded = false;
 
         const startCamPos = DESK_HOME_POS.clone();
@@ -5238,8 +5246,10 @@
 
         function fitStageToMonitor(monName) {
             const wrapper = document.getElementById('monitor-iframe-wrapper');
-            const iframe = document.getElementById('monitor-live-iframe');
+            const iframe = document.getElementById(monName === 'phone' ? 'phone-live-iframe' : 'monitor-live-iframe');
+            const otherIframe = document.getElementById(monName === 'phone' ? 'monitor-live-iframe' : 'phone-live-iframe');
             if (!wrapper) return;
+            if (otherIframe) otherIframe.style.display = 'none';
             const scrn = deskMonitorScreens.find(m => m.name === monName && m.geometry && m.geometry.type === 'PlaneGeometry') || deskMonitorScreens.find(m => m.name === monName);
             if (!scrn) return;
 
@@ -5362,14 +5372,17 @@
                     matPhoneScreen.emissiveIntensity = 1.85;
                     renderPhoneBootScreen(0, 'booting', 0);
                 }
-                // Preload LunarTech Academy immediately so it's ready as soon as the boot animation finishes
-                const phoneIframe = document.getElementById('monitor-live-iframe');
+                // Persistent phone iframe: load academy.lunartech.ai ONCE on first hover and keep it alive in memory!
+                const phoneIframe = document.getElementById('phone-live-iframe');
+                const monIframe = document.getElementById('monitor-live-iframe');
                 const phoneWrapper = document.getElementById('monitor-iframe-wrapper');
                 const phoneVideo = document.getElementById('monitor-live-video');
-                phoneIframeLoaded = false;
                 if (phoneVideo) phoneVideo.style.display = 'none';
-                if (phoneWrapper && phoneIframe) {
-                    // Preload LunarTech Academy offscreen so ZERO overlay covers the 3D phone during zoom & OLED boot animation
+                if (monIframe) monIframe.style.display = 'none';
+                if (phoneWrapper && phoneIframe && !phoneIframeInitialized) {
+                    phoneIframeInitialized = true;
+                    phoneIframeLoaded = false;
+                    // Preload LunarTech Academy offscreen ONCE so ZERO overlay covers the 3D phone during zoom & OLED boot animation
                     const initH = Math.round(window.innerHeight * 0.72);
                     const initW = Math.round(initH * (242 / 502));
                     const initScale = initW / 390;
@@ -5389,7 +5402,10 @@
                     phoneIframe.style.transformOrigin = 'top left';
                     phoneIframe.style.transform = `scale(${initScale})`;
                     phoneIframe.style.display = 'block';
-                    phoneIframe.onload = () => { phoneIframeLoaded = true; };
+                    phoneIframe.onload = () => {
+                        phoneIframeLoaded = true;
+                        if (typeof window._tryRevealPhoneSite === 'function') window._tryRevealPhoneSite();
+                    };
                     phoneIframe.src = 'https://academy.lunartech.ai';
                 }
             }
@@ -5597,8 +5613,10 @@
             if (hud) hud.style.display = 'none';
 
             // Hide and reset monitor overlay & immediately tear down any active Unity WebGL / video
+            // (Keep persistent #phone-live-iframe alive in memory so returning to the phone NEVER reloads it!)
             const wrapper = document.getElementById('monitor-iframe-wrapper');
             const iframe = document.getElementById('monitor-live-iframe');
+            const phoneIframeKeep = document.getElementById('phone-live-iframe');
             const video = document.getElementById('monitor-live-video');
             if (video) {
                 video.onended = null;
@@ -5614,16 +5632,18 @@
                     }
                 } catch (e) {}
                 iframe.src = 'about:blank';
+                iframe.style.display = 'none';
             }
             if (wrapper) {
                 wrapper.style.opacity = '0';
                 wrapper.style.pointerEvents = 'none';
                 setTimeout(() => {
-                    if (wrapper) {
+                    if (wrapper && !isZoomedIn) {
                         wrapper.style.visibility = 'hidden';
-                        wrapper.style.display = 'none';
+                        wrapper.style.left = '-9999px';
+                        if (phoneIframeKeep) phoneIframeKeep.style.display = 'none';
                     }
-                }, 350);
+                }, 300);
             }
 
             // Preserve 3D phone state: if already booted by hovering, stay loaded; otherwise stay on the LunarTech logo standby
@@ -5998,17 +6018,12 @@
                     matPhoneScreen.emissiveIntensity = 0.0;
                 }
             } else if (isZoomedIn && activeCaseStudyId === 'lunartech') {
-                if (phoneBootComplete) {
-                    if (phoneScreenMode !== 'active') {
-                        phoneScreenMode = 'active';
-                        renderPhoneBootScreen(1, 'active', 0);
-                    }
-                } else {
-                    // Play dedicated OLED boot progress bar underneath the glowing LunarTech logo
+                if (!phoneBootComplete) {
+                    // Play dedicated OLED boot progress bar ONCE underneath the glowing LunarTech logo
                     if (!phoneHoverBootStart) phoneHoverBootStart = performance.now();
                     const hSec = (performance.now() - phoneHoverBootStart) / 1000;
-                    const BAR_START = 0.35;
-                    const BAR_END = 1.45;
+                    const BAR_START = 0.30;
+                    const BAR_END = 1.32;
                     matPhoneScreen.color.setHex(0x000000);
                     matPhoneScreen.emissiveIntensity = 1.85;
                     if (hSec < BAR_START) {
@@ -6021,11 +6036,10 @@
                         phoneScreenMode = 'booting';
                         renderPhoneBootScreen(phoneBootProgress, 'booting', 0);
                     } else {
+                        // Hold cleanly on 100% OLED boot screen until the live iframe fades straight over it (ZERO double-load!)
                         phoneBootComplete = true;
                         phoneBootProgress = 1;
-                        phoneScreenMode = 'active';
-                        renderPhoneBootScreen(1, 'active', 0);
-                        matPhoneScreen.emissiveIntensity = 1.5;
+                        renderPhoneBootScreen(1, 'booting', 0);
                         if (typeof window._tryRevealPhoneSite === 'function') {
                             window._tryRevealPhoneSite();
                         }
@@ -6101,8 +6115,10 @@
                 } else if (activeCaseStudyId === 'game-trailer' && matScrnMid) {
                     runGlitchSwap(matScrnMid);
                     startGameTrailerSequence();
-                } else if (activeCaseStudyId === 'lunartech' && wrapper && iframe) {
+                } else if (activeCaseStudyId === 'lunartech' && wrapper) {
+                    const phoneIframeEl = document.getElementById('phone-live-iframe');
                     if (video) video.style.display = 'none';
+                    if (iframe) iframe.style.display = 'none';
                     let revealed = false;
                     let fallbackReady = false;
                     const revealPhoneSite = () => {
@@ -6112,24 +6128,27 @@
                         revealed = true;
                         window._tryRevealPhoneSite = null;
                         fitStageToMonitor('phone');
+                        if (phoneIframeEl) phoneIframeEl.style.display = 'block';
                         wrapper.style.visibility = 'visible';
                         wrapper.style.display = 'block';
                         wrapper.style.pointerEvents = 'auto';
-                        iframe.style.display = 'block';
                         requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
+                        // After the live iframe has faded cleanly in, silently paint the matching live screenshot on the 3D phone mesh behind it
                         setTimeout(() => {
+                            if (phoneBootComplete) {
+                                phoneScreenMode = 'active';
+                                renderPhoneBootScreen(1, 'active', 0);
+                            }
                             if (isZoomedIn && activeCaseStudyId === 'lunartech') {
                                 if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) matPhoneScreen.emissiveIntensity = 0.25;
                             }
-                        }, 280);
+                        }, 300);
                     };
                     window._tryRevealPhoneSite = revealPhoneSite;
                     if (phoneIframeLoaded) {
                         revealPhoneSite();
-                    } else {
-                        iframe.onload = () => { phoneIframeLoaded = true; revealPhoneSite(); };
                     }
-                    setTimeout(() => { fallbackReady = true; revealPhoneSite(); }, 1800);
+                    setTimeout(() => { fallbackReady = true; revealPhoneSite(); }, 1600);
                     showMonitorCasePill('lunartech');
                 }
             }
