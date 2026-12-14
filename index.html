@@ -95,35 +95,6 @@
     <style>
         body { margin: 0; overflow-x: hidden; background-color: #000; font-family: 'Inter', sans-serif; }
         canvas { display: block; }
-        #loading {
-            position: fixed; top: 0; left: 0;
-            width: 100vw; height: 100vh;
-            background: #000;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: white; font-size: 1.5rem; letter-spacing: 2px;
-            z-index: 9999;
-            transition: opacity 0.5s ease;
-        }
-        #loading-bar-container {
-            width: 300px;
-            height: 10px;
-            background: #222;
-            margin-top: 20px;
-            border-radius: 5px;
-            overflow: hidden;
-            border: 1px solid #444;
-        }
-        #loading-bar {
-            width: 0%;
-            height: 100%;
-            background: #00ffcc;
-            transition: width 0.1s ease;
-        }
-        #loading-text {
-            margin-top: 10px;
-            font-size: 1rem;
-            color: #888;
-        }
 
         /* Valentin Chevalier Scroll-Lock Pinned Section Styles */
         .showcase-pinned-section {
@@ -998,13 +969,6 @@
         }
     </style>
 <body>
-    <div id="loading">
-        <div style="margin-bottom: 15px;">BUILDING HIGH FIDELITY ENVIRONMENT...</div>
-        <div id="loading-bar-container"><div id="loading-bar"></div></div>
-        <div id="loading-text">0%</div>
-    </div>
-    <!-- ========================================== -->
-    
     <!-- 3D Hero Section Canvas Container (Pinned underneath WebGL organic dissolve transition) -->
     <div id="canvas-container" style="position: sticky; top: 0; width: 100vw; height: 100vh; background: #000; z-index: 1;"></div>
 
@@ -1647,20 +1611,13 @@
         const loadingManager = new THREE.LoadingManager();
         window.loadingManager = loadingManager;
 
-        loadingManager.onProgress = function(url, itemsLoaded, itemsTotal) {
-            const percent = Math.round((itemsLoaded / itemsTotal) * 100);
-            const bar = document.getElementById('loading-bar');
-            const txt = document.getElementById('loading-text');
-            if (bar) bar.style.width = percent + '%';
-            if (txt) txt.innerText = percent + '%';
-        };
+        function startDeskBootSequence() {
+            if (window._deskBootStart) return;
+            window._deskBootStart = performance.now() + 120;
+            window._deskBootAllDone = false;
+        }
 
         loadingManager.onLoad = function() {
-            const bar = document.getElementById('loading-bar');
-            const txt = document.getElementById('loading-text');
-            if (bar) bar.style.width = '100%';
-            if (txt) txt.innerText = '100%';
-
             // Pre-compile GPU shader pipelines for instant, stutter-free rendering
             if (window._heroRenderer && window._heroScene && window._heroCamera) {
                 window._heroRenderer.compile(window._heroScene, window._heroCamera);
@@ -1672,25 +1629,19 @@
                 window._carouselRenderer.compile(window._carouselScene, window._carouselCamera);
             }
 
-            setTimeout(() => {
-                const loadingScreen = document.getElementById('loading');
-                if (loadingScreen) {
-                    loadingScreen.style.opacity = '0';
-                    setTimeout(() => { 
-                        loadingScreen.style.display = 'none'; 
-                        if (window.ScrollTrigger) ScrollTrigger.refresh();
-                        // Start synchronized 4-screen boot-up sequence across phone + left/mid/right monitors
-                        window._deskBootStart = performance.now() + 160;
-                        window._deskBootAllDone = false;
-                    }, 500);
-                }
-                if (typeof animate === 'function') animate();
-            }, 300);
+            if (window.ScrollTrigger) ScrollTrigger.refresh();
+            // Start synchronized 4-screen OLED boot-up sequence as soon as assets are ready
+            startDeskBootSequence();
         };
+
+        // Fallback so screens always begin booting promptly even on slower connections
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(startDeskBootSequence, 1500);
+        });
 
         function initScene() {
         window.onerror = function(msg, url, lineNo, columnNo, error) {
-            document.getElementById('loading').innerHTML = '<div style="color:red; font-family:sans-serif; text-align:center;"><h1>ERROR</h1><p>' + msg + ' at line ' + lineNo + '</p></div>';
+            console.error('Portfolio runtime error:', msg, 'at line', lineNo, error);
             return false;
         };
         // 1. SETUP
