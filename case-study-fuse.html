@@ -2087,6 +2087,7 @@ html, body {
     <!-- End of bodyEnd -->
 
 
+
 <style id="craft-carousel-lightbox-css">
 /* Craft & Iteration carousel hover pause + clickable zoom affordance */
 .framer-150vnkh ul.craft-carousel-paused,
@@ -2348,7 +2349,18 @@ html, body {
 
     function getBestSrc(img) {
         if (!img) return '';
-        const src = img.getAttribute('src') || img.currentSrc || '';
+        let src = (img.getAttribute('src') || '').trim();
+        if (!src && img.currentSrc && img.currentSrc !== window.location.href) {
+            src = img.currentSrc.trim();
+        }
+        if (!src) {
+            const srcset = (img.getAttribute('srcset') || '').trim();
+            if (srcset) {
+                const parts = srcset.split(',').map(function(p) { return p.trim().split(/\s+/)[0]; }).filter(Boolean);
+                if (parts.length) src = parts[parts.length - 1];
+            }
+        }
+        if (!src || src === window.location.href || /\.html($|\?)/i.test(src)) return '';
         return normalizeFullResUrl(src);
     }
 
