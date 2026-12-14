@@ -202,6 +202,60 @@
             object-fit: contain;
             pointer-events: none;
         }
+        #spine-preview-backdrop .spb-page-wrap {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+        #spine-preview-backdrop .spb-page-img {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 100%;
+            min-width: 100%;
+            height: auto;
+            transform: translate3d(-50%, 0%, 0) scale(1.01);
+            opacity: 0.62;
+            filter: contrast(1.04) saturate(1.06);
+            will-change: transform;
+            animation: spbPageDrift 28s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        #spine-preview-backdrop .spb-layer:not(.active) .spb-page-img {
+            animation-play-state: paused;
+        }
+        @keyframes spbPageDrift {
+            0%   { transform: translate3d(-50%, 0%, 0) scale(1.01); }
+            100% { transform: translate3d(-50%, -46%, 0) scale(1.01); }
+        }
+        #spine-preview-backdrop .spb-page-scrim {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 50% 50%, rgba(3, 7, 14, 0.34) 0%, rgba(3, 7, 14, 0.22) 48%, rgba(2, 5, 10, 0.72) 100%),
+                linear-gradient(180deg, rgba(2, 5, 10, 0.22) 0%, rgba(2, 5, 10, 0.06) 52%, rgba(2, 5, 10, 0.82) 100%);
+        }
+        #spine-preview-backdrop .spb-mode-pill {
+            position: absolute;
+            top: 30px;
+            right: 38px;
+            z-index: 2;
+            font-family: 'Space Mono', 'Courier New', monospace;
+            font-size: 10.5px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #7ee8ff;
+            background: rgba(4, 10, 20, 0.74);
+            border: 1px solid rgba(126, 232, 255, 0.38);
+            padding: 8px 16px;
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
         #spine-preview-backdrop .spb-scanlines {
             position: absolute;
             inset: 0;
@@ -6169,6 +6223,8 @@
                     platform: "Web Learning & Enrollment Platform",
                     image: "lunar_mark.png",
                     imageFit: "contain",
+                    previewBg: "assets/preview_lunartech_case.jpg",
+                    previewBadge: "OPTION A // CASE STUDY BACKGROUND",
                     bgTop: "#0b1020", bgBottom: "#1b2a4a", glow: "rgba(120,170,255,0.35)",
                     fogHex: 0x050e1c,
                     ambientBg: "radial-gradient(ellipse at 72% 45%, rgba(56, 155, 255, 0.28) 0%, rgba(14, 42, 88, 0.46) 38%, rgba(3, 7, 15, 0.96) 80%)",
@@ -6221,6 +6277,8 @@
                     platform: "Web & 7-Monitor Museum Exhibit",
                     image: "fuse_hero.png",
                     imageFit: "contain",
+                    previewBg: "assets/preview_fuse_live.jpg",
+                    previewBadge: "OPTION B // LIVE SITE BACKGROUND",
                     bgTop: "#112056", bgBottom: "#10111E", glow: "rgba(251, 176, 59, 0.36)",
                     fogHex: 0x0b1230,
                     ambientBg: "radial-gradient(ellipse at 70% 45%, rgba(251, 176, 59, 0.24) 0%, rgba(17, 32, 86, 0.52) 42%, rgba(10, 12, 22, 0.96) 82%)",
@@ -6823,16 +6881,31 @@
                 projectData.forEach((d, idx) => {
                     const layer = document.createElement('div');
                     layer.className = 'spb-layer';
-                    layer.innerHTML = `
-                        <div class="spb-glow" style="background:${d.ambientBg};"></div>
-                        ${d.image ? `<img class="spb-art-img" src="${d.image}" decoding="async" alt="" />` : ''}
-                        <div class="spb-scanlines"></div>
-                        <div class="spb-hud">
-                            <div class="spb-hud-meta">${String(idx + 1).padStart(2, '0')} / ${d.year} / ${d.client}</div>
-                            <div>${d.title}</div>
-                            <div class="spb-hud-cta">CLICK CARD TO OPEN CASE STUDY →</div>
-                        </div>
-                    `;
+                    if (d.previewBg) {
+                        layer.innerHTML = `
+                            <div class="spb-page-wrap">
+                                <img class="spb-page-img" src="${d.previewBg}" decoding="async" alt="" />
+                            </div>
+                            <div class="spb-page-scrim"></div>
+                            ${d.previewBadge ? `<div class="spb-mode-pill">${d.previewBadge}</div>` : ''}
+                            <div class="spb-hud">
+                                <div class="spb-hud-meta">${String(idx + 1).padStart(2, '0')} / ${d.year} / ${d.client}</div>
+                                <div>${d.title}</div>
+                                <div class="spb-hud-cta">CLICK CARD TO OPEN CASE STUDY →</div>
+                            </div>
+                        `;
+                    } else {
+                        layer.innerHTML = `
+                            <div class="spb-glow" style="background:${d.ambientBg};"></div>
+                            ${d.image ? `<img class="spb-art-img" src="${d.image}" decoding="async" alt="" />` : ''}
+                            <div class="spb-scanlines"></div>
+                            <div class="spb-hud">
+                                <div class="spb-hud-meta">${String(idx + 1).padStart(2, '0')} / ${d.year} / ${d.client}</div>
+                                <div>${d.title}</div>
+                                <div class="spb-hud-cta">CLICK CARD TO OPEN CASE STUDY →</div>
+                            </div>
+                        `;
+                    }
                     previewBackdrop.appendChild(layer);
                     previewLayers.push(layer);
                 });
