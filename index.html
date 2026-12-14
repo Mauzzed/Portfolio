@@ -5150,17 +5150,18 @@
                 phoneIframeLoaded = false;
                 if (phoneVideo) phoneVideo.style.display = 'none';
                 if (phoneWrapper && phoneIframe) {
-                    // Pre-size wrapper & iframe BEFORE setting src so first-time cold load never boots at 0x0 viewport
+                    // Preload LunarTech Academy offscreen so ZERO overlay covers the 3D phone during zoom & OLED boot animation
                     const initH = Math.round(window.innerHeight * 0.72);
                     const initW = Math.round(initH * (242 / 502));
                     const initScale = initW / 390;
-                    phoneWrapper.style.left = Math.round((window.innerWidth - initW) * 0.5) + 'px';
-                    phoneWrapper.style.top = Math.round((window.innerHeight - initH) * 0.5) + 'px';
+                    phoneWrapper.style.left = '-9999px';
+                    phoneWrapper.style.top = '0px';
                     phoneWrapper.style.width = initW + 'px';
                     phoneWrapper.style.height = initH + 'px';
                     phoneWrapper.style.borderRadius = '18px';
                     phoneWrapper.style.clipPath = 'inset(0 round 18px)';
                     phoneWrapper.style.contain = 'paint';
+                    phoneWrapper.style.visibility = 'hidden';
                     phoneWrapper.style.opacity = '0';
                     phoneWrapper.style.display = 'block';
                     phoneWrapper.style.pointerEvents = 'none';
@@ -5342,6 +5343,7 @@
             };
             window.addEventListener('keydown', gameTrailerKeyHandler, true);
 
+            wrapper.style.visibility = 'visible';
             wrapper.style.display = 'block';
             wrapper.style.pointerEvents = 'auto';
             requestAnimationFrame(() => {
@@ -5398,7 +5400,10 @@
                 wrapper.style.opacity = '0';
                 wrapper.style.pointerEvents = 'none';
                 setTimeout(() => {
-                    if (wrapper) wrapper.style.display = 'none';
+                    if (wrapper) {
+                        wrapper.style.visibility = 'hidden';
+                        wrapper.style.display = 'none';
+                    }
                 }, 350);
             }
 
@@ -5756,10 +5761,8 @@
                 } else {
                     matPhoneScreen.emissiveIntensity = 0.0;
                 }
-            } else if (isZoomedIn && activeCaseStudyId === 'lunartech' && !isGlitchTriggered) {
+            } else if (isZoomedIn && activeCaseStudyId === 'lunartech') {
                 if (phoneBootComplete) {
-                    matPhoneScreen.color.setHex(0x000000);
-                    matPhoneScreen.emissiveIntensity = 1.5;
                     if (phoneScreenMode !== 'active') {
                         phoneScreenMode = 'active';
                         renderPhoneBootScreen(1, 'active', 0);
@@ -5769,7 +5772,7 @@
                     if (!phoneHoverBootStart) phoneHoverBootStart = performance.now();
                     const hSec = (performance.now() - phoneHoverBootStart) / 1000;
                     const BAR_START = 0.35;
-                    const BAR_END = 1.38;
+                    const BAR_END = 1.45;
                     matPhoneScreen.color.setHex(0x000000);
                     matPhoneScreen.emissiveIntensity = 1.85;
                     if (hSec < BAR_START) {
@@ -5843,6 +5846,7 @@
                     fitStageToMonitor('left_monitor');
                     iframe.style.display = 'block';
                     iframe.src = 'https://www.bradleystudentexhibit.com';
+                    wrapper.style.visibility = 'visible';
                     wrapper.style.display = 'block';
                     wrapper.style.pointerEvents = 'auto';
                     requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
@@ -5853,6 +5857,7 @@
                     fitStageToMonitor('right_monitor');
                     iframe.style.display = 'block';
                     iframe.src = 'https://bradleyinteractive.com/2025/';
+                    wrapper.style.visibility = 'visible';
                     wrapper.style.display = 'block';
                     wrapper.style.pointerEvents = 'auto';
                     requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
@@ -5862,10 +5867,6 @@
                     startGameTrailerSequence();
                 } else if (activeCaseStudyId === 'lunartech' && wrapper && iframe) {
                     if (video) video.style.display = 'none';
-                    fitStageToMonitor('phone');
-                    wrapper.style.display = 'block';
-                    wrapper.style.pointerEvents = 'auto';
-                    iframe.style.display = 'block';
                     let revealed = false;
                     let fallbackReady = false;
                     const revealPhoneSite = () => {
@@ -5874,7 +5875,12 @@
                         if (!phoneIframeLoaded && !fallbackReady) return;
                         revealed = true;
                         window._tryRevealPhoneSite = null;
-                        wrapper.style.opacity = '1';
+                        fitStageToMonitor('phone');
+                        wrapper.style.visibility = 'visible';
+                        wrapper.style.display = 'block';
+                        wrapper.style.pointerEvents = 'auto';
+                        iframe.style.display = 'block';
+                        requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
                         setTimeout(() => {
                             if (isZoomedIn && activeCaseStudyId === 'lunartech') {
                                 if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) matPhoneScreen.emissiveIntensity = 0.25;
