@@ -290,23 +290,34 @@
             inset: 0;
             background: radial-gradient(ellipse at 65% 50%, transparent 22%, rgba(0, 2, 6, 0.84) 100%);
         }
-        #spine-preview-backdrop .spb-hud {
+        #spine-preview-backdrop .spb-hud,
+        #spine-hud-overlay .spb-hud {
             position: absolute;
             left: 44px;
             bottom: 38px;
-            z-index: 2;
+            z-index: 3;
             font-family: 'Space Mono', 'Courier New', monospace;
             text-transform: uppercase;
             letter-spacing: 0.14em;
-            color: rgba(215, 236, 248, 0.82);
+            color: rgba(215, 236, 248, 0.88);
             font-size: 11px;
             line-height: 1.7;
+            opacity: 0;
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
         }
-        #spine-preview-backdrop .spb-hud-meta {
-            color: rgba(155, 195, 215, 0.65);
+        #spine-hud-overlay .spb-hud.active {
+            opacity: 1;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        #spine-preview-backdrop .spb-hud-meta,
+        #spine-hud-overlay .spb-hud-meta {
+            color: rgba(155, 195, 215, 0.72);
             font-size: 10px;
         }
-        #spine-preview-backdrop .spb-hud-cta {
+        #spine-preview-backdrop .spb-hud-cta,
+        #spine-hud-overlay .spb-hud-cta {
             color: #7ee8ff;
             margin-top: 4px;
         }
@@ -1167,12 +1178,19 @@
                 font-size: 10.5px !important;
                 letter-spacing: 0.06em !important;
             }
-            #spine-preview-backdrop .spb-hud {
-                left: 16px !important;
-                right: 16px !important;
-                bottom: max(18px, env(safe-area-inset-bottom)) !important;
+            #spine-hud-overlay .spb-hud {
+                left: 14px !important;
+                right: 14px !important;
+                bottom: max(14px, env(safe-area-inset-bottom)) !important;
                 font-size: 10px !important;
-                line-height: 1.55 !important;
+                line-height: 1.5 !important;
+                background: rgba(4, 8, 16, 0.82);
+                border: 1px solid rgba(126, 232, 255, 0.24);
+                border-radius: 12px;
+                padding: 10px 14px;
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
             }
             .at-cs-top-bar {
                 padding: max(12px, env(safe-area-inset-top)) 14px 12px !important;
@@ -1295,11 +1313,18 @@
                 padding: 6px 12px !important;
                 font-size: 10.5px !important;
             }
-            #spine-preview-backdrop .spb-hud {
+            #spine-hud-overlay .spb-hud {
                 left: max(20px, env(safe-area-inset-left)) !important;
+                right: auto !important;
                 bottom: 12px !important;
                 font-size: 9.5px !important;
                 line-height: 1.45 !important;
+                background: none;
+                border: none;
+                padding: 0;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                box-shadow: none;
             }
             .at-cs-top-bar {
                 padding: 8px max(18px, env(safe-area-inset-left)) !important;
@@ -1434,6 +1459,7 @@
                 <!-- 500ms Center-Focus Atmospheric Background Preview (pre-decoded GPU layers, zero paint on switch) -->
                 <div id="spine-preview-backdrop"></div>
                 <canvas id="webgl-spine" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;"></canvas>
+                <div id="spine-hud-overlay" style="position: absolute; inset: 0; z-index: 3; pointer-events: none;"></div>
             </div>
         </section>
 
@@ -7378,7 +7404,20 @@
 
             // === 500MS CENTER-FOCUS PREVIEW & ACTIVE THEORY CASE STUDY CONTROLLER ===
             const previewBackdrop = document.getElementById('spine-preview-backdrop');
+            const hudOverlay = document.getElementById('spine-hud-overlay');
             const previewLayers = [];
+            let hudEl = null;
+            if (hudOverlay) {
+                hudEl = document.createElement('div');
+                hudEl.className = 'spb-hud';
+                hudEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (activePreviewIdx >= 0 && !isCaseStudyOpen) {
+                        openActiveTheoryCaseStudy(activePreviewIdx);
+                    }
+                });
+                hudOverlay.appendChild(hudEl);
+            }
             if (previewBackdrop) {
                 // Pre-build & pre-decode all 4 atmospheric preview layers ONCE at load
                 // Switching previews ONLY toggles compositor opacity — zero paint, zero decode, zero stutter!
@@ -7391,22 +7430,12 @@
                                 <img class="spb-page-img" src="${d.previewBg}" decoding="async" alt="" />
                             </div>
                             <div class="spb-page-scrim"></div>
-                            <div class="spb-hud">
-                                <div class="spb-hud-meta">${String(idx + 1).padStart(2, '0')} / ${d.year} / ${d.client}</div>
-                                <div>${d.title}</div>
-                                <div class="spb-hud-cta">CLICK CARD TO OPEN CASE STUDY →</div>
-                            </div>
                         `;
                     } else {
                         layer.innerHTML = `
                             <div class="spb-glow" style="background:${d.ambientBg};"></div>
                             ${d.image ? `<img class="spb-art-img" src="${d.image}" decoding="async" alt="" />` : ''}
                             <div class="spb-scanlines"></div>
-                            <div class="spb-hud">
-                                <div class="spb-hud-meta">${String(idx + 1).padStart(2, '0')} / ${d.year} / ${d.client}</div>
-                                <div>${d.title}</div>
-                                <div class="spb-hud-cta">CLICK CARD TO OPEN CASE STUDY →</div>
-                            </div>
                         `;
                     }
                     previewBackdrop.appendChild(layer);
@@ -7449,6 +7478,15 @@
                 if (!d) return;
                 targetFogColor.setHex(d.fogHex);
                 if (previewLayers[idx]) previewLayers[idx].classList.add('active');
+                if (hudEl) {
+                    const isTouchScreen = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+                    hudEl.innerHTML = `
+                        <div class="spb-hud-meta">${String(idx + 1).padStart(2, '0')} / ${d.year} / ${d.client}</div>
+                        <div>${d.title}</div>
+                        <div class="spb-hud-cta">${isTouchScreen ? 'TAP CARD TO OPEN CASE STUDY →' : 'CLICK CARD TO OPEN CASE STUDY →'}</div>
+                    `;
+                    hudEl.classList.add('active');
+                }
             }
 
             function clearBackgroundPreview() {
@@ -7458,6 +7496,7 @@
                 }
                 activePreviewIdx = -1;
                 targetFogColor.setHex(0xffffff);
+                if (hudEl) hudEl.classList.remove('active');
             }
 
             function populateCaseStudyModal(idx) {
@@ -7826,6 +7865,15 @@
                 const vh = Math.max(1, window.innerHeight);
                 const rawP = window.scrollY / vh;
 
+                // Fast-sync spring on direct anchor jumps / Back to Desk / fast mobile fling into lower sections
+                if (rawP <= 0.01 && smoothPhaseP > 2.5) {
+                    smoothPhaseP = 0;
+                    phaseVel = 0;
+                } else if (rawP >= 6.45 && Math.abs(rawP - smoothPhaseP) > 2.0) {
+                    smoothPhaseP = rawP;
+                    phaseVel = 0;
+                }
+
                 // Clamp rawP target if user dragged scrollbar past an unplayed transition so it STILL plays cleanly!
                 let effectiveTargetP = rawP;
                 if (smoothPhaseP < 1.195 && rawP > 1.38) effectiveTargetP = 1.38;
@@ -8127,6 +8175,11 @@
                 heroTexCaptured = false;
                 entrySpineCaptured = false;
                 exitTexCaptured = false;
+                const curP = window.scrollY / h;
+                if (curP <= 0.02 || curP >= 6.35) {
+                    smoothPhaseP = curP;
+                    phaseVel = 0;
+                }
             }
             window.addEventListener('resize', handleSpineResize);
             window.addEventListener('orientationchange', () => {
