@@ -1004,6 +1004,406 @@
             -webkit-overflow-scrolling: touch;
         }
 
+        /* =====================================================================
+           PERSISTENT RECRUITER HUD & FLOATING 3D DESK PROJECT LABELS
+           ===================================================================== */
+        #recruiter-hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 60;
+            pointer-events: none;
+            padding: max(16px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) 0 max(26px, env(safe-area-inset-left));
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        #recruiter-hud.rh-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateY(-10px);
+        }
+        #recruiter-hud.rh-hidden * {
+            pointer-events: none !important;
+        }
+        .rh-identity {
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: rgba(5, 10, 20, 0.76);
+            border: 1px solid rgba(126, 232, 255, 0.24);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .rh-identity:hover {
+            border-color: rgba(126, 232, 255, 0.55);
+            background: rgba(8, 16, 30, 0.88);
+        }
+        .rh-id-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .rh-name {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+        .rh-role-sep {
+            color: rgba(126, 232, 255, 0.5);
+            font-size: 11px;
+        }
+        .rh-role {
+            font-family: 'Space Mono', monospace;
+            font-size: 10.5px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #7ee8ff;
+        }
+        .rh-value {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11.5px;
+            color: rgba(202, 222, 240, 0.78);
+            line-height: 1.35;
+        }
+        .rh-actions-wrap {
+            position: relative;
+            pointer-events: auto;
+        }
+        .rh-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px;
+            border-radius: 999px;
+            background: rgba(5, 10, 20, 0.80);
+            border: 1px solid rgba(126, 232, 255, 0.26);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+        .rh-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: rgba(220, 236, 250, 0.88);
+            font-family: 'Space Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .rh-btn:hover {
+            background: rgba(126, 232, 255, 0.12);
+            color: #ffffff;
+        }
+        .rh-btn-primary {
+            background: #00f3ff;
+            color: #040b14;
+            border-color: #00f3ff;
+        }
+        .rh-btn-primary:hover {
+            background: #7ee8ff;
+            color: #040b14;
+        }
+        #rh-cases-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 320px;
+            max-width: calc(100vw - 24px);
+            background: rgba(6, 11, 22, 0.96);
+            border: 1px solid rgba(126, 232, 255, 0.34);
+            border-radius: 14px;
+            padding: 8px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 70;
+        }
+        #rh-cases-menu.open {
+            display: flex;
+        }
+        .rh-case-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #e6f2fc;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+        .rh-case-item:hover {
+            background: rgba(0, 243, 255, 0.10);
+            border-color: rgba(126, 232, 255, 0.28);
+        }
+        .rh-case-title {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            display: block;
+        }
+        .rh-case-sub {
+            font-family: 'Space Mono', monospace;
+            font-size: 9.5px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #7ee8ff;
+            display: block;
+            margin-top: 2px;
+        }
+        .rh-case-arrow {
+            color: rgba(126, 232, 255, 0.72);
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+        }
+
+        /* Floating Project Pills anchored over 3D Desk Objects */
+        #desk-object-labels {
+            position: fixed;
+            inset: 0;
+            z-index: 25;
+            pointer-events: none;
+            overflow: hidden;
+            transition: opacity 0.25s ease;
+        }
+        #desk-object-labels.dol-hidden {
+            opacity: 0 !important;
+        }
+        #desk-object-labels.dol-hidden .desk-pill {
+            pointer-events: none !important;
+        }
+        .desk-pill {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            pointer-events: auto;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background: rgba(5, 10, 20, 0.84);
+            border: 1px solid rgba(126, 232, 255, 0.42);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 243, 255, 0.12);
+            color: #ffffff;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+        .desk-pill::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            width: 1px;
+            height: 12px;
+            background: linear-gradient(180deg, rgba(126, 232, 255, 0.7), rgba(126, 232, 255, 0));
+            pointer-events: none;
+        }
+        .desk-pill:hover {
+            transform: translate(-50%, calc(-100% - 3px));
+            border-color: #00f3ff;
+            background: rgba(8, 18, 34, 0.94);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(0, 243, 255, 0.34);
+        }
+        .desk-pill-title {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+        .desk-pill-sub {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #7ee8ff;
+        }
+
+        /* 10-Second Recruiter Summary Card pinned at top of every Case Study Drawer */
+        #at-cs-tldr-bar {
+            flex: 0 0 auto;
+            background: linear-gradient(180deg, rgba(10, 15, 26, 0.98) 0%, rgba(12, 14, 20, 0.98) 100%);
+            border-bottom: 1px solid rgba(126, 232, 255, 0.18);
+            padding: 14px 36px 16px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #e6f2fc;
+            z-index: 6;
+        }
+        .tldr-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .tldr-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10.5px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #7ee8ff;
+        }
+        .tldr-kicker strong {
+            color: #ffffff;
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 13px;
+            letter-spacing: -0.01em;
+            text-transform: none;
+        }
+        .tldr-toggle {
+            background: rgba(126, 232, 255, 0.08);
+            border: 1px solid rgba(126, 232, 255, 0.28);
+            color: #cde8f8;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .tldr-toggle:hover {
+            border-color: #7ee8ff;
+            color: #ffffff;
+        }
+        .tldr-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+        #at-cs-tldr-bar.collapsed {
+            padding-top: 8px;
+            padding-bottom: 8px;
+        }
+        #at-cs-tldr-bar.collapsed .tldr-head {
+            margin-bottom: 0;
+        }
+        #at-cs-tldr-bar.collapsed .tldr-grid {
+            display: none;
+        }
+        .tldr-cell {
+            background: rgba(16, 24, 40, 0.65);
+            border: 1px solid rgba(145, 215, 240, 0.14);
+            border-radius: 9px;
+            padding: 10px 12px;
+        }
+        .tldr-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 9.5px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--tldr-accent, #7ee8ff);
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        .tldr-text {
+            font-size: 12px;
+            line-height: 1.48;
+            color: rgba(224, 236, 248, 0.88);
+            margin: 0;
+        }
+
+        @media (max-width: 1024px) {
+            .tldr-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            #at-cs-tldr-bar {
+                padding: 12px 18px;
+            }
+        }
+        @media (max-width: 820px) {
+            #recruiter-hud {
+                padding: max(10px, env(safe-area-inset-top)) 12px 0;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .rh-identity {
+                padding: 7px 12px;
+            }
+            .rh-value {
+                display: none;
+            }
+            .rh-btn {
+                padding: 6px 9px;
+                font-size: 9.5px;
+            }
+            #desk-object-labels {
+                display: none !important;
+            }
+        }
+        @media (max-width: 560px) {
+            .rh-role-sep, .rh-role {
+                display: none;
+            }
+            .tldr-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .tldr-cell {
+                padding: 8px 10px;
+            }
+        }
+        @media (max-height: 500px) and (orientation: landscape) {
+            #recruiter-hud {
+                padding: 8px max(14px, env(safe-area-inset-left)) 0;
+            }
+            .rh-identity {
+                padding: 6px 12px;
+            }
+            .rh-value {
+                display: none;
+            }
+            .rh-btn {
+                padding: 5px 9px;
+                font-size: 9.5px;
+            }
+            #desk-object-labels {
+                display: none !important;
+            }
+            #at-cs-tldr-bar {
+                padding: 8px 16px;
+            }
+        }
+
         /* Original #loading responsive typography & bar width */
         #loading {
             padding: 0 24px;
@@ -1315,6 +1715,64 @@
         </div>
     </div>
 
+    <!-- Persistent Recruiter HUD (Top-left identity + Top-right 1-click quick-action bar) -->
+    <header id="recruiter-hud" aria-label="Portfolio quick navigation">
+        <a class="rh-identity" href="#top" onclick="event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' });">
+            <div class="rh-id-top">
+                <span class="rh-name">Sean Forrester</span>
+                <span class="rh-role-sep">—</span>
+                <span class="rh-role">UI/UX &amp; Product Designer</span>
+            </div>
+            <div class="rh-value">Designing intuitive digital products and responsive web systems.</div>
+        </a>
+        <nav class="rh-actions-wrap" aria-label="Recruiter quick actions">
+            <div class="rh-actions">
+                <button id="rh-cases-btn" class="rh-btn rh-btn-primary" type="button" aria-expanded="false" aria-controls="rh-cases-menu">Case Studies (4) ▾</button>
+                <a class="rh-btn" href="resume.html" target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
+                <button class="rh-btn" type="button" onclick="var el=document.getElementById('about-me'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });">About</button>
+                <a class="rh-btn" href="https://www.linkedin.com/in/sean-forrester-615427219/" target="_blank" rel="noopener noreferrer">Contact / LinkedIn</a>
+            </div>
+            <div id="rh-cases-menu" role="menu">
+                <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(0);">
+                    <span><span class="rh-case-title">01. LunarTech Academy</span><span class="rh-case-sub">SaaS &amp; Enrollment UX</span></span>
+                    <span class="rh-case-arrow">→</span>
+                </button>
+                <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(1);">
+                    <span><span class="rh-case-title">02. AstraCare Companion</span><span class="rh-case-sub">Healthtech App</span></span>
+                    <span class="rh-case-arrow">→</span>
+                </button>
+                <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(2);">
+                    <span><span class="rh-case-title">03. FUSE 2025</span><span class="rh-case-sub">Multi-Disciplinary Platform</span></span>
+                    <span class="rh-case-arrow">→</span>
+                </button>
+                <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(3);">
+                    <span><span class="rh-case-title">04. Art Exhibit</span><span class="rh-case-sub">Scalable CMS</span></span>
+                    <span class="rh-case-arrow">→</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Floating High-Contrast Project Pills Projected Above Interactive 3D Desk Objects -->
+    <div id="desk-object-labels" class="dol-hidden" aria-label="Interactive desk projects">
+        <button id="desk-pill-0" type="button" class="desk-pill" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('phone');">
+            <span class="desk-pill-title">01. LunarTech Academy</span>
+            <span class="desk-pill-sub">SaaS &amp; Enrollment UX</span>
+        </button>
+        <button id="desk-pill-1" type="button" class="desk-pill" onclick="if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(1);">
+            <span class="desk-pill-title">02. AstraCare Companion</span>
+            <span class="desk-pill-sub">Healthtech App</span>
+        </button>
+        <button id="desk-pill-2" type="button" class="desk-pill" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('right_monitor');">
+            <span class="desk-pill-title">03. FUSE 2025</span>
+            <span class="desk-pill-sub">Multi-Disciplinary Platform</span>
+        </button>
+        <button id="desk-pill-3" type="button" class="desk-pill" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('left_monitor');">
+            <span class="desk-pill-title">04. Art Exhibit</span>
+            <span class="desk-pill-sub">Scalable CMS</span>
+        </button>
+    </div>
+
     <!-- 3D Hero Section Canvas Container (Pinned underneath WebGL organic dissolve transition) -->
     <div id="canvas-container" style="position: sticky; top: 0; width: 100vw; height: 100vh; background: #000; z-index: 1;"></div>
 
@@ -1336,8 +1794,20 @@
                 <span>CLOSE</span>
             </button>
         </div>
-        <div id="at-cs-framer-embed" style="display:none;position:fixed;top:74px;left:0;right:0;bottom:0;z-index:5;overflow:hidden;background:#0c0e14;border-top:1px solid rgba(255,255,255,0.08);">
-            <iframe id="at-cs-framer-iframe" src="about:blank" style="width:100%;height:100%;border:none;position:absolute;top:0;left:0;background:#0c0e14;"></iframe>
+        <div id="at-cs-framer-embed" style="display:none;flex-direction:column;position:fixed;top:74px;left:0;right:0;bottom:0;z-index:5;overflow:hidden;background:#0c0e14;border-top:1px solid rgba(255,255,255,0.08);">
+            <div id="at-cs-tldr-bar">
+                <div class="tldr-head">
+                    <div class="tldr-kicker"><span>10-SECOND BRIEF</span> <strong id="tldr-title">01. LunarTech Academy</strong></div>
+                    <button id="tldr-toggle-btn" class="tldr-toggle" type="button">Hide Summary ▲</button>
+                </div>
+                <div class="tldr-grid">
+                    <div class="tldr-cell"><div class="tldr-label">Problem</div><p id="tldr-problem" class="tldr-text"></p></div>
+                    <div class="tldr-cell"><div class="tldr-label">Role</div><p id="tldr-role" class="tldr-text"></p></div>
+                    <div class="tldr-cell"><div class="tldr-label">Key UX Decisions</div><p id="tldr-decisions" class="tldr-text"></p></div>
+                    <div class="tldr-cell"><div class="tldr-label">Outcome</div><p id="tldr-outcome" class="tldr-text"></p></div>
+                </div>
+            </div>
+            <iframe id="at-cs-framer-iframe" src="about:blank" style="flex:1 1 auto;width:100%;height:100%;border:none;position:relative;background:#0c0e14;"></iframe>
         </div>
         <section class="at-cs-hero">
             <div class="at-cs-hero-inner">
@@ -1880,10 +2350,10 @@
                     <div>
                         <h4 class="site-footer-col-title">Selected Work</h4>
                         <ul class="site-footer-list">
-                            <li><a class="site-footer-link" href="case-study-lunartech.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(0); }">LunarTech Academy</a></li>
-                            <li><a class="site-footer-link" href="case-study-astracare.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(3); }">Astra Assistant App</a></li>
-                            <li><a class="site-footer-link" href="case-study-fuse.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(1); }">2025 FUSE Website</a></li>
-                            <li><a class="site-footer-link" href="case-study-exhibit.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(2); }">2025 Art Exhibit</a></li>
+                            <li><a class="site-footer-link" href="case-study-lunartech.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(0); }">01. LunarTech Academy</a></li>
+                            <li><a class="site-footer-link" href="case-study-astracare.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(1); }">02. AstraCare Companion</a></li>
+                            <li><a class="site-footer-link" href="case-study-fuse.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(2); }">03. 2025 FUSE Website</a></li>
+                            <li><a class="site-footer-link" href="case-study-exhibit.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(3); }">04. 2025 Art Exhibit</a></li>
                         </ul>
                     </div>
 
@@ -2019,9 +2489,39 @@
             revealSiteFromCurtain();
         };
 
-        // Safety fallback so visitors are never held back even on very slow/offline connections (allows gaming_chair.glb to finish)
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(revealSiteFromCurtain, 10000);
+            // Recruiter HUD Case Studies dropdown & 10-second brief toggle
+            const rhBtn = document.getElementById('rh-cases-btn');
+            const rhMenu = document.getElementById('rh-cases-menu');
+            if (rhBtn && rhMenu) {
+                rhBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = rhMenu.classList.toggle('open');
+                    rhBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+                document.addEventListener('click', (e) => {
+                    if (!rhMenu.classList.contains('open')) return;
+                    if (!rhMenu.contains(e.target) && e.target !== rhBtn) {
+                        rhMenu.classList.remove('open');
+                        rhBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                window.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && rhMenu.classList.contains('open')) {
+                        rhMenu.classList.remove('open');
+                        rhBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+            const tldrBar = document.getElementById('at-cs-tldr-bar');
+            const tldrBtn = document.getElementById('tldr-toggle-btn');
+            if (tldrBar && tldrBtn) {
+                tldrBtn.addEventListener('click', () => {
+                    const collapsed = tldrBar.classList.toggle('collapsed');
+                    tldrBtn.textContent = collapsed ? 'Show 10s Summary ▼' : 'Hide Summary ▲';
+                });
+            }
         });
 
         // Props always load directly at their full final size (no small-to-big pop-in scaling)
@@ -5017,6 +5517,10 @@
             activeCaseStudyId = view.caseStudy;
             const mdb = document.getElementById('mobile-desk-bar');
             if (mdb) mdb.classList.add('mdb-hidden');
+            const rh = document.getElementById('recruiter-hud');
+            if (rh) rh.classList.add('rh-hidden');
+            const rhMenu = document.getElementById('rh-cases-menu');
+            if (rhMenu) rhMenu.classList.remove('open');
 
             // Lock parent page body scroll so trackpad gestures only scroll inside the 3D monitor
             document.body.style.overflow = 'hidden';
@@ -5358,6 +5862,8 @@
             startCamTween(DESK_HOME_POS, DESK_HOME_LOOK, 1.1);
             const mdb = document.getElementById('mobile-desk-bar');
             if (mdb) mdb.classList.remove('mdb-hidden');
+            const rh = document.getElementById('recruiter-hud');
+            if (rh) rh.classList.remove('rh-hidden');
             renderer.domElement.style.cursor = 'default';
         }
 
@@ -5371,9 +5877,10 @@
 
         // Top-right "My Work + View Case Study" pill (Option 1) for left/right monitors + phone
         const MONITOR_CASE_PILL_DATA = {
-            'art-exhibition': { label: '2025 ART EXHIBIT', btnText: 'VIEW CASE STUDY →', projectIdx: 2 },
-            'fuse':           { label: 'FUSE INTERACTIVE 2025', btnText: 'VIEW CASE STUDY →', projectIdx: 1 },
-            'lunartech':      { label: 'LUNARTECH ACADEMY', btnText: 'VIEW CASE STUDY →', projectIdx: 0 }
+            'lunartech':      { label: '01. LUNARTECH ACADEMY', btnText: 'VIEW CASE STUDY →', projectIdx: 0 },
+            'astracare':      { label: '02. ASTRACARE COMPANION', btnText: 'VIEW CASE STUDY →', projectIdx: 1 },
+            'fuse':           { label: '03. FUSE 2025', btnText: 'VIEW CASE STUDY →', projectIdx: 2 },
+            'art-exhibition': { label: '04. 2025 ART EXHIBIT', btnText: 'VIEW CASE STUDY →', projectIdx: 3 }
         };
         function showMonitorCasePill(caseStudyId) {
             const cfg = MONITOR_CASE_PILL_DATA[caseStudyId];
@@ -5768,6 +6275,35 @@
 
             renderer.render(scene, camera);
             if (cssRenderer) cssRenderer.render(cssScene, camera);
+
+            // Project floating high-contrast project pills above the 4 interactive 3D desk objects
+            const dolContainer = document.getElementById('desk-object-labels');
+            if (dolContainer) {
+                const csModalEl = document.getElementById('at-case-study-modal');
+                const modalOpen = !!(csModalEl && (csModalEl.classList.contains('open') || csModalEl.style.display === 'block'));
+                const showPills = !!(window._introRevealed && !isZoomedIn && !modalOpen && (window._smoothSpineP === undefined || window._smoothSpineP < 0.04) && window.scrollY < 40);
+                dolContainer.classList.toggle('dol-hidden', !showPills);
+                if (showPills && window.innerWidth > 820 && window.innerHeight > 500) {
+                    const anchors = [
+                        { id: 'desk-pill-0', vec: new THREE.Vector3(-6.41, 4.02, -3.80) }, // 01. LunarTech Academy (3D Phone)
+                        { id: 'desk-pill-1', vec: new THREE.Vector3(-6.20, 4.38, -1.50) }, // 02. AstraCare Companion (Left Desk Showcase)
+                        { id: 'desk-pill-2', vec: new THREE.Vector3(-0.45, 4.92, -4.40) }, // 03. FUSE 2025 (Right Monitor)
+                        { id: 'desk-pill-3', vec: new THREE.Vector3(-4.55, 4.92, -4.40) }  // 04. Art Exhibit (Left Monitor)
+                    ];
+                    const vw = window.innerWidth, vh = window.innerHeight;
+                    for (let i = 0; i < anchors.length; i++) {
+                        const el = document.getElementById(anchors[i].id);
+                        if (!el) continue;
+                        const p = anchors[i].vec.project(camera);
+                        if (p.z < 1) {
+                            const sx = Math.max(96, Math.min(vw - 96, (p.x * 0.5 + 0.5) * vw));
+                            const sy = Math.max(106, Math.min(vh - 24, (-p.y * 0.5 + 0.5) * vh));
+                            el.style.left = Math.round(sx) + 'px';
+                            el.style.top = Math.round(sy) + 'px';
+                        }
+                    }
+                }
+            }
         }
 
         // 8. RESIZE & ORIENTATION HANDLER (Portrait <-> Landscape seamlessly re-frames 3D desk & active monitor)
@@ -6136,9 +6672,12 @@
 
             // --- PROJECT CARD CANVAS TEXTURE GENERATOR (ACTIVE THEORY /WORK STYLE) ---
             // Real case studies. Full-bleed key art, minimal white type, no HUD chrome.
+            // UX-First Case Study Ordering: 01 LunarTech Academy, 02 AstraCare Companion, 03 FUSE 2025, 04 Art Exhibit
             const projectData = [
                 {
                     title: "LUNARTECH ACADEMY BOOTCAMP",
+                    shortLabel: "01. LunarTech Academy",
+                    shortTag: "SaaS & Enrollment UX",
                     replicaUrl: "case-study-lunartech.html",
                     client: "LUNARTECH",
                     category: "UI/UX · APPRENTICESHIP",
@@ -6148,13 +6687,19 @@
                     timeline: "2026 · Platform Redesign",
                     stack: "Figma · Design Systems · UX Research",
                     platform: "Web Learning & Enrollment Platform",
+                    tldr: {
+                        problem: "Prospective learners hit fragmented light-mode brochure pages that buried prerequisites, cohort schedules, and pricing across 132 courses and 6 bootcamps.",
+                        role: "UI/UX Designer (LunarTech Fellowship), owning IA, dark-mode visual system, responsive Figma specs, and enrollment flows.",
+                        decisions: "Unified 5-pillar navigation, built filterable 521-title catalog cards, and designed side-by-side membership vs. bootcamp pricing tiers.",
+                        outcome: "Shipped cohesive dark-mode storefront powering academy.lunartech.ai with formal Fellowship completion & leadership endorsement."
+                    },
                     image: "lunar_mark.png",
                     imageFit: "contain",
                     previewBg: "assets/preview_lunartech_live.jpg",
                     bgTop: "#0b1020", bgBottom: "#1b2a4a", glow: "rgba(120,170,255,0.35)",
                     fogHex: 0x050e1c,
                     ambientBg: "radial-gradient(ellipse at 72% 45%, rgba(56, 155, 255, 0.28) 0%, rgba(14, 42, 88, 0.46) 38%, rgba(3, 7, 15, 0.96) 80%)",
-                    summary: "END-TO-END UX/UI REDESIGN OF THE LUNARTECH ACADEMY APPRENTICESHIP BOOTCAMP — STREAMLINING COHORT ONBOARDING, CURRICULUM TRACKS, AND ENROLLMENT.",
+                    summary: "END-TO-END UX/UI REDESIGN OF THE LUNARTECH ACADEMY APPRENTICESHIP BOOTCAMP, STREAMLINING COHORT ONBOARDING, CURRICULUM TRACKS, AND ENROLLMENT.",
                     challenge: "Prospective apprentices and enrolled learners struggled to navigate dense curriculum tracks, mentor feedback checkpoints, and cohort milestones across fragmented legacy academy pages.",
                     approach: "Rebuilt the LunarTech Academy Bootcamp experience around clear learning progression, scannable cohort tracks, and modular dashboard cards. Unified visual hierarchy, interactive syllabus previews, and guided application steps to boost clarity and learner retention.",
                     metrics: [
@@ -6191,7 +6736,70 @@
                     }
                 },
                 {
+                    title: "ASTRA ASSISTANT APP",
+                    shortLabel: "02. AstraCare Companion",
+                    shortTag: "Healthtech App",
+                    replicaUrl: "case-study-astracare.html",
+                    client: "LUNARTECH · ASTRA KIT",
+                    category: "UI/UX · HEALTHCARE ECOSYSTEM",
+                    type: "HEALTHTECH SYSTEM",
+                    year: "2026",
+                    role: "5-Person Team · Design Systems & UX",
+                    timeline: "2026 · Bidirectional Platform",
+                    stack: "Figma · Astra Kit · Inter Typography",
+                    platform: "Patient Mobile & Provider Dashboard",
+                    tldr: {
+                        problem: "Oncology patients faced high cognitive fatigue logging daily symptoms on dense forms, while clinicians lacked fast risk triage summaries.",
+                        role: "Product & Design Systems Designer on a 5-person team, crafting patient check-in flows, AstraCare Companion, and Astra Kit tokens.",
+                        decisions: "Paired 48px accessible touch targets and color-coded 1-to-10 symptom scales with a vertical chemo timeline synced to provider risk alerts.",
+                        outcome: "Delivered 100% Astra Kit component parity across patient mobile and clinician dashboard with low-friction, WCAG-focused workflows."
+                    },
+                    image: "lunar_mark.png",
+                    imageFit: "contain",
+                    previewBg: "assets/preview_astracare_live.jpg",
+                    bgTop: "#0b1020", bgBottom: "#136664", glow: "rgba(0, 229, 255, 0.35)",
+                    fogHex: 0x05161a,
+                    ambientBg: "radial-gradient(ellipse at 72% 45%, rgba(0, 229, 255, 0.24) 0%, rgba(19, 102, 100, 0.45) 40%, rgba(3, 8, 12, 0.96) 82%)",
+                    summary: "A BIDIRECTIONAL HEALTHCARE ECOSYSTEM BRIDGING PATIENT SYMPTOM REPORTING AND PROVIDER CLINICAL MONITORING THROUGH THE ASTRA KIT DESIGN SYSTEM.",
+                    challenge: "Patients undergoing complex treatments face high cognitive load when communicating daily symptoms and medication adherence, while healthcare providers need high-density trend summaries to spot discrepancies and intervene rapidly without sifting through raw data.",
+                    approach: "Developed the Astra Kit design system with a calming healing palette (#00E5FF, #25A3A0, #136664) and 48px accessible touch targets. Expanded the ecosystem with AstraCare Companion for oncology support, pairing 1-to-10 visual symptom scales and vertical care timelines with a synchronized Provider Clinical Dashboard.",
+                    metrics: [
+                        { num: "48PX", title: "Touch Targets", desc: "High-contrast accessible primary actions built for patients regardless of technical proficiency." },
+                        { num: "1–10", title: "Oncology Symptom Scales", desc: "Visual symptom tracking and vertical care-plan timelines inside AstraCare Companion." },
+                        { num: "100%", title: "Astra Kit Parity", desc: "Unified component system synchronizing Patient Input Flows with the Provider Clinical Dashboard." }
+                    ],
+                    deliverables: ["Astra Kit Design System", "Patient Input Flow", "Provider Clinical Dashboard", "AstraCare Oncology Module", "48px Accessible Targets", "Bidirectional Data Sync"],
+                    blueprint: {
+                        accent: "#00E5FF",
+                        evolutionIntro: "Designed to bridge the communication gap between patients and medical providers with a bidirectional workflow and 100% component consistency.",
+                        beforeTitle: "FRAGMENTED CLINICAL PORTALS",
+                        beforeDesc: "High Cognitive Load: Patients struggled with dense clinical forms while doctors spent time sifting through unorganized raw symptom logs.",
+                        afterTitle: "THE ASTRA KIT ECOSYSTEM",
+                        afterDesc: "Bidirectional Sync: Patient-reported symptoms and medication adherence translate instantly into actionable Provider Clinical Dashboard trends.",
+                        bentoTitle: "AstraCare Companion",
+                        bentoDesc: "Specialized oncology support utilizing 1-to-10 visual symptom scales and a vertical care-plan timeline that transforms intimidating clinical schedules into a supportive path.",
+                        bentoStatNum: "48px",
+                        bentoStatLabel: "Accessible Touch Targets",
+                        themeName: "Calming & Healing",
+                        palette: ["#FFFFFE", "#E4E0E0", "#16FBFF", "#00E5FF", "#25A3A0", "#136664", "#155B5A"],
+                        fonts: [
+                            { role: "H1", spec: "Inter · 35pt · Bold" },
+                            { role: "H2", spec: "Inter · 24pt · Bold" },
+                            { role: "BODY", spec: "Inter · 20pt · Regular" }
+                        ],
+                        primaryBtn: "Primary Action",
+                        secondaryBtn: "Glass Component",
+                        messyMiddle: [
+                            { title: "Patient Input Flow", desc: "A streamlined reporting interface reducing cognitive load so patients communicate symptoms and adherence in seconds." },
+                            { title: "Provider Clinical Dashboard", desc: "High-density summary view highlighting high-risk patient trends and medication discrepancies for rapid intervention." },
+                            { title: "Unified Astra Kit", desc: "Built with our 5-person team to guarantee 100% component consistency across Oncology, Prescriptions, and Reporting." }
+                        ]
+                    }
+                },
+                {
                     title: "2025 FUSE WEBSITE",
+                    shortLabel: "03. FUSE 2025",
+                    shortTag: "Multi-Disciplinary Platform",
                     replicaUrl: "case-study-fuse.html",
                     client: "BRADLEY UNIVERSITY · FUSE",
                     category: "12TH ANNUAL INTERACTIVE MEDIA EXHIBITION",
@@ -6201,13 +6809,19 @@
                     timeline: "2025 · 12th Annual Showcase",
                     stack: "Night Camp Palette · Kapra Neue · Web",
                     platform: "Web & 7-Monitor Museum Exhibit",
+                    tldr: {
+                        problem: "Needed to showcase 30+ graduating senior portfolios alongside a high-school recruitment hub for 11 majors & 13 minors without diluting event prestige.",
+                        role: "Visual Identity & Responsive Web Designer on a 5-person team bridging web production with a live 7-monitor museum installation.",
+                        decisions: "Created the high-contrast Night Camp design system, preserved proven exhibition IA, and scaled layouts cleanly from 1440px down to mobile gallery guides.",
+                        outcome: "Launched the official 12th Annual FUSE digital hub supporting 120+ student participants across desktop, tablet, mobile, and museum displays."
+                    },
                     image: "fuse_hero.png",
                     imageFit: "contain",
                     previewBg: "assets/preview_fuse_live.jpg",
                     bgTop: "#112056", bgBottom: "#10111E", glow: "rgba(251, 176, 59, 0.36)",
                     fogHex: 0x0b1230,
                     ambientBg: "radial-gradient(ellipse at 70% 45%, rgba(251, 176, 59, 0.24) 0%, rgba(17, 32, 86, 0.52) 42%, rgba(10, 12, 22, 0.96) 82%)",
-                    summary: "OFFICIAL DIGITAL HUB FOR BRADLEY UNIVERSITY'S 12TH ANNUAL INTERACTIVE MEDIA EXHIBITION — PAIRING 30+ SENIOR PORTFOLIOS WITH A NIGHT CAMP RECRUITMENT EXPERIENCE.",
+                    summary: "OFFICIAL DIGITAL HUB FOR BRADLEY UNIVERSITY'S 12TH ANNUAL INTERACTIVE MEDIA EXHIBITION, PAIRING 30+ SENIOR PORTFOLIOS WITH A NIGHT CAMP RECRUITMENT EXPERIENCE.",
                     challenge: "We needed to include a high-priority promotional page for 11 majors and 13 minors without letting high school recruitment content overshadow the 30+ senior portfolios. The goal was to maintain the event's prestige while introducing an adventurous layer that felt native to the FUSE brand.",
                     approach: "Our 5-person team pitched the Night Camp theme (#112056 midnight blue, #FBB03B gold, #C94D28 ember) across the exhibition's proven navigation architecture, integrating workshop data for 10 majors and 14 minors alongside a high-resolution asset pipeline for 120+ student participants and a 7-monitor gallery.",
                     metrics: [
@@ -6245,6 +6859,8 @@
                 },
                 {
                     title: "2025 ART EXHIBIT",
+                    shortLabel: "04. Art Exhibit",
+                    shortTag: "Scalable CMS",
                     replicaUrl: "case-study-exhibit.html",
                     client: "404 STAR NOT FOUND · BRADLEY",
                     category: "WEBSITE · RETRO BEAT IDENTITY",
@@ -6254,15 +6870,21 @@
                     timeline: "Spring 2025 · Exhibition Launch",
                     stack: "WordPress · ACF / CPT · Faustina & Poppins",
                     platform: "Unified 4-Major Web Archive",
+                    tldr: {
+                        problem: "Four art & interactive majors were scattered across broken legacy domains and rigid static templates that could not scale year over year.",
+                        role: "UX & CMS Architect on a 5-person team (404 Star Not Found), designing the relational database, navigation, and Retro Beat identity.",
+                        decisions: "Consolidated 4 domains into a WordPress + ACF/CPT schema with 29 custom field groups and 22 integrations mirroring a physical gallery walk.",
+                        outcome: "Shipped one permanent departmental archive showcasing 30+ seniors across photography, UI/UX, game design, and motion graphics."
+                    },
                     image: "bradley_logo.svg",
                     previewBg: "assets/preview_exhibit_live.jpg",
                     previewTone: "light",
                     bgTop: "#4f070e", bgBottom: "#140204", glow: "rgba(165, 0, 0, 0.48)",
                     fogHex: 0x1a0306,
                     ambientBg: "radial-gradient(ellipse at 70% 45%, rgba(165, 0, 0, 0.34) 0%, rgba(79, 7, 14, 0.48) 38%, rgba(12, 2, 4, 0.96) 80%)",
-                    summary: "CENTRALIZING STUDENT PORTFOLIOS INTO A UNIFIED, PROFESSIONAL ARCHIVE — CONSOLIDATING FOUR FRAGMENTED DOMAINS INTO ONE OFFICIAL DEPARTMENTAL PLATFORM.",
+                    summary: "CENTRALIZING STUDENT PORTFOLIOS INTO A UNIFIED, PROFESSIONAL ARCHIVE, CONSOLIDATING FOUR FRAGMENTED DOMAINS INTO ONE OFFICIAL DEPARTMENTAL PLATFORM.",
                     challenge: "The department's online presence was a maze of fragmented domains and broken links like bradleythesisexhibit.com/lander built on static templates that couldn't scale. Our team, 404 Star Not Found, was tasked with building a unified home for all four majors that aligned directly with the university's brand.",
-                    approach: "Expanded the university's 2024 photography site into a scalable multidisciplinary ecosystem using a relational database (ACF/CPT) with 29 custom field groups and 22 unique integrations — supporting Photography, UI/UX, Game Design, and Motion Graphics for 30+ Interactive Media seniors.",
+                    approach: "Expanded the university's 2024 photography site into a scalable multidisciplinary ecosystem using a relational database (ACF/CPT) with 29 custom field groups and 22 unique integrations, supporting Photography, UI/UX, Game Design, and Motion Graphics for 30+ Interactive Media seniors.",
                     metrics: [
                         { num: "30+", title: "Interactive Media Seniors", desc: "Unified platform showcasing work from 3D game art and motion graphics to traditional sculpture." },
                         { num: "29", title: "Custom Field Groups", desc: "Relational ACF/CPT database engineered to keep every student profile consistent across diverse media." },
@@ -6293,59 +6915,6 @@
                             { title: "4-Domain Consolidation", desc: "Eliminated broken legacy links like bradleythesisexhibit.com/lander into one official departmental archive." },
                             { title: "Systems & Infrastructure", desc: "Built a centralized WordPress + ACF/CPT workflow enabling smooth 5-person team collaboration." },
                             { title: "Navigation Structure", desc: "Designed the browse experience to mirror the physical gallery walkthrough across all four majors." }
-                        ]
-                    }
-                },
-                {
-                    title: "ASTRA ASSISTANT APP",
-                    replicaUrl: "case-study-astracare.html",
-                    client: "LUNARTECH · ASTRA KIT",
-                    category: "UI/UX · HEALTHCARE ECOSYSTEM",
-                    type: "HEALTHTECH SYSTEM",
-                    year: "2026",
-                    role: "5-Person Team · Design Systems & UX",
-                    timeline: "2026 · Bidirectional Platform",
-                    stack: "Figma · Astra Kit · Inter Typography",
-                    platform: "Patient Mobile & Provider Dashboard",
-                    image: "lunar_mark.png",
-                    imageFit: "contain",
-                    previewBg: "assets/preview_astracare_live.jpg",
-                    bgTop: "#0b1020", bgBottom: "#136664", glow: "rgba(0, 229, 255, 0.35)",
-                    fogHex: 0x05161a,
-                    ambientBg: "radial-gradient(ellipse at 72% 45%, rgba(0, 229, 255, 0.24) 0%, rgba(19, 102, 100, 0.45) 40%, rgba(3, 8, 12, 0.96) 82%)",
-                    summary: "A BIDIRECTIONAL HEALTHCARE ECOSYSTEM BRIDGING PATIENT SYMPTOM REPORTING AND PROVIDER CLINICAL MONITORING THROUGH THE ASTRA KIT DESIGN SYSTEM.",
-                    challenge: "Patients undergoing complex treatments face high cognitive load when communicating daily symptoms and medication adherence, while healthcare providers need high-density trend summaries to spot discrepancies and intervene rapidly without sifting through raw data.",
-                    approach: "Developed the Astra Kit design system with a calming healing palette (#00E5FF, #25A3A0, #136664) and 48px accessible touch targets. Expanded the ecosystem with AstraCare Companion for oncology support, pairing 1–10 visual symptom scales and vertical care timelines with a synchronized Provider Clinical Dashboard.",
-                    metrics: [
-                        { num: "48PX", title: "Touch Targets", desc: "High-contrast accessible primary actions built for patients regardless of technical proficiency." },
-                        { num: "1–10", title: "Oncology Symptom Scales", desc: "Visual symptom tracking and vertical care-plan timelines inside AstraCare Companion." },
-                        { num: "100%", title: "Astra Kit Parity", desc: "Unified component system synchronizing Patient Input Flows with the Provider Clinical Dashboard." }
-                    ],
-                    deliverables: ["Astra Kit Design System", "Patient Input Flow", "Provider Clinical Dashboard", "AstraCare Oncology Module", "48px Accessible Targets", "Bidirectional Data Sync"],
-                    blueprint: {
-                        accent: "#00E5FF",
-                        evolutionIntro: "Designed to bridge the communication gap between patients and medical providers with a bidirectional workflow and 100% component consistency.",
-                        beforeTitle: "FRAGMENTED CLINICAL PORTALS",
-                        beforeDesc: "High Cognitive Load: Patients struggled with dense clinical forms while doctors spent time sifting through unorganized raw symptom logs.",
-                        afterTitle: "THE ASTRA KIT ECOSYSTEM",
-                        afterDesc: "Bidirectional Sync: Patient-reported symptoms and medication adherence translate instantly into actionable Provider Clinical Dashboard trends.",
-                        bentoTitle: "AstraCare Companion",
-                        bentoDesc: "Specialized oncology support utilizing 1–10 visual symptom scales and a vertical care-plan timeline that transforms intimidating clinical schedules into a supportive path.",
-                        bentoStatNum: "48px",
-                        bentoStatLabel: "Accessible Touch Targets",
-                        themeName: "Calming & Healing",
-                        palette: ["#FFFFFE", "#E4E0E0", "#16FBFF", "#00E5FF", "#25A3A0", "#136664", "#155B5A"],
-                        fonts: [
-                            { role: "H1", spec: "Inter · 35pt · Bold" },
-                            { role: "H2", spec: "Inter · 24pt · Bold" },
-                            { role: "BODY", spec: "Inter · 20pt · Regular" }
-                        ],
-                        primaryBtn: "Primary Action",
-                        secondaryBtn: "Glass Component",
-                        messyMiddle: [
-                            { title: "Patient Input Flow", desc: "A streamlined reporting interface reducing cognitive load so patients communicate symptoms and adherence in seconds." },
-                            { title: "Provider Clinical Dashboard", desc: "High-density summary view highlighting high-risk patient trends and medication discrepancies for rapid intervention." },
-                            { title: "Unified Astra Kit", desc: "Built with our 5-person team to guarantee 100% component consistency across Oncology, Prescriptions, and Reporting." }
                         ]
                     }
                 }
@@ -6923,7 +7492,27 @@
                 if (d.replicaUrl && framerEmbed && framerIframe) {
                     if (csHero) csHero.style.display = 'none';
                     if (csBody) csBody.style.display = 'none';
-                    framerEmbed.style.display = 'block';
+                    const tldrBar = document.getElementById('at-cs-tldr-bar');
+                    const tldrBtn = document.getElementById('tldr-toggle-btn');
+                    if (tldrBar && d.tldr) {
+                        const accent = (d.blueprint && d.blueprint.accent) ? d.blueprint.accent : '#7ee8ff';
+                        tldrBar.style.setProperty('--tldr-accent', accent);
+                        const titleEl = document.getElementById('tldr-title');
+                        const probEl = document.getElementById('tldr-problem');
+                        const roleEl = document.getElementById('tldr-role');
+                        const decEl = document.getElementById('tldr-decisions');
+                        const outEl = document.getElementById('tldr-outcome');
+                        if (titleEl) titleEl.textContent = d.shortLabel ? `${d.shortLabel} (${d.shortTag})` : d.title;
+                        if (probEl) probEl.textContent = d.tldr.problem;
+                        if (roleEl) roleEl.textContent = d.tldr.role;
+                        if (decEl) decEl.textContent = d.tldr.decisions;
+                        if (outEl) outEl.textContent = d.tldr.outcome;
+                        const autoCollapse = (window.innerHeight <= 520);
+                        tldrBar.classList.toggle('collapsed', autoCollapse);
+                        if (tldrBtn) tldrBtn.textContent = autoCollapse ? 'Show 10s Summary ▼' : 'Hide Summary ▲';
+                        tldrBar.style.display = 'block';
+                    }
+                    framerEmbed.style.display = 'flex';
                     framerIframe.src = d.replicaUrl;
                     return;
                 }
@@ -7127,6 +7716,10 @@
             function openActiveTheoryCaseStudy(idx) {
                 if (isCaseStudyOpen || !csModal) return;
                 isCaseStudyOpen = true;
+                const rh = document.getElementById('recruiter-hud');
+                if (rh) rh.classList.add('rh-hidden');
+                const dol = document.getElementById('desk-object-labels');
+                if (dol) dol.classList.add('dol-hidden');
                 clickZoomTarget = 1.0;
                 hoveredCard = null;
                 lastSpineTime = performance.now();
@@ -7178,6 +7771,8 @@
                         document.body.style.overflow = '';
                         document.body.style.paddingRight = '';
                         isCaseStudyOpen = false;
+                        const rh = document.getElementById('recruiter-hud');
+                        if (rh) rh.classList.remove('rh-hidden');
                     }
                 }, 440);
             }

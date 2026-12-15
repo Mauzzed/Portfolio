@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Sean Forrester | Resume (UI/UX &amp; Product Designer)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #060912;
+            color: #e6f0fa;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            padding: 32px 20px 64px;
+        }
+        .toolbar {
+            max-width: 860px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid rgba(126, 232, 255, 0.38);
+            background: rgba(10, 22, 38, 0.85);
+            color: #d8eefb;
+        }
+        .btn-primary {
+            background: #00f3ff;
+            color: #040b14;
+            border-color: #00f3ff;
+            font-weight: 700;
+        }
+        .sheet {
+            max-width: 860px;
+            margin: 0 auto;
+            background: #0b101d;
+            border: 1px solid rgba(145, 215, 240, 0.16);
+            border-radius: 14px;
+            padding: 44px 48px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            flex-wrap: wrap;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(145, 215, 240, 0.14);
+        }
+        h1 {
+            margin: 0 0 6px;
+            font-size: 2rem;
+            letter-spacing: -0.025em;
+            color: #ffffff;
+        }
+        .subtitle {
+            color: #7ee8ff;
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin: 0 0 8px;
+        }
+        .tagline {
+            margin: 0;
+            color: rgba(200, 218, 235, 0.78);
+            font-size: 0.92rem;
+            max-width: 500px;
+        }
+        .contact {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.86rem;
+            color: rgba(205, 224, 240, 0.84);
+            text-align: right;
+        }
+        .contact a { color: #7ee8ff; text-decoration: none; }
+        .contact a:hover { text-decoration: underline; }
+        section { margin-top: 26px; }
+        h2 {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #7ee8ff;
+            margin: 0 0 14px;
+        }
+        .item { margin-bottom: 18px; }
+        .item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .item-title { font-weight: 700; color: #ffffff; font-size: 1.02rem; }
+        .item-meta { font-family: 'Space Mono', monospace; font-size: 11px; color: rgba(175, 200, 224, 0.7); }
+        .item-sub { font-size: 0.88rem; color: #9fc5e8; margin: 2px 0 8px; }
+        ul { margin: 0; padding-left: 18px; color: rgba(215, 230, 244, 0.84); font-size: 0.91rem; }
+        li { margin-bottom: 5px; }
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .skill-box {
+            background: rgba(14, 24, 42, 0.65);
+            border: 1px solid rgba(145, 215, 240, 0.12);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+        }
+        .skill-box strong { display: block; color: #ffffff; margin-bottom: 4px; font-size: 0.85rem; }
+        @media (max-width: 640px) {
+            .sheet { padding: 26px 20px; }
+            .contact { text-align: left; }
+        }
+        @media print {
+            body { background: #ffffff; color: #111827; padding: 0; }
+            .toolbar { display: none !important; }
+            .sheet {
+                box-shadow: none;
+                border: none;
+                background: #ffffff;
+                padding: 0;
+                max-width: 100%;
+            }
+            header { border-bottom-color: #d1d5db; }
+            h1, .item-title, .skill-box strong { color: #0f172a; }
+            .subtitle, h2, .contact a { color: #0369a1; }
+            .tagline, .item-meta, .item-sub, ul, .contact { color: #334155; }
+            .skill-box { background: #f8fafc; border-color: #cbd5e1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <a class="btn" href="index.html">← Back to Portfolio</a>
+        <button class="btn btn-primary" type="button" onclick="window.print();">Download / Print PDF</button>
+    </div>
+
+    <main class="sheet">
+        <header>
+            <div>
+                <h1>Sean Forrester</h1>
+                <p class="subtitle">UI/UX &amp; Product Designer</p>
+                <p class="tagline">Designing intuitive digital products and responsive web systems across SaaS, healthtech, and interactive web platforms.</p>
+            </div>
+            <div class="contact">
+                <a href="mailto:seanlforrester@gmail.com">seanlforrester@gmail.com</a>
+                <a href="https://mauzzed.github.io/Portfolio/" target="_blank" rel="noopener">mauzzed.github.io/Portfolio</a>
+                <a href="https://www.linkedin.com/in/sean-forrester-615427219/" target="_blank" rel="noopener">linkedin.com/in/sean-forrester</a>
+                <a href="https://github.com/Mauzzed" target="_blank" rel="noopener">github.com/Mauzzed</a>
+            </div>
+        </header>
+
+        <section>
+            <h2>Selected UX &amp; Product Experience</h2>
+
+            <div class="item">
+                <div class="item-head">
+                    <span class="item-title">LunarTech Academy Bootcamp Redesign</span>
+                    <span class="item-meta">2026 | UI/UX DESIGNER (FELLOWSHIP)</span>
+                </div>
+                <div class="item-sub">LunarTech | SaaS &amp; Enrollment UX | Figma, Design Systems, UX Research</div>
+                <ul>
+                    <li>Redesigned the end-to-end academy storefront, course catalog (132 courses, 6 bootcamps, 389 certifications), and enrollment flows into a unified dark-mode platform.</li>
+                    <li>Built reusable Figma component tokens covering hero layouts, filterable curriculum tracks, and side-by-side membership vs. cohort pricing tables.</li>
+                    <li>Completed the LunarTech Fellowship Program with formal recognition from leadership for visual craft, systems thinking, and cross-functional collaboration.</li>
+                </ul>
+            </div>
+
+            <div class="item">
+                <div class="item-head">
+                    <span class="item-title">AstraCare Companion (Astra Assistant App)</span>
+                    <span class="item-meta">2026 | PRODUCT DESIGNER (5-PERSON TEAM)</span>
+                </div>
+                <div class="item-sub">LunarTech | Healthtech Mobile &amp; Clinical Triage | Figma, Astra Kit, WCAG Accessibility</div>
+                <ul>
+                    <li>Designed a closed-loop oncology companion app unifying 1-to-10 symptom check-ins, chemotherapy cycle timelines, and synchronized clinician risk triage.</li>
+                    <li>Engineered low-fatigue mobile flows with 48px high-contrast touch targets and semantic token parity across patient mobile and provider dashboard surfaces.</li>
+                </ul>
+            </div>
+
+            <div class="item">
+                <div class="item-head">
+                    <span class="item-title">2025 FUSE Interactive Media Exhibition Website</span>
+                    <span class="item-meta">2025 | VISUAL IDENTITY &amp; WEB DESIGNER (5-PERSON TEAM)</span>
+                </div>
+                <div class="item-sub">Bradley University | Multi-Disciplinary Platform | Responsive Web, Brand Identity</div>
+                <ul>
+                    <li>Delivered the digital hub for the 12th Annual FUSE Exhibition showcasing 30+ senior portfolios and 120+ student participants alongside a 7-monitor museum installation.</li>
+                    <li>Balanced high-school recruitment pages (11 majors, 13 minors) with senior showcase prestige using a responsive Night Camp design system across desktop, tablet, and mobile.</li>
+                </ul>
+            </div>
+
+            <div class="item">
+                <div class="item-head">
+                    <span class="item-title">2025 Bradley Student Art Exhibitions Platform</span>
+                    <span class="item-meta">2025 | LEAD UX &amp; CMS ARCHITECT</span>
+                </div>
+                <div class="item-sub">Bradley University | Scalable CMS | WordPress, ACF/CPT Architecture, Responsive UI</div>
+                <ul>
+                    <li>Consolidated 4 legacy exhibition domains into a unified WordPress + ACF/CPT database with 29 custom field groups and 22 integrations for sustainable year-over-year publishing.</li>
+                    <li>Streamlined gallery browsing and artwork filtering so recruiters and visitors can explore senior exhibitions cleanly across all breakpoints.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Core Capabilities &amp; Tools</h2>
+            <div class="skills-grid">
+                <div class="skill-box">
+                    <strong>UX &amp; Product Design</strong>
+                    User Research, Information Architecture, User Flows, Wireframing, Prototyping, Usability Testing, WCAG Accessibility
+                </div>
+                <div class="skill-box">
+                    <strong>UI &amp; Design Systems</strong>
+                    Figma, Framer, Design Tokens, Component Libraries, Responsive Grids, Editorial Typography, Visual Identity
+                </div>
+                <div class="skill-box">
+                    <strong>Web &amp; Interactive Production</strong>
+                    HTML/CSS, JavaScript, Three.js / WebGL, GSAP, WordPress (ACF/CPT), Responsive Front-End Implementation
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Education &amp; Recognition</h2>
+            <div class="item">
+                <div class="item-head">
+                    <span class="item-title">Bradley University</span>
+                    <span class="item-meta">INTERACTIVE MEDIA &amp; UX DESIGN</span>
+                </div>
+                <div class="item-sub">FUSE Exhibition Web Team &amp; Student Exhibitions CMS Lead</div>
+            </div>
+            <div class="item">
+                <div class="item-head">
+                    <span class="item-title">LunarTech Fellowship Program</span>
+                    <span class="item-meta">UI/UX DESIGNER CERTIFICATE (LT-FP-2026-00019)</span>
+                </div>
+                <div class="item-sub">Completed End-to-End SaaS &amp; Healthtech Product Design Apprenticeship</div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
