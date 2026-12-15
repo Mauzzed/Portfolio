@@ -5708,7 +5708,7 @@
             if (isMobileDev) {
                 // On phones/tablets: show lightweight HD gameplay preview (never boot keyboard-only Unity WebGL)
                 if (trailerOverlay) {
-                    trailerOverlay.innerHTML = '<div style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 20px); text-align: center; font-family: \'Inter\', -apple-system, sans-serif; font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.9); background: rgba(11, 14, 21, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Gameplay preview · Interactive build on desktop</div>';
+                    trailerOverlay.innerHTML = '';
                     trailerOverlay.setAttribute('aria-hidden', 'false');
                     trailerOverlay.style.display = 'block';
                     trailerOverlay.onclick = (ev) => {
