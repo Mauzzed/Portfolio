@@ -1656,9 +1656,7 @@
         <iframe id="monitor-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14;"></iframe>
         <iframe id="phone-live-iframe" src="" allow="fullscreen; clipboard-write; autoplay" referrerpolicy="no-referrer-when-downgrade" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14; display: none;"></iframe>
         <video id="monitor-live-video" playsinline preload="auto" style="position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; pointer-events: none;"></video>
-        <div id="game-trailer-overlay" style="display: none; position: absolute; inset: 0; z-index: 5; cursor: pointer; pointer-events: auto;">
-            <div style="position: absolute; bottom: 18px; right: 22px; font-family: 'Space Mono', monospace, sans-serif; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.85); background: rgba(4, 11, 20, 0.72); border: 1px solid rgba(0, 243, 255, 0.45); padding: 6px 12px; border-radius: 4px; text-transform: uppercase; animation: pulse 1.6s infinite ease-in-out;">PRESS ANY KEY OR CLICK TO SKIP</div>
-        </div>
+        <div id="game-trailer-overlay" style="display: none; position: absolute; inset: 0; z-index: 5; cursor: pointer; pointer-events: auto;" aria-hidden="true"></div>
     </div>
 
     <!-- Persistent Recruiter HUD (Top-left identity + Top-right 1-click quick-action bar) -->
@@ -1671,7 +1669,7 @@
         <nav class="rh-actions-wrap" aria-label="Recruiter quick actions">
             <div class="rh-actions">
                 <button id="rh-cases-btn" class="rh-btn rh-btn-active" type="button" aria-expanded="false" aria-controls="rh-cases-menu">Case Studies ▾</button>
-                <a id="rh-resume-btn" class="rh-btn" href="resume.html" target="_blank" rel="noopener noreferrer">Resume</a>
+                <a id="rh-resume-btn" class="rh-btn" href="Sean_Forrester_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
                 <button id="rh-about-btn" class="rh-btn" type="button" onclick="var el=document.getElementById('about-me'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });">About</button>
                 <button id="rh-contact-btn" class="rh-btn" type="button" onclick="var el=document.getElementById('get-in-touch-btn'); if(el){ el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('git-pulse'); void el.offsetWidth; el.classList.add('git-pulse'); }">Contact Me</button>
             </div>
@@ -1997,7 +1995,7 @@
                 <div>
                     <div class="expertise-header">
                         <div class="expertise-eyebrow">CAPABILITIES</div>
-                        <h2 class="expertise-title">Areas of<br>Expertise</h2>
+                        <h2 class="expertise-title">Areas of <br>Expertise</h2>
                         <p class="expertise-desc">
                             Combining user-centered product design with cohesive brand identity and responsive web production to ship intuitive, accessible digital experiences.
                         </p>
@@ -2302,7 +2300,7 @@
 
                 <div class="site-footer-bottom">
                     <span>&copy; 2026 Sean Forrester. All rights reserved.</span>
-                    <span>INTERACTIVE PORTFOLIO // PEORIA, IL</span>
+                    <span>INTERACTIVE PORTFOLIO // CHICAGO, IL</span>
                 </div>
             </div>
         </footer>
@@ -2414,6 +2412,16 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(revealSiteFromCurtain, 10000);
+            // Allow clicking anywhere or pressing a key to skip the loading curtain into the 3D desk
+            const loadOverlay = document.getElementById('loading');
+            if (loadOverlay) {
+                const dismissOnInput = () => {
+                    if (window._introRevealed) return;
+                    revealSiteFromCurtain();
+                };
+                loadOverlay.addEventListener('click', dismissOnInput, { once: true });
+                window.addEventListener('keydown', dismissOnInput, { once: true });
+            }
             // Recruiter HUD Case Studies dropdown & 10-second brief toggle
             const rhBtn = document.getElementById('rh-cases-btn');
             const rhMenu = document.getElementById('rh-cases-menu');
@@ -5613,7 +5621,11 @@
             const video = document.getElementById('monitor-live-video');
             const trailerOverlay = document.getElementById('game-trailer-overlay');
 
-            if (trailerOverlay) trailerOverlay.style.display = 'none';
+            if (trailerOverlay) {
+                trailerOverlay.style.display = 'none';
+                trailerOverlay.innerHTML = '';
+                trailerOverlay.setAttribute('aria-hidden', 'true');
+            }
             if (video) {
                 video.onended = null;
                 video.pause();
@@ -5663,6 +5675,8 @@
             video.onended = () => skipTrailerToGame();
 
             if (trailerOverlay) {
+                trailerOverlay.innerHTML = '<div style="position: absolute; bottom: 18px; right: 22px; font-family: \'Space Mono\', monospace, sans-serif; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.85); background: rgba(4, 11, 20, 0.72); border: 1px solid rgba(0, 243, 255, 0.45); padding: 6px 12px; border-radius: 4px; text-transform: uppercase; animation: pulse 1.6s infinite ease-in-out;">PRESS ANY KEY OR CLICK TO SKIP</div>';
+                trailerOverlay.setAttribute('aria-hidden', 'false');
                 trailerOverlay.style.display = 'block';
                 trailerOverlay.onclick = (ev) => {
                     ev.preventDefault();
@@ -5701,7 +5715,11 @@
             window.__portfolioTrailerPlaying = false;
             cleanupGameTrailerListeners();
             const trailerOverlay = document.getElementById('game-trailer-overlay');
-            if (trailerOverlay) trailerOverlay.style.display = 'none';
+            if (trailerOverlay) {
+                trailerOverlay.style.display = 'none';
+                trailerOverlay.innerHTML = '';
+                trailerOverlay.setAttribute('aria-hidden', 'true');
+            }
 
             // Restore parent page body scroll
             document.body.style.overflow = '';
