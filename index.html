@@ -1,75 +1,4 @@
-    <!-- 1-to-1 Borderless Monitor Screen Stage (Projected Directly Onto Active 3D Monitor Screen) -->
-    <div id="monitor-iframe-wrapper" style="position: fixed; top: 0; left: 0; width: 0; height: 0; display: none; opacity: 0; z-index: 50; overflow: hidden; background: #040b14; transition: opacity 0.28s ease;">
-        <iframe id="monitor-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14;"></iframe>
-        <iframe id="phone-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14; display: none;"></iframe>
-        <video id="monitor-live-video" playsinline preload="auto" style="position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; pointer-events: none;"></video>
-        <div id="game-trailer-overlay" style="display: none; position: absolute; inset: 0; z-index: 5; cursor: pointer; pointer-events: auto;">
-            <div style="position: absolute; bottom: 18px; right: 22px; font-family: 'Space Mono', monospace, sans-serif; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.85); background: rgba(4, 11, 20, 0.72); border: 1px solid rgba(0, 243, 255, 0.45); padding: 6px 12px; border-radius: 4px; text-transform: uppercase; animation: pulse 1.6s infinite ease-in-out;">PRESS ANY KEY OR CLICK TO SKIP</div>
-        </div>
-        <div id="game-unavailable-overlay" style="display: none; position: absolute; inset: 0; z-index: 6; background: radial-gradient(circle at center, #081526 0%, #02060c 100%); color: #e2e8f0; font-family: 'Space Mono', monospace, sans-serif; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; gap: 14px;">
-            <div style="font-size: 11px; letter-spacing: 0.2em; color: #00f3ff; text-transform: uppercase;">JON ACROSS TIME // WEBGL BOOT</div>
-            <div style="font-size: 18px; font-weight: 700; color: #ffffff;">Playable WebGL Build Pending</div>
-            <div style="font-size: 12px; color: #94a3b8; max-width: 420px; line-height: 1.6;">Export your Unity Web build into <code style="color:#00f3ff;">/game</code> to launch the playable game automatically after the intro trailer.</div>
-            <button id="replay-trailer-btn" type="button" style="margin-top: 6px; padding: 8px 18px; background: rgba(0,243,255,0.12); border: 1px solid #00f3ff; color: #00f3ff; font-family: inherit; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; border-radius: 4px; cursor: pointer;">REPLAY TRAILER</button>
-        </div>
-    </div>
-
-
-    <!-- Floating Live Webpage Window Tuning HUD Panel -->
-    <div id="webpage-hud-panel" style="position: fixed; top: 35px; right: 35px; z-index: 2147483647; display: none; background: rgba(6, 12, 22, 0.94); border: 1px solid rgba(0, 243, 255, 0.5); color: #fff; font-family: monospace; font-size: 12px; padding: 18px; border-radius: 12px; backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgba(0,0,0,0.8); width: 310px; max-height: 80vh; overflow-y: auto;">
-        <div style="font-size: 13px; font-weight: 700; color: #00f3ff; margin-bottom: 12px; border-bottom: 1px solid rgba(0,243,255,0.2); padding-bottom: 6px;">
-            ⚙ WEBPAGE WINDOW CONTROLS
-        </div>
-        
-        <div style="margin-bottom: 10px;">
-            <label style="display:flex; justify-content:space-between; margin-bottom: 4px; color:#aaa;">
-                <span>Crop Top Nav (px):</span> <span id="val-crop-nav">65</span>
-            </label>
-            <input type="range" id="rng-crop-nav" min="0" max="150" value="65" style="width: 100%; accent-color: #00f3ff;">
-        </div>
-
-        <div style="margin-bottom: 10px;">
-            <label style="display:flex; justify-content:space-between; margin-bottom: 4px; color:#aaa;">
-                <span>Top Buffer (px):</span> <span id="val-top-buf">0</span>
-            </label>
-            <input type="range" id="rng-top-buf" min="0" max="100" value="0" style="width: 100%; accent-color: #00f3ff;">
-        </div>
-
-        <div style="margin-bottom: 10px;">
-            <label style="display:flex; justify-content:space-between; margin-bottom: 4px; color:#aaa;">
-                <span>Left Mon Pos (%):</span> <span id="val-left-x">50</span>
-            </label>
-            <input type="range" id="rng-left-x" min="15" max="85" value="50" style="width: 100%; accent-color: #00f3ff;">
-        </div>
-
-        <div style="margin-bottom: 10px;">
-            <label style="display:flex; justify-content:space-between; margin-bottom: 4px; color:#aaa;">
-                <span>Right Mon Pos (%):</span> <span id="val-right-x">50</span>
-            </label>
-            <input type="range" id="rng-right-x" min="15" max="85" value="50" style="width: 100%; accent-color: #00f3ff;">
-        </div>
-
-        <div style="margin-bottom: 10px;">
-            <label style="display:flex; justify-content:space-between; margin-bottom: 4px; color:#aaa;">
-                <span>Window Width (vw):</span> <span id="val-win-w">50</span>
-            </label>
-            <input type="range" id="rng-win-w" min="40" max="90" value="50" style="width: 100%; accent-color: #00f3ff;">
-        </div>
-
-        <div style="margin-bottom: 10px;">
-            <label style="display:flex; justify-content:space-between; margin-bottom: 4px; color:#aaa;">
-                <span>Window Height (vh):</span> <span id="val-win-h">59</span>
-            </label>
-            <input type="range" id="rng-win-h" min="40" max="90" value="59" style="width: 100%; accent-color: #00f3ff;">
-        </div>
-
-        <div style="margin-bottom: 6px;">
-            <label style="display:flex; justify-content:space-between; margin-bottom: 4px; color:#aaa;">
-                <span>Footer Clip (px):</span> <span id="val-bot-clip">360</span>
-            </label>
-            <input type="range" id="rng-bot-clip" min="0" max="600" value="360" style="width: 100%; accent-color: #00f3ff;">
-        </div>
-    </div><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -1374,6 +1303,22 @@
         <div style="margin-bottom: 15px;">BUILDING HIGH FIDELITY ENVIRONMENT...</div>
         <div id="loading-bar-container"><div id="loading-bar"></div></div>
         <div id="loading-text">0%</div>
+    </div>
+
+    <!-- 1-to-1 Borderless Monitor Screen Stage (Projected Directly Onto Active 3D Monitor Screen) -->
+    <div id="monitor-iframe-wrapper" style="position: fixed; top: 0; left: 0; width: 0; height: 0; display: none; opacity: 0; z-index: 50; overflow: hidden; background: #040b14; transition: opacity 0.28s ease;">
+        <iframe id="monitor-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14;"></iframe>
+        <iframe id="phone-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14; display: none;"></iframe>
+        <video id="monitor-live-video" playsinline preload="auto" style="position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; pointer-events: none;"></video>
+        <div id="game-trailer-overlay" style="display: none; position: absolute; inset: 0; z-index: 5; cursor: pointer; pointer-events: auto;">
+            <div style="position: absolute; bottom: 18px; right: 22px; font-family: 'Space Mono', monospace, sans-serif; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.85); background: rgba(4, 11, 20, 0.72); border: 1px solid rgba(0, 243, 255, 0.45); padding: 6px 12px; border-radius: 4px; text-transform: uppercase; animation: pulse 1.6s infinite ease-in-out;">PRESS ANY KEY OR CLICK TO SKIP</div>
+        </div>
+        <div id="game-unavailable-overlay" style="display: none; position: absolute; inset: 0; z-index: 6; background: radial-gradient(circle at center, #081526 0%, #02060c 100%); color: #e2e8f0; font-family: 'Space Mono', monospace, sans-serif; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; gap: 14px;">
+            <div style="font-size: 11px; letter-spacing: 0.2em; color: #00f3ff; text-transform: uppercase;">JON ACROSS TIME // WEBGL BOOT</div>
+            <div style="font-size: 18px; font-weight: 700; color: #ffffff;">Playable WebGL Build Pending</div>
+            <div style="font-size: 12px; color: #94a3b8; max-width: 420px; line-height: 1.6;">Export your Unity Web build into <code style="color:#00f3ff;">/game</code> to launch the playable game automatically after the intro trailer.</div>
+            <button id="replay-trailer-btn" type="button" style="margin-top: 6px; padding: 8px 18px; background: rgba(0,243,255,0.12); border: 1px solid #00f3ff; color: #00f3ff; font-family: inherit; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; border-radius: 4px; cursor: pointer;">REPLAY TRAILER</button>
+        </div>
     </div>
 
     <!-- 3D Hero Section Canvas Container (Pinned underneath WebGL organic dissolve transition) -->
@@ -3634,295 +3579,38 @@
             scene.add(pGroup);
         }
 
-        // Live Room Elements Tuner Listener Setup (Safe with fallback defaults)
-        function setupPeripheralsTuningHUD() {
-            const bindPair = (numId, rngId, updateFn) => {
-                const num = document.getElementById(numId);
-                const rng = document.getElementById(rngId);
-                if (!num || !rng) return;
-                num.addEventListener('input', () => {
-                    rng.value = num.value;
-                    updateFn();
-                });
-                rng.addEventListener('input', () => {
-                    num.value = rng.value;
-                    updateFn();
-                });
-            };
+        // Baked headphones fit on mannequin head (non-distorting cuff gap spreading)
+        window.updateHeadphones = function() {
+            const hp = window.hpContainerGlobal;
+            if (!hp) return;
+            hp.position.set(-0.01, 0.43, 0.22);
+            hp.rotation.y = 0;
+            hp.scale.set(1.5, 1.5, 1.5);
 
-            const defaults = {
-                ip_px_num: -6.41, ip_py_num: 3.01, ip_pz_num: -3.8, ip_rx_num: 0, ip_ry_num: 54, ip_rz_num: 0,
-                ch_px_num: -3.3, ch_py_num: 0.0, ch_pz_num: -1.95, ch_ry_num: 170, ch_sc_num: 4.35,
-                tf_px_num: -6.85, tf_py_num: 3.55, tf_pz_num: -0.15, tf_ry_num: 129, tf_sc_num: 1.0,
-                cf_px_num: -7.4, cf_py_num: 7.5, cf_pz_num: -5.6, cf_ry_num: 40, cf_sc_num: 1.0,
-                bsf_px_num: -3.85, bsf_py_num: 7.35, bsf_pz_num: -5.55, bsf_rx_num: 0, bsf_ry_num: 0, bsf_rz_num: 0, bsf_sc_num: 1.25,
-                wf_px_num: -7.95, wf_py_num: 5.15, wf_pz_num: -3.06, wf_rx_num: 0, wf_ry_num: 90, wf_rz_num: 0, wf_sc_num: 1.0,
-                pb_px_num: -7.8, pb_py_num: 5.2, pb_pz_num: -0.1, pb_rx_num: 90, pb_ry_num: 0, pb_su_num: 0.65, pb_sw_num: 0.1, pb_sh_num: 1.0, pb_sc_num: 0.8,
-                hd_px_num: -6.2, hd_py_num: 3.0, hd_pz_num: -1.5, hd_ry_num: 117, hd_sc_num: 1.0,
-                hp_px_num: -0.01, hp_py_num: 0.43, hp_pz_num: 0.22, hp_ry_num: 0, hp_sc_num: 1.5, hp_gap_num: 1.0,
-                sn_px_num: -6.4, sn_py_num: 6.85, sn_pz_num: -5.65, sn_ry_num: 225, sn_sc_num: 1.0,
-                kb_px_num: -2.70, kb_py_num: 3.01, kb_pz_num: -4.30, kb_ry_num: 0, kb_sc_num: 1.35,
-                ms_px_num: -1.78, ms_py_num: 3.05, ms_pz_num: -4.30, ms_ry_num: -90, ms_sc_num: 0.35
-            };
-            const getVal = (id) => {
-                const el = document.getElementById(id);
-                if (el) return parseFloat(el.value) || 0;
-                return defaults[id] !== undefined ? defaults[id] : 0;
-            };
-
-            const updateBackShelfFrame = () => {
-                if (!backShelfFrameGroupGlobal) return;
-                backShelfFrameGroupGlobal.position.set(getVal('bsf_px_num'), getVal('bsf_py_num'), getVal('bsf_pz_num'));
-                backShelfFrameGroupGlobal.rotation.set(
-                    THREE.MathUtils.degToRad(getVal('bsf_rx_num')),
-                    THREE.MathUtils.degToRad(getVal('bsf_ry_num')),
-                    THREE.MathUtils.degToRad(getVal('bsf_rz_num'))
-                );
-                const sc = getVal('bsf_sc_num');
-                backShelfFrameGroupGlobal.scale.set(sc, sc, sc);
-            };
-
-            const updateIPhone = () => {
-                if (!iphoneGroupGlobal) return;
-                iphoneGroupGlobal.position.set(getVal('ip_px_num'), getVal('ip_py_num'), getVal('ip_pz_num'));
-                iphoneGroupGlobal.rotation.set(
-                    THREE.MathUtils.degToRad(getVal('ip_rx_num')),
-                    THREE.MathUtils.degToRad(getVal('ip_ry_num')),
-                    THREE.MathUtils.degToRad(getVal('ip_rz_num'))
-                );
-            };
-
-            const updateWallFrame = () => {
-                if (!wallFrameGroupGlobal) return;
-                wallFrameGroupGlobal.position.set(getVal('wf_px_num'), getVal('wf_py_num'), getVal('wf_pz_num'));
-                wallFrameGroupGlobal.rotation.set(
-                    THREE.MathUtils.degToRad(getVal('wf_rx_num')),
-                    THREE.MathUtils.degToRad(getVal('wf_ry_num')),
-                    THREE.MathUtils.degToRad(getVal('wf_rz_num'))
-                );
-                const sc = getVal('wf_sc_num');
-                wallFrameGroupGlobal.scale.set(sc, sc, sc);
-            };
-
-            // Table Frame
-            const updateTableFrame = () => {
-                if (!tableFrameGroupGlobal) return;
-                tableFrameGroupGlobal.position.set(getVal('tf_px_num'), getVal('tf_py_num'), getVal('tf_pz_num'));
-                tableFrameGroupGlobal.rotation.y = THREE.MathUtils.degToRad(getVal('tf_ry_num'));
-                const sc = getVal('tf_sc_num'); tableFrameGroupGlobal.scale.set(sc, sc, sc);
-                console.log('Table Frame pos:', tableFrameGroupGlobal.position);
-            };
-            bindPair('tf_px_num','tf_px_rng', updateTableFrame);
-            bindPair('tf_py_num','tf_py_rng', updateTableFrame);
-            bindPair('tf_pz_num','tf_pz_rng', updateTableFrame);
-            bindPair('tf_ry_num','tf_ry_rng', updateTableFrame);
-            bindPair('tf_sc_num','tf_sc_rng', updateTableFrame);
-
-            // Corner Frame
-            const updateCornerFrame = () => {
-                if (!cornerShelfFrameGroupGlobal) return;
-                cornerShelfFrameGroupGlobal.position.set(getVal('cf_px_num'), getVal('cf_py_num'), getVal('cf_pz_num'));
-                cornerShelfFrameGroupGlobal.rotation.y = THREE.MathUtils.degToRad(getVal('cf_ry_num'));
-                const sc = getVal('cf_sc_num'); cornerShelfFrameGroupGlobal.scale.set(sc, sc, sc);
-                console.log('Corner Frame pos:', cornerShelfFrameGroupGlobal.position);
-            };
-            bindPair('cf_px_num','cf_px_rng', updateCornerFrame);
-            bindPair('cf_py_num','cf_py_rng', updateCornerFrame);
-            bindPair('cf_pz_num','cf_pz_rng', updateCornerFrame);
-            bindPair('cf_ry_num','cf_ry_rng', updateCornerFrame);
-            bindPair('cf_sc_num','cf_sc_rng', updateCornerFrame);
-
-            bindPair('bsf_px_num', 'bsf_px_rng', updateBackShelfFrame);
-            bindPair('bsf_py_num', 'bsf_py_rng', updateBackShelfFrame);
-            bindPair('bsf_pz_num', 'bsf_pz_rng', updateBackShelfFrame);
-            bindPair('bsf_rx_num', 'bsf_rx_rng', updateBackShelfFrame);
-            bindPair('bsf_ry_num', 'bsf_ry_rng', updateBackShelfFrame);
-            bindPair('bsf_rz_num', 'bsf_rz_rng', updateBackShelfFrame);
-            bindPair('bsf_sc_num', 'bsf_sc_rng', updateBackShelfFrame);
-
-            bindPair('wf_px_num', 'wf_px_rng', updateWallFrame);
-            bindPair('wf_py_num', 'wf_py_rng', updateWallFrame);
-            bindPair('wf_pz_num', 'wf_pz_rng', updateWallFrame);
-            bindPair('wf_rx_num', 'wf_rx_rng', updateWallFrame);
-            bindPair('wf_ry_num', 'wf_ry_rng', updateWallFrame);
-            bindPair('wf_rz_num', 'wf_rz_rng', updateWallFrame);
-            bindPair('wf_sc_num', 'wf_sc_rng', updateWallFrame);
-
-            // Pegboard controls
-            const updatePegboard = () => {
-                const pg = pegboardGroupGlobal;
-                if (!pg) return;
-                pg.position.set(getVal('pb_px_num'), getVal('pb_py_num'), getVal('pb_pz_num'));
-                pg.rotation.x = THREE.MathUtils.degToRad(getVal('pb_rx_num'));
-                pg.rotation.y = THREE.MathUtils.degToRad(getVal('pb_ry_num'));
-                const su = getVal('pb_su_num');
-                const sw = getVal('pb_sw_num');
-                const sh = getVal('pb_sh_num');
-                const sd = getVal('pb_sc_num');
-                const target = window._pbPivot || pg;
-                target.scale.set(su * sw, su * sh, su * sd);
-                console.log('Pegboard scale:', su * sw, su * sh, su * sd);
-            };
-            bindPair('pb_px_num','pb_px_rng', updatePegboard);
-            bindPair('pb_py_num','pb_py_rng', updatePegboard);
-            bindPair('pb_pz_num','pb_pz_rng', updatePegboard);
-            bindPair('pb_rx_num','pb_rx_rng', updatePegboard);
-            bindPair('pb_ry_num','pb_ry_rng', updatePegboard);
-            bindPair('pb_su_num','pb_su_rng', updatePegboard);
-            bindPair('pb_sw_num','pb_sw_rng', updatePegboard);
-            bindPair('pb_sh_num','pb_sh_rng', updatePegboard);
-            bindPair('pb_sc_num','pb_sc_rng', updatePegboard);
-
-            bindPair('ip_px_num', 'ip_px_rng', updateIPhone);
-            bindPair('ip_py_num', 'ip_py_rng', updateIPhone);
-            bindPair('ip_pz_num', 'ip_pz_rng', updateIPhone);
-            bindPair('ip_rx_num', 'ip_rx_rng', updateIPhone);
-            bindPair('ip_ry_num', 'ip_ry_rng', updateIPhone);
-            bindPair('ip_rz_num', 'ip_rz_rng', updateIPhone);
-
-            // Mannequin Head controls
-            const updateHead = () => {
-                const hd = window.headContainerGlobal;
-                if (!hd) return;
-                hd.position.set(getVal('hd_px_num'), getVal('hd_py_num'), getVal('hd_pz_num'));
-                hd.rotation.y = THREE.MathUtils.degToRad(getVal('hd_ry_num'));
-                const sc = getVal('hd_sc_num');
-                hd.scale.set(sc, sc, sc);
-            };
-            bindPair('hd_px_num', 'hd_px_rng', updateHead);
-            bindPair('hd_py_num', 'hd_py_rng', updateHead);
-            bindPair('hd_pz_num', 'hd_pz_rng', updateHead);
-            bindPair('hd_ry_num', 'hd_ry_rng', updateHead);
-            bindPair('hd_sc_num', 'hd_sc_rng', updateHead);
-
-            // Headphones controls (with true non-distorting Cuff Gap spreading)
-            const updateHeadphones = () => {
-                const hp = window.hpContainerGlobal;
-                if (!hp) return;
-                hp.position.set(getVal('hp_px_num'), getVal('hp_py_num'), getVal('hp_pz_num'));
-                hp.rotation.y = THREE.MathUtils.degToRad(getVal('hp_ry_num'));
-                const sc = getVal('hp_sc_num');
-                hp.scale.set(sc, sc, sc);
-
-                const gap = getVal('hp_gap_num');
-                const innerModel = window.hpInnerModel;
-                const geoMap = window.hpOriginalGeoMap;
-
-                if (innerModel && geoMap) {
-                    innerModel.traverse((child) => {
-                        if (child.isMesh && child.geometry && child.geometry.attributes.position) {
-                            const orig = geoMap.get(child.id);
-                            if (!orig) return;
-                            const posAttr = child.geometry.attributes.position;
-                            const arr = posAttr.array;
-                            for (let i = 0; i < orig.length; i += 3) {
-                                let x = orig[i];
-                                let y = orig[i+1];
-                                let z = orig[i+2];
-
-                                // Flex headband near top (y > 0.1) while spreading ear cups along X and Z
-                                let flex = (y > 0.1) ? Math.max(0, 1.0 - (y - 0.1) * 2.0) : 1.0;
-                                let shiftX = (x > 0.001) ? gap * 0.08 : (x < -0.001) ? -gap * 0.08 : 0;
-                                let shiftZ = (z > 0.001) ? gap * 0.08 : (z < -0.001) ? -gap * 0.08 : 0;
-
-                                arr[i]     = x + shiftX * flex;
-                                arr[i+1]   = y;
-                                arr[i+2]   = z + shiftZ * flex;
-                            }
-                            posAttr.needsUpdate = true;
+            const gap = 1.0;
+            const innerModel = window.hpInnerModel;
+            const geoMap = window.hpOriginalGeoMap;
+            if (innerModel && geoMap) {
+                innerModel.traverse((child) => {
+                    if (child.isMesh && child.geometry && child.geometry.attributes.position) {
+                        const orig = geoMap.get(child.id);
+                        if (!orig) return;
+                        const posAttr = child.geometry.attributes.position;
+                        const arr = posAttr.array;
+                        for (let i = 0; i < orig.length; i += 3) {
+                            const x = orig[i], y = orig[i + 1], z = orig[i + 2];
+                            const flex = (y > 0.1) ? Math.max(0, 1.0 - (y - 0.1) * 2.0) : 1.0;
+                            const shiftX = (x > 0.001) ? gap * 0.08 : (x < -0.001) ? -gap * 0.08 : 0;
+                            const shiftZ = (z > 0.001) ? gap * 0.08 : (z < -0.001) ? -gap * 0.08 : 0;
+                            arr[i] = x + shiftX * flex;
+                            arr[i + 1] = y;
+                            arr[i + 2] = z + shiftZ * flex;
                         }
-                    });
-                }
-            };
-            window.updateHeadphones = updateHeadphones;
-            bindPair('hp_px_num', 'hp_px_rng', updateHeadphones);
-            bindPair('hp_py_num', 'hp_py_rng', updateHeadphones);
-            bindPair('hp_pz_num', 'hp_pz_rng', updateHeadphones);
-            bindPair('hp_ry_num', 'hp_ry_rng', updateHeadphones);
-            bindPair('hp_sc_num', 'hp_sc_rng', updateHeadphones);
-            bindPair('hp_gap_num', 'hp_gap_rng', updateHeadphones);
-
-            // Shelf Figure (Son) controls
-            const updateSonFigure = () => {
-                const sn = window.sonFigureGroupGlobal;
-                if (!sn) return;
-                sn.position.set(getVal('sn_px_num'), getVal('sn_py_num'), getVal('sn_pz_num'));
-                sn.rotation.y = THREE.MathUtils.degToRad(getVal('sn_ry_num'));
-                const sc = getVal('sn_sc_num');
-                sn.scale.set(sc, sc, sc);
-            };
-            bindPair('sn_px_num', 'sn_px_rng', updateSonFigure);
-            bindPair('sn_py_num', 'sn_py_rng', updateSonFigure);
-            bindPair('sn_pz_num', 'sn_pz_rng', updateSonFigure);
-            bindPair('sn_ry_num', 'sn_ry_rng', updateSonFigure);
-            bindPair('sn_sc_num', 'sn_sc_rng', updateSonFigure);
-
-            // Keyboard controls
-            const updateKeyboard = () => {
-                const kb = window._kbdContainerGroup;
-                if (!kb) return;
-                kb.position.set(getVal('kb_px_num'), getVal('kb_py_num'), getVal('kb_pz_num'));
-                kb.rotation.y = THREE.MathUtils.degToRad(getVal('kb_ry_num'));
-                const sc = getVal('kb_sc_num');
-                // Scale applies to the pivot child (first child) to re-fit the model
-                if (kb.children[0]) kb.children[0].scale.set(sc, sc, sc);
-            };
-            bindPair('kb_px_num', 'kb_px_rng', updateKeyboard);
-            bindPair('kb_py_num', 'kb_py_rng', updateKeyboard);
-            bindPair('kb_pz_num', 'kb_pz_rng', updateKeyboard);
-            bindPair('kb_ry_num', 'kb_ry_rng', updateKeyboard);
-            bindPair('kb_sc_num', 'kb_sc_rng', updateKeyboard);
-
-            // Mouse controls
-            const updateMouse = () => {
-                const ms = window._mouseContainerGroup;
-                if (!ms) return;
-                ms.position.set(getVal('ms_px_num'), getVal('ms_py_num'), getVal('ms_pz_num'));
-                ms.rotation.y = THREE.MathUtils.degToRad(getVal('ms_ry_num'));
-                const sc = getVal('ms_sc_num');
-                if (ms.children[0]) ms.children[0].scale.set(sc, sc, sc);
-            };
-            bindPair('ms_px_num', 'ms_px_rng', updateMouse);
-            bindPair('ms_py_num', 'ms_py_rng', updateMouse);
-            bindPair('ms_pz_num', 'ms_pz_rng', updateMouse);
-            bindPair('ms_ry_num', 'ms_ry_rng', updateMouse);
-            bindPair('ms_sc_num', 'ms_sc_rng', updateMouse);
-        }
-
-        setTimeout(setupPeripheralsTuningHUD, 300);
-
-        // Chair wiring (safe with defaults)
-        function setupChairHUD() {
-            function bindChairPair(numId, rngId, cb) {
-                const num = document.getElementById(numId);
-                const rng = document.getElementById(rngId);
-                if (!num || !rng) return;
-                num.addEventListener('input', () => { rng.value = num.value; cb(); });
-                rng.addEventListener('input', () => { num.value = rng.value; cb(); });
+                        posAttr.needsUpdate = true;
+                    }
+                });
             }
-            function updateChair() {
-                const cg = window._chairGroup;
-                const cp = window._chairPivot;
-                if (!cg || !cp) return;
-                const px = document.getElementById('ch_px_num');
-                const py = document.getElementById('ch_py_num');
-                const pz = document.getElementById('ch_pz_num');
-                const ry = document.getElementById('ch_ry_num');
-                const scEl = document.getElementById('ch_sc_num');
-                if (px && py && pz && ry && scEl) {
-                    cg.position.set(parseFloat(px.value), parseFloat(py.value), parseFloat(pz.value));
-                    cg.rotation.y = THREE.MathUtils.degToRad(parseFloat(ry.value));
-                    const sc = parseFloat(scEl.value);
-                    cp.scale.set(sc, sc, sc);
-                }
-            }
-            bindChairPair('ch_px_num','ch_px_rng', updateChair);
-            bindChairPair('ch_py_num','ch_py_rng', updateChair);
-            bindChairPair('ch_pz_num','ch_pz_rng', updateChair);
-            bindChairPair('ch_ry_num','ch_ry_rng', updateChair);
-            bindChairPair('ch_sc_num','ch_sc_rng', updateChair);
-        }
-        setTimeout(setupChairHUD, 500);
+        };
 
         // Add iPhone & Stand down the left side of the table (near headphones/picture frame)
         createIPhoneStand(-6.41, 3.01, -3.8, 54);
@@ -5415,69 +5103,6 @@
             }
         }
 
-        function updateWebpageWindowStyles() {
-            const cropNavEl = document.getElementById('rng-crop-nav');
-            const topBufEl = document.getElementById('rng-top-buf');
-            if (!cropNavEl || !topBufEl) return;
-            const cropNav = parseInt(cropNavEl.value);
-            const topBuf = parseInt(topBufEl.value);
-            const leftX = parseInt(document.getElementById('rng-left-x').value);
-            const rightX = parseInt(document.getElementById('rng-right-x').value);
-            const winW = parseInt(document.getElementById('rng-win-w').value);
-            const winH = parseInt(document.getElementById('rng-win-h').value);
-            const botClip = parseInt(document.getElementById('rng-bot-clip').value);
-
-            document.getElementById('val-crop-nav').innerText = cropNav;
-            document.getElementById('val-top-buf').innerText = topBuf;
-            document.getElementById('val-left-x').innerText = leftX;
-            document.getElementById('val-right-x').innerText = rightX;
-            document.getElementById('val-win-w').innerText = winW;
-            document.getElementById('val-win-h').innerText = winH;
-            document.getElementById('val-bot-clip').innerText = botClip;
-
-            const wrapper = document.getElementById('monitor-iframe-wrapper');
-            const iframe = document.getElementById('monitor-live-iframe');
-            const video = document.getElementById('monitor-live-video');
-            if (!wrapper || !iframe) return;
-
-            if (activeCaseStudyId === 'game-trailer') {
-                wrapper.style.left = '50%';
-                wrapper.style.width = '56vw';
-                wrapper.style.height = '62vh';
-                iframe.style.top = '0px';
-                iframe.style.height = '100%';
-                iframe.style.clipPath = 'none';
-                return;
-            }
-
-            iframe.style.display = 'block';
-            if (video) {
-                video.pause();
-                video.style.display = 'none';
-            }
-
-            if (activeCaseStudyId === 'art-exhibition') {
-                wrapper.style.left = leftX + '%';
-            } else if (activeCaseStudyId === 'fuse') {
-                wrapper.style.left = rightX + '%';
-            }
-            wrapper.style.width = winW + 'vw';
-            wrapper.style.height = winH + 'vh';
-
-            iframe.style.top = (topBuf - cropNav) + 'px';
-            iframe.style.height = `calc(100% + ${cropNav + Math.max(0, botClip - topBuf)}px)`;
-            iframe.style.clipPath = `inset(0px 0px ${botClip}px 0px)`;
-        }
-
-        window.updateWebpageWindowStyles = updateWebpageWindowStyles;
-
-        setTimeout(() => {
-            ['rng-crop-nav', 'rng-top-buf', 'rng-left-x', 'rng-right-x', 'rng-win-w', 'rng-win-h', 'rng-bot-clip'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.addEventListener('input', updateWebpageWindowStyles);
-            });
-        }, 500);
-
         let lastExitedDevice = null;
         let lastExitTime = 0;
         let isGameTrailerActive = false;
@@ -5607,10 +5232,6 @@
             // Restore parent page body scroll
             document.body.style.overflow = '';
             document.documentElement.style.overflow = '';
-
-            // Hide HUD panel
-            const hud = document.getElementById('webpage-hud-panel');
-            if (hud) hud.style.display = 'none';
 
             // Hide and reset monitor overlay & immediately tear down any active Unity WebGL / video
             // (Keep persistent #phone-live-iframe alive in memory so returning to the phone NEVER reloads it!)
@@ -6172,61 +5793,6 @@
             setTimeout(handleHeroResize, 120);
             setTimeout(handleHeroResize, 360);
         });
-
-        // 9. LIVE VINES & PLANT TUNER BINDINGS
-        function bindTuner(prefix, getObj) {
-            const pxNum = document.getElementById(prefix + '_px_num');
-            const pxRng = document.getElementById(prefix + '_px_rng');
-            const pyNum = document.getElementById(prefix + '_py_num');
-            const pyRng = document.getElementById(prefix + '_py_rng');
-            const pzNum = document.getElementById(prefix + '_pz_num');
-            const pzRng = document.getElementById(prefix + '_pz_rng');
-            const rxNum = document.getElementById(prefix + '_rx_num');
-            const rxRng = document.getElementById(prefix + '_rx_rng');
-            const ryNum = document.getElementById(prefix + '_ry_num');
-            const ryRng = document.getElementById(prefix + '_ry_rng');
-            const rzNum = document.getElementById(prefix + '_rz_num');
-            const rzRng = document.getElementById(prefix + '_rz_rng');
-            const scNum = document.getElementById(prefix + '_sc_num');
-            const scRng = document.getElementById(prefix + '_sc_rng');
-
-            if (!pxNum || !pxRng) return;
-
-            function sync() {
-                const obj = getObj();
-                if (!obj) return;
-                const px = parseFloat(pxNum.value);
-                const py = parseFloat(pyNum.value);
-                const pz = parseFloat(pzNum.value);
-                const rx = THREE.MathUtils.degToRad(parseFloat(rxNum.value));
-                const ry = THREE.MathUtils.degToRad(parseFloat(ryNum.value));
-                const rz = THREE.MathUtils.degToRad(parseFloat(rzNum.value));
-                const sc = parseFloat(scNum.value);
-
-                obj.position.set(px, py, pz);
-                obj.rotation.set(rx, ry, rz);
-                obj.scale.set(sc, sc, sc);
-            }
-
-            function setupPair(numEl, rngEl) {
-                if (!numEl || !rngEl) return;
-                numEl.addEventListener('input', () => { rngEl.value = numEl.value; sync(); });
-                rngEl.addEventListener('input', () => { numEl.value = rngEl.value; sync(); });
-            }
-
-            setupPair(pxNum, pxRng);
-            setupPair(pyNum, pyRng);
-            setupPair(pzNum, pzRng);
-            setupPair(rxNum, rxRng);
-            setupPair(ryNum, ryRng);
-            setupPair(rzNum, rzRng);
-            setupPair(scNum, scRng);
-        }
-
-        bindTuner('wv1', () => leftWallVinesGroup);
-        bindTuner('pp1', () => leftPottedPlantGroup);
-        bindTuner('wv2', () => rightWallVinesGroup);
-        bindTuner('pp2', () => rightPottedPlantGroup);
 
         animate();
         } // end of initScene()
@@ -7661,8 +7227,8 @@
             let activeTransGate = 0; // 0 = none, 1 = entry dissolve playing, 2 = exit dissolve playing
             window.addEventListener('wheel', (e) => {
                 if (e.defaultPrevented || isCaseStudyOpen) return;
-                // Keep native scrolling inside modals, iframes, and HUD panels
-                if (e.target && e.target.closest && e.target.closest('#at-case-study-modal, #monitor-iframe-wrapper, #webpage-hud-panel')) return;
+                // Keep native scrolling inside modals and iframes
+                if (e.target && e.target.closest && e.target.closest('#at-case-study-modal, #monitor-iframe-wrapper')) return;
                 let dy = e.deltaY;
                 if (e.deltaMode === 1) dy *= 32;
                 else if (e.deltaMode === 2) dy *= window.innerHeight;
