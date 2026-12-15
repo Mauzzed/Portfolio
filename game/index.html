@@ -146,8 +146,8 @@
             } catch (e) {}
           }
         };
-        window.__toggleUnityMute = function () {
-          isMuted = !isMuted;
+        window.__setUnityMuted = function (shouldMute) {
+          isMuted = !!shouldMute;
           for (var i = 0; i < contexts.length; i++) {
             try {
               if (isMuted && typeof contexts[i].suspend === "function") {
@@ -159,6 +159,18 @@
           }
           return isMuted;
         };
+        window.__toggleUnityMute = function () {
+          return window.__setUnityMuted(!isMuted);
+        };
+        window.addEventListener("blur", function () {
+          if (window.__unityExiting) return;
+          window.__setUnityMuted(true);
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "gameAutoMuted" }, "*");
+            }
+          } catch (e) {}
+        });
         window.__shutdownUnityCleanly = function () {
           if (window.__unityExiting) return;
           window.__unityExiting = true;

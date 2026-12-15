@@ -1765,8 +1765,9 @@
     </div>
 
     <!-- Option 1 (All 3 Monitors): Top-Right Role Badge + Action Pill -->
-    <div id="opt1-case-pill" style="position: fixed; top: 24px; right: 26px; z-index: 2147483647; display: none; align-items: center; gap: 12px; height: 40px; background: rgba(11, 14, 21, 0.84); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 4px 5px 4px 16px; box-sizing: border-box; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
-        <span class="opt1-pill-meta" style="font-size: 12px; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.62);"><strong id="opt1-pill-label" style="color: #ffffff; font-weight: 600;">2025 ART EXHIBIT</strong></span>
+    <div id="opt1-case-pill" style="position: fixed; top: 24px; right: 26px; z-index: 2147483647; display: none; align-items: center; gap: 8px; height: 40px; background: rgba(11, 14, 21, 0.84); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 4px 5px 4px 16px; box-sizing: border-box; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+        <span class="opt1-pill-meta" style="font-size: 12px; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.62); margin-right: 4px;"><strong id="opt1-pill-label" style="color: #ffffff; font-weight: 600;">2025 ART EXHIBIT</strong></span>
+        <button id="opt1-mute-btn" type="button" style="display: none; height: 30px; background: rgba(255, 255, 255, 0.10); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 0 13px; font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer;">Mute</button>
         <button id="opt1-open-cs-btn" type="button" style="height: 30px; background: #ffffff; color: #0b0e15; border: none; border-radius: 999px; padding: 0 14px; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer;">View Case Study →</button>
     </div>
 
@@ -5620,6 +5621,8 @@
             const iframe = document.getElementById('monitor-live-iframe');
             const video = document.getElementById('monitor-live-video');
             const trailerOverlay = document.getElementById('game-trailer-overlay');
+            const startMuted = !!(video && video.muted);
+            window._gameAudioMuted = startMuted;
 
             if (trailerOverlay) {
                 trailerOverlay.style.display = 'none';
@@ -5646,7 +5649,9 @@
                 applyUnityFitToIframe(iframe);
                 requestAnimationFrame(() => { iframe.style.opacity = '1'; });
                 try {
-                    if (iframe.contentWindow && typeof iframe.contentWindow.__resumeUnityAudio === 'function') {
+                    if (iframe.contentWindow && typeof iframe.contentWindow.__setUnityMuted === 'function') {
+                        iframe.contentWindow.__setUnityMuted(!!window._gameAudioMuted);
+                    } else if (!window._gameAudioMuted && iframe.contentWindow && typeof iframe.contentWindow.__resumeUnityAudio === 'function') {
                         iframe.contentWindow.__resumeUnityAudio();
                     }
                     iframe.focus();
@@ -5654,18 +5659,24 @@
             };
             iframe.src = 'game/index.html';
 
-            // Update top-right pill to show live game status + clean Mute toggle
+            // Update top-right pill to show live game status + clean Mute/Unmute toggle
             const pill = document.getElementById('opt1-case-pill');
             const labelEl = document.getElementById('opt1-pill-label');
+            const muteBtnEl = document.getElementById('opt1-mute-btn');
             const btnEl = document.getElementById('opt1-open-cs-btn');
+            if (muteBtnEl) {
+                muteBtnEl.style.display = 'none';
+                muteBtnEl.onclick = null;
+            }
             if (pill && labelEl && btnEl) {
                 labelEl.textContent = 'JON ACROSS TIME';
-                btnEl.textContent = 'MUTE AUDIO';
+                btnEl.textContent = startMuted ? 'Unmute' : 'Mute';
                 btnEl.onclick = () => {
                     try {
                         if (iframe.contentWindow && typeof iframe.contentWindow.__toggleUnityMute === 'function') {
                             const muted = iframe.contentWindow.__toggleUnityMute();
-                            btnEl.textContent = muted ? 'UNMUTE AUDIO' : 'MUTE AUDIO';
+                            window._gameAudioMuted = muted;
+                            btnEl.textContent = muted ? 'Unmute' : 'Mute';
                         }
                     } catch (e) {}
                 };
@@ -5703,9 +5714,11 @@
 
             const pill = document.getElementById('opt1-case-pill');
             const labelEl = document.getElementById('opt1-pill-label');
+            const muteBtnEl = document.getElementById('opt1-mute-btn');
             const btnEl = document.getElementById('opt1-open-cs-btn');
 
             if (isMobileDev) {
+                if (muteBtnEl) { muteBtnEl.style.display = 'none'; muteBtnEl.onclick = null; }
                 // On phones/tablets: show lightweight HD gameplay preview (never boot keyboard-only Unity WebGL)
                 if (trailerOverlay) {
                     trailerOverlay.innerHTML = '';
@@ -5723,6 +5736,7 @@
                     btnEl.textContent = 'Unmute';
                     btnEl.onclick = () => {
                         video.muted = !video.muted;
+                        window._gameAudioMuted = video.muted;
                         btnEl.textContent = video.muted ? 'Unmute' : 'Mute';
                     };
                     pill.classList.remove('hud-pill-dimmed');
@@ -5740,9 +5754,20 @@
                     };
                 }
 
-                // Show direct Play Game button in top-right pill during trailer
+                // Show Mute/Unmute right next to Play Game button during desktop trailer
                 if (pill && labelEl && btnEl) {
                     labelEl.textContent = 'JON ACROSS TIME';
+                    if (muteBtnEl) {
+                        muteBtnEl.textContent = video.muted ? 'Unmute' : 'Mute';
+                        muteBtnEl.style.display = 'inline-flex';
+                        muteBtnEl.style.alignItems = 'center';
+                        muteBtnEl.onclick = (ev) => {
+                            ev.stopPropagation();
+                            video.muted = !video.muted;
+                            window._gameAudioMuted = video.muted;
+                            muteBtnEl.textContent = video.muted ? 'Unmute' : 'Mute';
+                        };
+                    }
                     btnEl.textContent = 'Play Game →';
                     btnEl.onclick = () => skipTrailerToGame();
                     pill.classList.remove('hud-pill-dimmed');
@@ -5765,6 +5790,9 @@
                 wrapper.style.opacity = '1';
                 video.play().catch(() => {
                     video.muted = true;
+                    window._gameAudioMuted = true;
+                    if (muteBtnEl && muteBtnEl.style.display !== 'none') muteBtnEl.textContent = 'Unmute';
+                    if (isMobileDev && btnEl) btnEl.textContent = 'Unmute';
                     video.play().catch(() => {});
                 });
             });
@@ -5936,6 +5964,11 @@
                 opt1Pill.classList.remove('hud-pill-dimmed');
                 opt1Pill.style.display = 'none';
             }
+            const opt1MuteBtn = document.getElementById('opt1-mute-btn');
+            if (opt1MuteBtn) {
+                opt1MuteBtn.style.display = 'none';
+                opt1MuteBtn.onclick = null;
+            }
             startCamTween(DESK_HOME_POS, DESK_HOME_LOOK, 1.1);
             const mdb = document.getElementById('mobile-desk-bar');
             if (mdb) mdb.classList.remove('mdb-hidden');
@@ -5958,9 +5991,49 @@
             }
         }, true);
         window.addEventListener('message', (ev) => {
-            if (ev && ev.data && (ev.data === 'exitGameToDesk' || ev.data.type === 'exitGameToDesk')) {
+            if (!ev || !ev.data) return;
+            if (ev.data === 'exitGameToDesk' || ev.data.type === 'exitGameToDesk') {
                 if (isZoomedIn) resetToDesk();
+            } else if (ev.data.type === 'gameAutoMuted') {
+                window._gameAudioMuted = true;
+                const btnEl = document.getElementById('opt1-open-cs-btn');
+                if (isZoomedIn && activeCaseStudyId === 'game-trailer' && !isGameTrailerActive && btnEl) {
+                    btnEl.textContent = 'Unmute';
+                }
             }
+        });
+
+        // Auto-mute trailer / game audio when user clicks off the window or switches tabs
+        function muteActiveGameMediaOnAway() {
+            if (!isZoomedIn || activeCaseStudyId !== 'game-trailer') return;
+            const video = document.getElementById('monitor-live-video');
+            const iframe = document.getElementById('monitor-live-iframe');
+            const muteBtnEl = document.getElementById('opt1-mute-btn');
+            const btnEl = document.getElementById('opt1-open-cs-btn');
+            window._gameAudioMuted = true;
+            if (isGameTrailerActive && video) {
+                video.muted = true;
+                if (muteBtnEl && muteBtnEl.style.display !== 'none') muteBtnEl.textContent = 'Unmute';
+                if (isMobileOrTouchDevice() && btnEl) btnEl.textContent = 'Unmute';
+            } else if (iframe) {
+                try {
+                    if (iframe.contentWindow && typeof iframe.contentWindow.__setUnityMuted === 'function') {
+                        iframe.contentWindow.__setUnityMuted(true);
+                    }
+                } catch (e) {}
+                if (btnEl) btnEl.textContent = 'Unmute';
+            }
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) muteActiveGameMediaOnAway();
+        });
+        window.addEventListener('blur', () => {
+            // Delay 1 tick so clicking INSIDE the Unity iframe doesn't count as clicking off the screen
+            setTimeout(() => {
+                const iframe = document.getElementById('monitor-live-iframe');
+                if (document.activeElement === iframe) return;
+                muteActiveGameMediaOnAway();
+            }, 0);
         });
 
         // Top-right "My Work + View Case Study" pill (Option 1) for left/right monitors + phone
@@ -5974,8 +6047,10 @@
             const cfg = MONITOR_CASE_PILL_DATA[caseStudyId];
             const pill = document.getElementById('opt1-case-pill');
             const labelEl = document.getElementById('opt1-pill-label');
+            const muteBtnEl = document.getElementById('opt1-mute-btn');
             const btnEl = document.getElementById('opt1-open-cs-btn');
             if (!cfg || !pill || !labelEl || !btnEl) return;
+            if (muteBtnEl) { muteBtnEl.style.display = 'none'; muteBtnEl.onclick = null; }
             labelEl.textContent = cfg.label;
             btnEl.textContent = cfg.btnText;
             btnEl.onclick = () => {
