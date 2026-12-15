@@ -2516,9 +2516,9 @@
         camera.position.set(1.09, 5.37, 2.00);
         camera.lookAt(-3.36, 3.80, -4.40);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", precision: "mediump", preserveDrawingBuffer: true });
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", precision: "highp", preserveDrawingBuffer: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(1.0);
         renderer.shadowMap.enabled = false;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
@@ -6341,6 +6341,7 @@
         // 8. RESIZE & ORIENTATION HANDLER (Portrait <-> Landscape seamlessly re-frames 3D desk & active monitor)
         function handleHeroResize() {
             const w = window.innerWidth, h = Math.max(1, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
             renderer.setSize(w, h);
             if (cssRenderer) cssRenderer.setSize(w, h);
             applyResponsiveHeroCamera(true);
@@ -6370,9 +6371,9 @@
             camera.position.z = 45; // Depth scaling
             camera.position.y = 0;
 
-            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false, powerPreference: "high-performance", precision: "mediump" });
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: "high-performance", precision: "highp" });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(1.0);
 
             // Lighting
             const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
@@ -6601,9 +6602,9 @@
             camera.position.set(0, 0, 1500);
             camera.updateProjectionMatrix();
 
-            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false, powerPreference: "high-performance", precision: "mediump" });
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: "high-performance", precision: "highp" });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(1.0);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 2.2;
 
@@ -7263,10 +7264,10 @@
             let texHeroCanvas = null, texSpineCanvas = null;
 
             if (transCanvas && window._heroRenderer && window._heroRenderer.domElement) {
-                transRenderer = new THREE.WebGLRenderer({ canvas: transCanvas, alpha: true, antialias: false, powerPreference: "high-performance", precision: "mediump" });
+                transRenderer = new THREE.WebGLRenderer({ canvas: transCanvas, alpha: true, antialias: true, powerPreference: "high-performance", precision: "highp" });
                 transRenderer.setClearColor(0x000000, 0);
+                transRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
                 transRenderer.setSize(window.innerWidth, window.innerHeight);
-                transRenderer.setPixelRatio(0.65);
 
                 transScene = new THREE.Scene();
                 transCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
