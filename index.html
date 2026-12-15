@@ -1034,55 +1034,79 @@
         #recruiter-hud.rh-hidden * {
             pointer-events: none !important;
         }
-        .rh-identity {
-            pointer-events: auto;
+        .rh-brand-col {
             display: flex;
             flex-direction: column;
-            gap: 3px;
-            padding: 10px 16px;
-            border-radius: 12px;
-            background: rgba(5, 10, 20, 0.76);
-            border: 1px solid rgba(126, 232, 255, 0.24);
+            align-items: flex-start;
+            gap: 6px;
+            pointer-events: none;
+        }
+        .rh-identity {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            height: 42px;
+            padding: 0 18px 0 14px;
+            border-radius: 999px;
+            background: rgba(5, 10, 20, 0.80);
+            border: 1px solid rgba(126, 232, 255, 0.26);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
             text-decoration: none;
             cursor: pointer;
-            transition: border-color 0.2s ease, background 0.2s ease;
+            white-space: nowrap;
+            transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
         }
         .rh-identity:hover {
             border-color: rgba(126, 232, 255, 0.55);
-            background: rgba(8, 16, 30, 0.88);
+            background: rgba(8, 16, 30, 0.92);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.52), 0 0 18px rgba(0, 243, 255, 0.14);
         }
-        .rh-id-top {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
+        .rh-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #00f3ff;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.85);
+            flex-shrink: 0;
         }
         .rh-name {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 13.5px;
-            font-weight: 700;
+            font-size: 13px;
+            font-weight: 600;
             color: #ffffff;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.015em;
         }
         .rh-role-sep {
-            color: rgba(126, 232, 255, 0.5);
-            font-size: 11px;
+            width: 1px;
+            height: 13px;
+            background: rgba(126, 232, 255, 0.28);
+            flex-shrink: 0;
         }
         .rh-role {
-            font-family: 'Space Mono', monospace;
-            font-size: 10.5px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #7ee8ff;
-        }
-        .rh-value {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 11.5px;
-            color: rgba(202, 222, 240, 0.78);
-            line-height: 1.35;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            color: rgba(162, 224, 248, 0.9);
+        }
+        .rh-value {
+            padding-left: 14px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            color: rgba(210, 228, 245, 0.78);
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+            white-space: nowrap;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        #recruiter-hud.rh-scrolled .rh-value {
+            opacity: 0;
+            transform: translateY(-4px);
+            pointer-events: none;
         }
         .rh-actions-wrap {
             position: relative;
@@ -1306,7 +1330,9 @@
                 gap: 8px;
             }
             .rh-identity {
-                padding: 7px 12px;
+                height: 34px;
+                padding: 0 13px;
+                gap: 8px;
             }
             .rh-value {
                 display: none;
@@ -1333,7 +1359,9 @@
                 padding: 8px max(14px, env(safe-area-inset-left)) 0;
             }
             .rh-identity {
-                padding: 6px 12px;
+                height: 32px;
+                padding: 0 12px;
+                gap: 8px;
             }
             .rh-value {
                 display: none;
@@ -1661,14 +1689,15 @@
 
     <!-- Persistent Recruiter HUD (Top-left identity + Top-right 1-click quick-action bar) -->
     <header id="recruiter-hud" aria-label="Portfolio quick navigation">
-        <a class="rh-identity" href="#top" onclick="event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' });">
-            <div class="rh-id-top">
+        <div class="rh-brand-col">
+            <a class="rh-identity" href="#top" onclick="event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' });">
+                <span class="rh-dot" aria-hidden="true"></span>
                 <span class="rh-name">Sean Forrester</span>
-                <span class="rh-role-sep">—</span>
+                <span class="rh-role-sep" aria-hidden="true"></span>
                 <span class="rh-role">UI/UX &amp; Product Designer</span>
-            </div>
-            <div class="rh-value">Designing intuitive digital products and responsive web systems.</div>
-        </a>
+            </a>
+            <div class="rh-value">Intuitive digital products &amp; responsive web systems.</div>
+        </div>
         <nav class="rh-actions-wrap" aria-label="Recruiter quick actions">
             <div class="rh-actions">
                 <button id="rh-cases-btn" class="rh-btn rh-btn-active" type="button" aria-expanded="false" aria-controls="rh-cases-menu">Case Studies (4) ▾</button>
@@ -2461,6 +2490,9 @@
                 const isCsOpen = !!(csModalEl && (csModalEl.classList.contains('open') || csModalEl.style.display === 'block'));
                 if (rhEl && !window._isHeroZoomedIn && !isCsOpen) {
                     rhEl.classList.remove('rh-hidden');
+                }
+                if (rhEl) {
+                    rhEl.classList.toggle('rh-scrolled', window.scrollY > 80);
                 }
                 const vh = window.innerHeight || 800;
                 const scrollBottom = window.scrollY + vh;
