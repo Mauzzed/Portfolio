@@ -1034,79 +1034,47 @@
         #recruiter-hud.rh-hidden * {
             pointer-events: none !important;
         }
-        .rh-brand-col {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 6px;
-            pointer-events: none;
-        }
         .rh-identity {
             pointer-events: auto;
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            height: 42px;
-            padding: 0 18px 0 14px;
+            gap: 11px;
+            height: 40px;
+            padding: 0 18px;
             border-radius: 999px;
-            background: rgba(5, 10, 20, 0.80);
-            border: 1px solid rgba(126, 232, 255, 0.26);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            background: rgba(11, 14, 21, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
             text-decoration: none;
             cursor: pointer;
             white-space: nowrap;
-            transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
         .rh-identity:hover {
-            border-color: rgba(126, 232, 255, 0.55);
-            background: rgba(8, 16, 30, 0.92);
-            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.52), 0 0 18px rgba(0, 243, 255, 0.14);
-        }
-        .rh-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #00f3ff;
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.85);
-            flex-shrink: 0;
+            border-color: rgba(255, 255, 255, 0.22);
+            background: rgba(16, 20, 30, 0.86);
         }
         .rh-name {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
             font-weight: 600;
             color: #ffffff;
-            letter-spacing: -0.015em;
+            letter-spacing: -0.02em;
         }
         .rh-role-sep {
             width: 1px;
             height: 13px;
-            background: rgba(126, 232, 255, 0.28);
+            background: rgba(255, 255, 255, 0.16);
             flex-shrink: 0;
         }
         .rh-role {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 11.5px;
-            font-weight: 500;
-            letter-spacing: 0.01em;
-            color: rgba(162, 224, 248, 0.9);
-        }
-        .rh-value {
-            padding-left: 14px;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 400;
-            letter-spacing: 0.01em;
-            color: rgba(210, 228, 245, 0.78);
-            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
-            white-space: nowrap;
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-        #recruiter-hud.rh-scrolled .rh-value {
-            opacity: 0;
-            transform: translateY(-4px);
-            pointer-events: none;
+            letter-spacing: -0.005em;
+            color: rgba(255, 255, 255, 0.62);
         }
         .rh-actions-wrap {
             position: relative;
@@ -1115,73 +1083,75 @@
         .rh-actions {
             display: flex;
             align-items: center;
-            gap: 4px;
-            padding: 5px;
+            gap: 2px;
+            height: 40px;
+            padding: 4px;
+            box-sizing: border-box;
             border-radius: 999px;
-            background: rgba(5, 10, 20, 0.80);
-            border: 1px solid rgba(126, 232, 255, 0.26);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            background: rgba(11, 14, 21, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
         .rh-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 8px 13px;
+            gap: 5px;
+            height: 30px;
+            padding: 0 13px;
             border-radius: 999px;
-            border: 1px solid transparent;
+            border: none;
             background: transparent;
-            color: rgba(220, 236, 250, 0.88);
-            font-family: 'Space Mono', monospace;
-            font-size: 10.5px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.74);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 12.5px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
             text-decoration: none;
             white-space: nowrap;
             cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+            transition: background 0.18s ease, color 0.18s ease;
         }
         .rh-btn:hover {
-            background: rgba(126, 232, 255, 0.12);
+            background: rgba(255, 255, 255, 0.09);
             color: #ffffff;
         }
         .rh-btn-primary,
         .rh-btn.rh-btn-active {
-            background: #00f3ff;
-            color: #040b14;
-            border-color: #00f3ff;
-            box-shadow: 0 0 16px rgba(0, 243, 255, 0.28);
+            background: #ffffff;
+            color: #0b0e15;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
         }
         .rh-btn-primary:hover,
         .rh-btn.rh-btn-active:hover {
-            background: #7ee8ff;
-            color: #040b14;
+            background: rgba(255, 255, 255, 0.92);
+            color: #0b0e15;
         }
         @keyframes gitPulse {
-            0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.7); border-color: #00f3ff; background: rgba(0, 243, 255, 0.22); }
-            100% { box-shadow: 0 0 0 18px rgba(0, 243, 255, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); border-color: #ffffff; }
+            100% { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); }
         }
         #get-in-touch-btn.git-pulse {
-            animation: gitPulse 0.9s ease-out 2;
+            animation: gitPulse 0.85s ease-out 2;
         }
         #rh-cases-menu {
             position: absolute;
-            top: calc(100% + 10px);
+            top: calc(100% + 8px);
             right: 0;
-            width: 320px;
+            width: 300px;
             max-width: calc(100vw - 24px);
-            background: rgba(6, 11, 22, 0.96);
-            border: 1px solid rgba(126, 232, 255, 0.34);
-            border-radius: 14px;
-            padding: 8px;
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+            background: rgba(11, 14, 21, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 6px;
+            backdrop-filter: blur(24px) saturate(150%);
+            -webkit-backdrop-filter: blur(24px) saturate(150%);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62);
             display: none;
             flex-direction: column;
-            gap: 4px;
+            gap: 2px;
             z-index: 9010;
         }
         #rh-cases-menu.open {
@@ -1195,37 +1165,41 @@
             width: 100%;
             text-align: left;
             padding: 10px 12px;
-            border-radius: 9px;
+            border-radius: 10px;
             border: 1px solid transparent;
             background: transparent;
-            color: #e6f2fc;
+            color: #ffffff;
             cursor: pointer;
-            transition: background 0.18s ease, border-color 0.18s ease;
+            transition: background 0.16s ease;
         }
         .rh-case-item:hover {
-            background: rgba(0, 243, 255, 0.10);
-            border-color: rgba(126, 232, 255, 0.28);
+            background: rgba(255, 255, 255, 0.08);
         }
         .rh-case-title {
-            font-family: 'Inter', -apple-system, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 500;
+            letter-spacing: -0.01em;
             color: #ffffff;
             display: block;
         }
         .rh-case-sub {
-            font-family: 'Space Mono', monospace;
-            font-size: 9.5px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #7ee8ff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.52);
             display: block;
             margin-top: 2px;
         }
         .rh-case-arrow {
-            color: rgba(126, 232, 255, 0.72);
-            font-family: 'Space Mono', monospace;
-            font-size: 12px;
+            color: rgba(255, 255, 255, 0.42);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            transition: transform 0.16s ease, color 0.16s ease;
+        }
+        .rh-case-item:hover .rh-case-arrow {
+            color: #ffffff;
+            transform: translateX(2px);
         }
 
         /* 10-Second Recruiter Summary Card pinned at top of every Case Study Drawer */
@@ -1689,19 +1663,15 @@
 
     <!-- Persistent Recruiter HUD (Top-left identity + Top-right 1-click quick-action bar) -->
     <header id="recruiter-hud" aria-label="Portfolio quick navigation">
-        <div class="rh-brand-col">
-            <a class="rh-identity" href="#top" onclick="event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' });">
-                <span class="rh-dot" aria-hidden="true"></span>
-                <span class="rh-name">Sean Forrester</span>
-                <span class="rh-role-sep" aria-hidden="true"></span>
-                <span class="rh-role">UI/UX &amp; Product Designer</span>
-            </a>
-            <div class="rh-value">Intuitive digital products &amp; responsive web systems.</div>
-        </div>
+        <a class="rh-identity" href="#top" onclick="event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' });">
+            <span class="rh-name">Sean Forrester</span>
+            <span class="rh-role-sep" aria-hidden="true"></span>
+            <span class="rh-role">UI/UX &amp; Product Designer</span>
+        </a>
         <nav class="rh-actions-wrap" aria-label="Recruiter quick actions">
             <div class="rh-actions">
-                <button id="rh-cases-btn" class="rh-btn rh-btn-active" type="button" aria-expanded="false" aria-controls="rh-cases-menu">Case Studies (4) ▾</button>
-                <a id="rh-resume-btn" class="rh-btn" href="resume.html" target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
+                <button id="rh-cases-btn" class="rh-btn rh-btn-active" type="button" aria-expanded="false" aria-controls="rh-cases-menu">Case Studies ▾</button>
+                <a id="rh-resume-btn" class="rh-btn" href="resume.html" target="_blank" rel="noopener noreferrer">Resume</a>
                 <button id="rh-about-btn" class="rh-btn" type="button" onclick="var el=document.getElementById('about-me'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });">About</button>
                 <button id="rh-contact-btn" class="rh-btn" type="button" onclick="var el=document.getElementById('get-in-touch-btn'); if(el){ el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('git-pulse'); void el.offsetWidth; el.classList.add('git-pulse'); }">Contact Me</button>
             </div>
