@@ -5572,7 +5572,10 @@
             }
             if (backToDeskBtn) {
                 backToDeskBtn.classList.remove('hud-pill-dimmed');
-                backToDeskBtn.textContent = (monName === 'mid_monitor') ? '← Exit Game  ·  ESC' : '← Back to Desk  ·  ESC';
+                const isMobileDev = isMobileOrTouchDevice();
+                backToDeskBtn.textContent = (monName === 'mid_monitor' && !isMobileDev)
+                    ? '← Exit Game  ·  ESC'
+                    : (isMobileDev ? '← Back to Desk' : '← Back to Desk  ·  ESC');
                 backToDeskBtn.style.display = 'flex';
             }
         }
@@ -5601,7 +5604,14 @@
             } catch (e) {}
         }
 
+        function isMobileOrTouchDevice() {
+            return /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) ||
+                   (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+                   (window.innerWidth <= 820 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
+        }
+
         function skipTrailerToGame() {
+            if (isMobileOrTouchDevice()) return; // Unity WebGL requires keyboard & crashes mobile memory
             if (!isGameTrailerActive) return;
             isGameTrailerActive = false;
             window.__portfolioTrailerPlaying = false;
@@ -5683,42 +5693,70 @@
             }
 
             fitStageToMonitor('mid_monitor');
+            const isMobileDev = isMobileOrTouchDevice();
             video.style.display = 'block';
             video.src = 'JonAcrossTime_video.mp4';
             video.currentTime = 0;
-            video.muted = false;
-            video.onended = () => skipTrailerToGame();
+            video.loop = isMobileDev;
+            video.muted = isMobileDev;
+            video.onended = isMobileDev ? null : () => skipTrailerToGame();
 
-            if (trailerOverlay) {
-                trailerOverlay.innerHTML = '<div style="position: absolute; bottom: 18px; right: 22px; font-family: \'Inter\', -apple-system, sans-serif; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.92); background: rgba(11, 14, 21, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(12px);">Click or press any key to play</div>';
-                trailerOverlay.setAttribute('aria-hidden', 'false');
-                trailerOverlay.style.display = 'block';
-                trailerOverlay.onclick = (ev) => {
+            const pill = document.getElementById('opt1-case-pill');
+            const labelEl = document.getElementById('opt1-pill-label');
+            const btnEl = document.getElementById('opt1-open-cs-btn');
+
+            if (isMobileDev) {
+                // On phones/tablets: show lightweight HD gameplay preview (never boot keyboard-only Unity WebGL)
+                if (trailerOverlay) {
+                    trailerOverlay.innerHTML = '<div style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 20px); text-align: center; font-family: \'Inter\', -apple-system, sans-serif; font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.9); background: rgba(11, 14, 21, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Gameplay preview · Interactive build on desktop</div>';
+                    trailerOverlay.setAttribute('aria-hidden', 'false');
+                    trailerOverlay.style.display = 'block';
+                    trailerOverlay.onclick = (ev) => {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        if (video.paused) video.play().catch(() => {});
+                        else video.pause();
+                    };
+                }
+                if (pill && labelEl && btnEl) {
+                    labelEl.textContent = 'JON ACROSS TIME';
+                    btnEl.textContent = 'Unmute';
+                    btnEl.onclick = () => {
+                        video.muted = !video.muted;
+                        btnEl.textContent = video.muted ? 'Unmute' : 'Mute';
+                    };
+                    pill.classList.remove('hud-pill-dimmed');
+                    pill.style.display = 'flex';
+                }
+            } else {
+                if (trailerOverlay) {
+                    trailerOverlay.innerHTML = '<div style="position: absolute; bottom: 18px; right: 22px; font-family: \'Inter\', -apple-system, sans-serif; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.92); background: rgba(11, 14, 21, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(12px);">Click or press any key to play</div>';
+                    trailerOverlay.setAttribute('aria-hidden', 'false');
+                    trailerOverlay.style.display = 'block';
+                    trailerOverlay.onclick = (ev) => {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        skipTrailerToGame();
+                    };
+                }
+
+                // Show direct Play Game button in top-right pill during trailer
+                if (pill && labelEl && btnEl) {
+                    labelEl.textContent = 'JON ACROSS TIME';
+                    btnEl.textContent = 'Play Game →';
+                    btnEl.onclick = () => skipTrailerToGame();
+                    pill.classList.remove('hud-pill-dimmed');
+                    pill.style.display = 'flex';
+                }
+
+                gameTrailerKeyHandler = (ev) => {
+                    if (!isGameTrailerActive || ev.key === 'Escape') return;
                     ev.preventDefault();
                     ev.stopPropagation();
                     skipTrailerToGame();
                 };
+                window.addEventListener('keydown', gameTrailerKeyHandler, true);
             }
-
-            // Show direct Play Game button in top-right pill during trailer
-            const pill = document.getElementById('opt1-case-pill');
-            const labelEl = document.getElementById('opt1-pill-label');
-            const btnEl = document.getElementById('opt1-open-cs-btn');
-            if (pill && labelEl && btnEl) {
-                labelEl.textContent = 'JON ACROSS TIME';
-                btnEl.textContent = 'PLAY GAME →';
-                btnEl.onclick = () => skipTrailerToGame();
-                pill.classList.remove('hud-pill-dimmed');
-                pill.style.display = 'flex';
-            }
-
-            gameTrailerKeyHandler = (ev) => {
-                if (!isGameTrailerActive || ev.key === 'Escape') return;
-                ev.preventDefault();
-                ev.stopPropagation();
-                skipTrailerToGame();
-            };
-            window.addEventListener('keydown', gameTrailerKeyHandler, true);
 
             wrapper.style.visibility = 'visible';
             wrapper.style.display = 'block';
