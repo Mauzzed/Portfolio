@@ -1654,7 +1654,7 @@
     <!-- 1-to-1 Borderless Monitor Screen Stage (Projected Directly Onto Active 3D Monitor Screen) -->
     <div id="monitor-iframe-wrapper" style="position: fixed; top: 0; left: 0; width: 0; height: 0; display: none; opacity: 0; z-index: 50; overflow: hidden; background: #040b14; transition: opacity 0.28s ease;">
         <iframe id="monitor-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14;"></iframe>
-        <iframe id="phone-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14; display: none;"></iframe>
+        <iframe id="phone-live-iframe" src="" allow="fullscreen; clipboard-write; autoplay" referrerpolicy="no-referrer-when-downgrade" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14; display: none;"></iframe>
         <video id="monitor-live-video" playsinline preload="auto" style="position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; pointer-events: none;"></video>
         <div id="game-trailer-overlay" style="display: none; position: absolute; inset: 0; z-index: 5; cursor: pointer; pointer-events: auto;">
             <div style="position: absolute; bottom: 18px; right: 22px; font-family: 'Space Mono', monospace, sans-serif; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.85); background: rgba(4, 11, 20, 0.72); border: 1px solid rgba(0, 243, 255, 0.45); padding: 6px 12px; border-radius: 4px; text-transform: uppercase; animation: pulse 1.6s infinite ease-in-out;">PRESS ANY KEY OR CLICK TO SKIP</div>
@@ -5443,9 +5443,10 @@
             wrapper.style.top = Math.round(minY) + 'px';
             wrapper.style.width = stageW + 'px';
             wrapper.style.height = stageH + 'px';
+            wrapper.style.zIndex = '50';
             wrapper.style.borderRadius = monName === 'phone' ? '18px' : (isCompactViewport ? '8px' : '0px');
-            wrapper.style.clipPath = monName === 'phone' ? 'inset(0 round 18px)' : (isCompactViewport ? 'inset(0 round 8px)' : 'inset(0)');
-            wrapper.style.contain = 'paint';
+            wrapper.style.clipPath = 'none';
+            wrapper.style.contain = 'none';
 
             if (iframe) {
                 iframe.style.top = '0px';
@@ -5456,13 +5457,21 @@
                     iframe.style.height = '100%';
                     iframe.style.transform = 'none';
                 } else if (monName === 'phone') {
-                    const mobileW = 390;
-                    const scale = stageW / mobileW;
-                    const mobileH = Math.round(stageH / scale);
-                    iframe.style.width = (mobileW + 17) + 'px';
-                    iframe.style.height = mobileH + 'px';
-                    iframe.style.transformOrigin = 'top left';
-                    iframe.style.transform = `scale(${scale})`;
+                    // Render native unscaled mobile viewport whenever >= 300px wide so cross-origin SPA navigation,
+                    // fixed mobile menus, and IntersectionObserver reveals never break or drop to black in Chromium
+                    if (stageW >= 300) {
+                        iframe.style.width = '100%';
+                        iframe.style.height = '100%';
+                        iframe.style.transform = 'none';
+                    } else {
+                        const mobileW = 360;
+                        const scale = stageW / mobileW;
+                        const mobileH = Math.round(stageH / scale);
+                        iframe.style.width = mobileW + 'px';
+                        iframe.style.height = mobileH + 'px';
+                        iframe.style.transformOrigin = 'top left';
+                        iframe.style.transform = `scale(${scale})`;
+                    }
                 } else {
                     // Use readable virtual viewport on small phones instead of squeezing 1440px down to 0.25x
                     const desktopW = (stageW < 520) ? Math.max(390, Math.min(900, Math.round(stageW * 1.45))) : 1440;
@@ -5537,31 +5546,31 @@
                 if (phoneWrapper && phoneIframe && !phoneIframeInitialized) {
                     phoneIframeInitialized = true;
                     phoneIframeLoaded = false;
-                    // Preload LunarTech Academy offscreen ONCE so ZERO overlay covers the 3D phone during zoom & OLED boot animation
-                    const initH = Math.round(window.innerHeight * 0.72);
-                    const initW = Math.round(initH * (242 / 502));
-                    const initScale = initW / 390;
-                    phoneWrapper.style.left = '-9999px';
+                    // Preload LunarTech Academy at real mobile dimensions behind the canvas (visibility: visible)
+                    // so SPA hydration, IntersectionObserver, and Chromium OOPIF compositing initialize cleanly
+                    const initH = Math.max(580, Math.round(window.innerHeight * 0.72));
+                    const initW = Math.max(360, Math.round(initH * (242 / 502)));
+                    phoneWrapper.style.left = '0px';
                     phoneWrapper.style.top = '0px';
                     phoneWrapper.style.width = initW + 'px';
                     phoneWrapper.style.height = initH + 'px';
+                    phoneWrapper.style.zIndex = '-1';
                     phoneWrapper.style.borderRadius = '18px';
-                    phoneWrapper.style.clipPath = 'inset(0 round 18px)';
-                    phoneWrapper.style.contain = 'paint';
-                    phoneWrapper.style.visibility = 'hidden';
+                    phoneWrapper.style.clipPath = 'none';
+                    phoneWrapper.style.contain = 'none';
+                    phoneWrapper.style.visibility = 'visible';
                     phoneWrapper.style.opacity = '0';
                     phoneWrapper.style.display = 'block';
                     phoneWrapper.style.pointerEvents = 'none';
-                    phoneIframe.style.width = (390 + 17) + 'px';
-                    phoneIframe.style.height = Math.round(initH / initScale) + 'px';
-                    phoneIframe.style.transformOrigin = 'top left';
-                    phoneIframe.style.transform = `scale(${initScale})`;
+                    phoneIframe.style.width = '100%';
+                    phoneIframe.style.height = '100%';
+                    phoneIframe.style.transform = 'none';
                     phoneIframe.style.display = 'block';
                     phoneIframe.onload = () => {
                         phoneIframeLoaded = true;
                         if (typeof window._tryRevealPhoneSite === 'function') window._tryRevealPhoneSite();
                     };
-                    phoneIframe.src = 'https://academy.lunartech.ai';
+                    phoneIframe.src = 'https://academy.lunartech.ai/';
                 }
             }
             if (backToDeskBtn) {
@@ -5725,9 +5734,14 @@
                 wrapper.style.pointerEvents = 'none';
                 setTimeout(() => {
                     if (wrapper && !isZoomedIn) {
-                        wrapper.style.visibility = 'hidden';
-                        wrapper.style.left = '-9999px';
-                        if (phoneIframeKeep) phoneIframeKeep.style.display = 'none';
+                        wrapper.style.zIndex = '-1';
+                        if (phoneIframeKeep && phoneIframeInitialized) {
+                            // Keep #phone-live-iframe rendered in-viewport behind canvas so Chromium never drops its OOPIF surface
+                            wrapper.style.visibility = 'visible';
+                        } else {
+                            wrapper.style.visibility = 'hidden';
+                            wrapper.style.left = '-9999px';
+                        }
                     }
                 }, 300);
             }
