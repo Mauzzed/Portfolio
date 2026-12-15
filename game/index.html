@@ -35,8 +35,7 @@
         background: #231F20;
       }
       #unity-loading-bar {
-        display: block;
-        z-index: 10;
+        display: none !important;
       }
       #unity-footer {
         display: none !important;
@@ -44,11 +43,71 @@
       html, body, #unity-container, #unity-canvas {
         cursor: auto !important;
       }
+      #jat-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: radial-gradient(circle at 50% 42%, #111827 0%, #05070e 78%);
+        color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+        transition: opacity 0.28s ease;
+      }
+      #jat-loader.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .jat-title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .jat-sub {
+        font-size: 12px;
+        color: rgba(226, 232, 240, 0.68);
+        letter-spacing: 0.04em;
+      }
+      .jat-bar-track {
+        width: min(260px, 68vw);
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+      }
+      #jat-bar-fill {
+        width: 4%;
+        height: 100%;
+        border-radius: 999px;
+        background: #ffffff;
+        transition: width 0.12s ease-out;
+      }
+      #jat-pct {
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: rgba(255, 255, 255, 0.62);
+        letter-spacing: 0.1em;
+      }
+      .jat-hint {
+        margin-top: 8px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.44);
+      }
     </style>
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <canvas id="unity-canvas" width=960 height=600 tabindex="0"></canvas>
+      <div id="jat-loader" aria-live="polite">
+        <div class="jat-title">Jon Across Time</div>
+        <div class="jat-sub">Loading playable WebGL build…</div>
+        <div class="jat-bar-track"><div id="jat-bar-fill"></div></div>
+        <div id="jat-pct">0%</div>
+        <div class="jat-hint">Press ESC anytime to return to desk</div>
+      </div>
       <div id="unity-loading-bar">
         <div id="unity-logo"></div>
         <div id="unity-progress-bar-empty">
@@ -65,13 +124,15 @@
     <script>
       (function () {
         var contexts = [];
+        var isMuted = false;
+        window.__unityExiting = false;
         var NativeAC = window.AudioContext || window.webkitAudioContext;
         if (NativeAC) {
           var WrappedAC = function () {
             var ctx = new NativeAC();
             contexts.push(ctx);
             try {
-              if (window.parent && window.parent.__portfolioTrailerPlaying && typeof ctx.suspend === "function") {
+              if ((isMuted || (window.parent && window.parent.__portfolioTrailerPlaying)) && typeof ctx.suspend === "function") {
                 ctx.suspend().catch(function () {});
               }
             } catch (e) {}
@@ -82,6 +143,7 @@
           if (window.webkitAudioContext) window.webkitAudioContext = WrappedAC;
         }
         window.__resumeUnityAudio = function () {
+          isMuted = false;
           for (var i = 0; i < contexts.length; i++) {
             try {
               if (contexts[i].state === "suspended" && typeof contexts[i].resume === "function") {
@@ -90,6 +152,59 @@
             } catch (e) {}
           }
         };
+        window.__toggleUnityMute = function () {
+          isMuted = !isMuted;
+          for (var i = 0; i < contexts.length; i++) {
+            try {
+              if (isMuted && typeof contexts[i].suspend === "function") {
+                contexts[i].suspend().catch(function () {});
+              } else if (!isMuted && typeof contexts[i].resume === "function") {
+                contexts[i].resume().catch(function () {});
+              }
+            } catch (e) {}
+          }
+          return isMuted;
+        };
+        window.__shutdownUnityCleanly = function () {
+          if (window.__unityExiting) return;
+          window.__unityExiting = true;
+          try {
+            if (document.pointerLockElement && document.exitPointerLock) {
+              document.exitPointerLock();
+            }
+          } catch (e) {}
+          for (var i = 0; i < contexts.length; i++) {
+            try {
+              if (typeof contexts[i].suspend === "function") contexts[i].suspend().catch(function () {});
+              if (typeof contexts[i].close === "function") contexts[i].close().catch(function () {});
+            } catch (e) {}
+          }
+          try {
+            if (window.__unityInstance && typeof window.__unityInstance.Quit === "function") {
+              var inst = window.__unityInstance;
+              window.__unityInstance = null;
+              inst.Quit().catch(function () {});
+            }
+          } catch (e) {}
+        };
+
+        // Forward ESC cleanly to parent portfolio & prevent arrow/space scrolling inside the monitor
+        window.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            window.__shutdownUnityCleanly();
+            try {
+              if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "exitGameToDesk" }, "*");
+              }
+            } catch (e) {}
+            return;
+          }
+          if (ev.key === "ArrowUp" || ev.key === "ArrowDown" || ev.key === "ArrowLeft" || ev.key === "ArrowRight" || ev.key === " ") {
+            ev.preventDefault();
+          }
+        }, true);
       })();
 
       var canvas = document.querySelector("#unity-canvas");
@@ -176,24 +291,46 @@
         canvas.style.height = "100%";
       }
 
-      document.querySelector("#unity-loading-bar").style.display = "block";
+      var jatLoader = document.getElementById("jat-loader");
+      var jatBarFill = document.getElementById("jat-bar-fill");
+      var jatPct = document.getElementById("jat-pct");
+      canvas.addEventListener("pointerdown", function () {
+        try { canvas.focus(); } catch (e) {}
+      });
 
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
+        if (window.__unityExiting) return;
         createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                window.__unityInstance = unityInstance;
-                document.querySelector("#unity-loading-bar").style.display = "none";
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
-              });
-            };
+          var pct = Math.max(4, Math.round(progress * 100));
+          if (jatBarFill) jatBarFill.style.width = pct + "%";
+          if (jatPct) jatPct.textContent = pct + "%";
+        }).then((unityInstance) => {
+          if (window.__unityExiting) {
+            try { unityInstance.Quit().catch(function () {}); } catch (e) {}
+            return;
+          }
+          window.__unityInstance = unityInstance;
+          if (jatBarFill) jatBarFill.style.width = "100%";
+          if (jatPct) jatPct.textContent = "100%";
+          if (jatLoader) {
+            jatLoader.classList.add("hidden");
+            setTimeout(function () { if (jatLoader) jatLoader.style.display = "none"; }, 320);
+          }
+          try {
+            window.focus();
+            canvas.focus();
+          } catch (e) {}
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+        }).catch((message) => {
+          if (window.__unityExiting) return;
+          if (jatPct) jatPct.textContent = "Unable to start WebGL build";
+          console.warn("Unity WebGL load error:", message);
+        });
+      };
 
       document.body.appendChild(script);
 

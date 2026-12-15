@@ -1758,8 +1758,8 @@
         .hud-pill-dimmed { opacity: 0.72 !important; transition: opacity 0.3s ease, all 0.3s ease !important; }
         .hud-pill-dimmed:hover { opacity: 1 !important; }
     </style>
-    <button id="back-to-desk-btn" onclick="if(window.resetToDesk) window.resetToDesk(event);" style="position: fixed; top: 35px; left: 35px; z-index: 2147483647; display: none; background: rgba(5, 12, 22, 0.95); border: 2px solid #00f3ff; color: #00f3ff; font-family: monospace; font-size: 14px; font-weight: 700; padding: 12px 26px; border-radius: 30px; cursor: pointer; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 0 30px rgba(0, 243, 255, 0.6); pointer-events: auto; user-select: none; transition: all 0.3s ease;">
-        ← BACK TO DESK
+    <button id="back-to-desk-btn" type="button" style="position: fixed; top: 24px; left: 26px; z-index: 2147483647; display: none; align-items: center; gap: 8px; height: 40px; padding: 0 18px; background: rgba(11, 14, 21, 0.84); border: 1px solid rgba(255, 255, 255, 0.16); color: #ffffff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; border-radius: 999px; cursor: pointer; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); pointer-events: auto; user-select: none; transition: background 0.18s ease, border-color 0.18s ease, opacity 0.22s ease;">
+        ← Back to Desk
     </button>
 
     <!-- Mobile Touch Quick-Bar for 3D Desk (shown only on mobile/touch viewports while at Hero Desk) -->
@@ -1771,10 +1771,10 @@
         <button type="button" class="mdb-btn mdb-btn-work" onclick="window.scrollTo({ top: Math.round(window.innerHeight * 1.45), behavior: 'smooth' });">Work ↓</button>
     </div>
 
-    <!-- Option 1 (All 3 Monitors): Top-Right Role Badge + View Case Study Pill -->
-    <div id="opt1-case-pill" style="position: fixed; top: 35px; right: 35px; z-index: 2147483647; display: none; align-items: center; gap: 14px; background: rgba(5, 12, 22, 0.92); border: 1px solid rgba(0, 243, 255, 0.45); border-radius: 30px; padding: 8px 10px 8px 20px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 0 28px rgba(0, 243, 255, 0.25); font-family: 'Space Mono', monospace;">
-        <span class="opt1-pill-meta" style="font-size: 11px; letter-spacing: 0.1em; color: #cbd5e1; text-transform: uppercase;">MY WORK · <strong id="opt1-pill-label" style="color: #fff;">2025 ART EXHIBIT</strong></span>
-        <button id="opt1-open-cs-btn" type="button" style="background: #00f3ff; color: #040b14; border: none; border-radius: 22px; padding: 8px 18px; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; cursor: pointer;">VIEW CASE STUDY →</button>
+    <!-- Option 1 (All 3 Monitors): Top-Right Role Badge + Action Pill -->
+    <div id="opt1-case-pill" style="position: fixed; top: 24px; right: 26px; z-index: 2147483647; display: none; align-items: center; gap: 12px; height: 40px; background: rgba(11, 14, 21, 0.84); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 4px 5px 4px 16px; box-sizing: border-box; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+        <span class="opt1-pill-meta" style="font-size: 12px; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.62);"><strong id="opt1-pill-label" style="color: #ffffff; font-weight: 600;">2025 ART EXHIBIT</strong></span>
+        <button id="opt1-open-cs-btn" type="button" style="height: 30px; background: #ffffff; color: #0b0e15; border: none; border-radius: 999px; padding: 0 14px; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer;">View Case Study →</button>
     </div>
 
 
@@ -5583,6 +5583,7 @@
             }
             if (backToDeskBtn) {
                 backToDeskBtn.classList.remove('hud-pill-dimmed');
+                backToDeskBtn.textContent = (monName === 'mid_monitor') ? '← Exit Game  ·  ESC' : '← Back to Desk  ·  ESC';
                 backToDeskBtn.style.display = 'flex';
             }
         }
@@ -5637,10 +5638,14 @@
             if (!isZoomedIn || activeCaseStudyId !== 'game-trailer' || !iframe) return;
 
             fitStageToMonitor('mid_monitor');
+            iframe.style.opacity = '0';
+            iframe.style.transition = 'opacity 0.24s ease';
             iframe.style.display = 'block';
             iframe.style.pointerEvents = 'auto';
             iframe.onload = () => {
+                if (!isZoomedIn || activeCaseStudyId !== 'game-trailer') return;
                 applyUnityFitToIframe(iframe);
+                requestAnimationFrame(() => { iframe.style.opacity = '1'; });
                 try {
                     if (iframe.contentWindow && typeof iframe.contentWindow.__resumeUnityAudio === 'function') {
                         iframe.contentWindow.__resumeUnityAudio();
@@ -5649,6 +5654,25 @@
                 } catch (e) {}
             };
             iframe.src = 'game/index.html';
+
+            // Update top-right pill to show live game status + clean Mute toggle
+            const pill = document.getElementById('opt1-case-pill');
+            const labelEl = document.getElementById('opt1-pill-label');
+            const btnEl = document.getElementById('opt1-open-cs-btn');
+            if (pill && labelEl && btnEl) {
+                labelEl.textContent = 'JON ACROSS TIME';
+                btnEl.textContent = 'MUTE AUDIO';
+                btnEl.onclick = () => {
+                    try {
+                        if (iframe.contentWindow && typeof iframe.contentWindow.__toggleUnityMute === 'function') {
+                            const muted = iframe.contentWindow.__toggleUnityMute();
+                            btnEl.textContent = muted ? 'UNMUTE AUDIO' : 'MUTE AUDIO';
+                        }
+                    } catch (e) {}
+                };
+                pill.classList.remove('hud-pill-dimmed');
+                pill.style.display = 'flex';
+            }
         }
 
         function startGameTrailerSequence() {
@@ -5663,8 +5687,10 @@
             cleanupGameTrailerListeners();
 
             if (iframe) {
+                iframe.onload = null;
                 iframe.src = 'about:blank';
                 iframe.style.display = 'none';
+                iframe.style.opacity = '1';
             }
 
             fitStageToMonitor('mid_monitor');
@@ -5675,7 +5701,7 @@
             video.onended = () => skipTrailerToGame();
 
             if (trailerOverlay) {
-                trailerOverlay.innerHTML = '<div style="position: absolute; bottom: 18px; right: 22px; font-family: \'Space Mono\', monospace, sans-serif; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.85); background: rgba(4, 11, 20, 0.72); border: 1px solid rgba(0, 243, 255, 0.45); padding: 6px 12px; border-radius: 4px; text-transform: uppercase; animation: pulse 1.6s infinite ease-in-out;">PRESS ANY KEY OR CLICK TO SKIP</div>';
+                trailerOverlay.innerHTML = '<div style="position: absolute; bottom: 18px; right: 22px; font-family: \'Inter\', -apple-system, sans-serif; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.92); background: rgba(11, 14, 21, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(12px);">Click or press any key to play</div>';
                 trailerOverlay.setAttribute('aria-hidden', 'false');
                 trailerOverlay.style.display = 'block';
                 trailerOverlay.onclick = (ev) => {
@@ -5683,6 +5709,18 @@
                     ev.stopPropagation();
                     skipTrailerToGame();
                 };
+            }
+
+            // Show direct Play Game button in top-right pill during trailer
+            const pill = document.getElementById('opt1-case-pill');
+            const labelEl = document.getElementById('opt1-pill-label');
+            const btnEl = document.getElementById('opt1-open-cs-btn');
+            if (pill && labelEl && btnEl) {
+                labelEl.textContent = 'JON ACROSS TIME';
+                btnEl.textContent = 'PLAY GAME →';
+                btnEl.onclick = () => skipTrailerToGame();
+                pill.classList.remove('hud-pill-dimmed');
+                pill.style.display = 'flex';
             }
 
             gameTrailerKeyHandler = (ev) => {
@@ -5710,6 +5748,7 @@
                 if (e.preventDefault) e.preventDefault();
                 if (e.stopPropagation) e.stopPropagation();
             }
+            if (!isZoomedIn) return;
 
             isGameTrailerActive = false;
             window.__portfolioTrailerPlaying = false;
@@ -5721,12 +5760,15 @@
                 trailerOverlay.setAttribute('aria-hidden', 'true');
             }
 
-            // Restore parent page body scroll
+            // Restore parent page body scroll & return keyboard focus to portfolio
             document.body.style.overflow = '';
             document.documentElement.style.overflow = '';
+            try {
+                if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+                window.focus();
+            } catch (err) {}
 
-            // Hide and reset monitor overlay & immediately tear down any active Unity WebGL / video
-            // (Keep persistent #phone-live-iframe alive in memory so returning to the phone NEVER reloads it!)
+            // Silence Unity audio immediately (0ms), fade out smoothly, then unload iframe cleanly after fade
             const wrapper = document.getElementById('monitor-iframe-wrapper');
             const iframe = document.getElementById('monitor-live-iframe');
             const phoneIframeKeep = document.getElementById('phone-live-iframe');
@@ -5739,19 +5781,25 @@
                 video.style.display = 'none';
             }
             if (iframe) {
+                iframe.onload = null;
                 try {
-                    if (iframe.contentWindow && iframe.contentWindow.__unityInstance && typeof iframe.contentWindow.__unityInstance.Quit === 'function') {
+                    if (iframe.contentWindow && typeof iframe.contentWindow.__shutdownUnityCleanly === 'function') {
+                        iframe.contentWindow.__shutdownUnityCleanly();
+                    } else if (iframe.contentWindow && iframe.contentWindow.__unityInstance && typeof iframe.contentWindow.__unityInstance.Quit === 'function') {
                         iframe.contentWindow.__unityInstance.Quit().catch(() => {});
                     }
-                } catch (e) {}
-                iframe.src = 'about:blank';
-                iframe.style.display = 'none';
+                } catch (err) {}
             }
             if (wrapper) {
                 wrapper.style.opacity = '0';
                 wrapper.style.pointerEvents = 'none';
                 setTimeout(() => {
                     if (wrapper && !isZoomedIn) {
+                        if (iframe) {
+                            iframe.src = 'about:blank';
+                            iframe.style.display = 'none';
+                            iframe.style.opacity = '1';
+                        }
                         wrapper.style.zIndex = '-1';
                         if (phoneIframeKeep && phoneIframeInitialized) {
                             // Keep #phone-live-iframe rendered in-viewport behind canvas so Chromium never drops its OOPIF surface
@@ -5761,7 +5809,7 @@
                             wrapper.style.left = '-9999px';
                         }
                     }
-                }, 300);
+                }, 280);
             }
 
             // Preserve 3D phone state: if already booted by hovering, stay loaded; otherwise stay on the LunarTech logo standby
@@ -5874,8 +5922,19 @@
 
         if (backToDeskBtn) {
             backToDeskBtn.addEventListener('click', resetToDesk);
-            backToDeskBtn.addEventListener('pointerdown', resetToDesk);
         }
+        // Global ESC key + Unity iframe postMessage exit so playing/exiting the game always works cleanly
+        window.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape' && isZoomedIn) {
+                ev.preventDefault();
+                resetToDesk(ev);
+            }
+        }, true);
+        window.addEventListener('message', (ev) => {
+            if (ev && ev.data && (ev.data === 'exitGameToDesk' || ev.data.type === 'exitGameToDesk')) {
+                if (isZoomedIn) resetToDesk();
+            }
+        });
 
         // Top-right "My Work + View Case Study" pill (Option 1) for left/right monitors + phone
         const MONITOR_CASE_PILL_DATA = {
@@ -6205,9 +6264,9 @@
             // Trigger glitch & reveal live borderless content projected onto the active 3D monitor screen
             if (isZoomedIn && !isGlitchTriggered && !camTweenActive) {
                 isGlitchTriggered = true;
-                if (backToDeskBtn) backToDeskBtn.classList.add('hud-pill-dimmed');
+                if (backToDeskBtn && activeCaseStudyId !== 'game-trailer') backToDeskBtn.classList.add('hud-pill-dimmed');
                 const opt1PillDim = document.getElementById('opt1-case-pill');
-                if (opt1PillDim) opt1PillDim.classList.add('hud-pill-dimmed');
+                if (opt1PillDim && activeCaseStudyId !== 'game-trailer') opt1PillDim.classList.add('hud-pill-dimmed');
                 const wrapper = document.getElementById('monitor-iframe-wrapper');
                 const iframe = document.getElementById('monitor-live-iframe');
                 const video = document.getElementById('monitor-live-video');
