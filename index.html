@@ -5425,15 +5425,23 @@
                 if (sy < minY) minY = sy;
                 if (sy > maxY) maxY = sy;
             }
-            // On narrow mobile screens, clamp projected stage cleanly inside the safe viewport so it never clips offscreen
+            // On mobile phones (portrait & landscape), give live sites a clean, readable safe frame
             const isCompactViewport = (w <= 960 || h <= 500);
             if (isCompactViewport) {
-                const safeTop = (h <= 500) ? 54 : 66;
-                const pad = 10;
-                minX = Math.max(pad, minX);
-                maxX = Math.min(w - pad, maxX);
-                minY = Math.max(safeTop, minY);
-                maxY = Math.min(h - pad, maxY);
+                const safeTop = (h <= 500) ? 58 : 74;
+                const pad = 12;
+                if (monName === 'left_monitor' || monName === 'right_monitor') {
+                    // Use full safe viewport width & comfortable height so responsive sites aren't squashed into a tiny strip
+                    minX = pad;
+                    maxX = w - pad;
+                    minY = safeTop;
+                    maxY = h - pad;
+                } else {
+                    minX = Math.max(pad, minX);
+                    maxX = Math.min(w - pad, maxX);
+                    minY = Math.max(safeTop, minY);
+                    maxY = Math.min(h - pad, maxY);
+                }
             }
             const stageW = Math.max(120, Math.round(maxX - minX));
             const stageH = Math.max(120, Math.round(maxY - minY));
@@ -5442,7 +5450,7 @@
             wrapper.style.width = stageW + 'px';
             wrapper.style.height = stageH + 'px';
             wrapper.style.zIndex = '50';
-            wrapper.style.borderRadius = monName === 'phone' ? '18px' : (isCompactViewport ? '8px' : '0px');
+            wrapper.style.borderRadius = monName === 'phone' ? '18px' : (isCompactViewport ? '12px' : '0px');
             wrapper.style.clipPath = 'none';
             wrapper.style.contain = 'none';
 
@@ -5455,9 +5463,9 @@
                     iframe.style.height = '100%';
                     iframe.style.transform = 'none';
                 } else if (monName === 'phone') {
-                    // Render native unscaled mobile viewport whenever >= 300px wide so cross-origin SPA navigation,
+                    // Render native unscaled mobile viewport whenever >= 260px wide so cross-origin SPA navigation,
                     // fixed mobile menus, and IntersectionObserver reveals never break or drop to black in Chromium
-                    if (stageW >= 300) {
+                    if (stageW >= 260 || isCompactViewport) {
                         iframe.style.width = '100%';
                         iframe.style.height = '100%';
                         iframe.style.transform = 'none';
@@ -5471,14 +5479,21 @@
                         iframe.style.transform = `scale(${scale})`;
                     }
                 } else {
-                    // Use readable virtual viewport on small phones instead of squeezing 1440px down to 0.25x
-                    const desktopW = (stageW < 520) ? Math.max(390, Math.min(900, Math.round(stageW * 1.45))) : 1440;
-                    const scale = stageW / desktopW;
-                    const desktopH = Math.round(stageH / scale);
-                    iframe.style.width = desktopW + 'px';
-                    iframe.style.height = desktopH + 'px';
-                    iframe.style.transformOrigin = 'top left';
-                    iframe.style.transform = `scale(${scale})`;
+                    // On mobile/compact screens, render native 1:1 responsive site (zero weird CSS scaling);
+                    // on desktop monitors, project the 1440px desktop viewport cleanly onto the 3D bezel
+                    if (isCompactViewport || stageW < 760) {
+                        iframe.style.width = '100%';
+                        iframe.style.height = '100%';
+                        iframe.style.transform = 'none';
+                    } else {
+                        const desktopW = 1440;
+                        const scale = stageW / desktopW;
+                        const desktopH = Math.round(stageH / scale);
+                        iframe.style.width = desktopW + 'px';
+                        iframe.style.height = desktopH + 'px';
+                        iframe.style.transformOrigin = 'top left';
+                        iframe.style.transform = `scale(${scale})`;
+                    }
                 }
             }
         }
