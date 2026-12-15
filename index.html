@@ -5606,7 +5606,7 @@
                 if (doc && doc.head && !doc.getElementById('portfolio-unity-fit')) {
                     const st = doc.createElement('style');
                     st.id = 'portfolio-unity-fit';
-                    st.textContent = 'html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;}#unity-container,#unity-container.unity-desktop{position:fixed;inset:0;width:100%;height:100%;left:0;top:0;transform:none;display:flex;align-items:center;justify-content:center;background:#000;}#unity-canvas{width:min(100vw,160vh)!important;height:min(100vh,62.5vw)!important;display:block;background:#231F20;}#unity-loading-bar{display:block;z-index:10;}#unity-footer{display:none!important;}';
+                    st.textContent = 'html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;}#unity-container,#unity-container.unity-desktop{position:fixed;inset:0;width:100%;height:100%;left:0;top:0;transform:none;display:flex;align-items:center;justify-content:center;background:#000;}#unity-canvas{width:min(100vw,160vh)!important;height:min(100vh,62.5vw)!important;display:block;background:#231F20;}#unity-loading-bar,#unity-footer{display:none!important;}';
                     doc.head.appendChild(st);
                 }
             } catch (e) {}
