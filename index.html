@@ -1118,14 +1118,24 @@
             background: rgba(126, 232, 255, 0.12);
             color: #ffffff;
         }
-        .rh-btn-primary {
+        .rh-btn-primary,
+        .rh-btn.rh-btn-active {
             background: #00f3ff;
             color: #040b14;
             border-color: #00f3ff;
+            box-shadow: 0 0 16px rgba(0, 243, 255, 0.28);
         }
-        .rh-btn-primary:hover {
+        .rh-btn-primary:hover,
+        .rh-btn.rh-btn-active:hover {
             background: #7ee8ff;
             color: #040b14;
+        }
+        @keyframes gitPulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.7); border-color: #00f3ff; background: rgba(0, 243, 255, 0.22); }
+            100% { box-shadow: 0 0 0 18px rgba(0, 243, 255, 0); }
+        }
+        #get-in-touch-btn.git-pulse {
+            animation: gitPulse 0.9s ease-out 2;
         }
         #rh-cases-menu {
             position: absolute;
@@ -1655,10 +1665,10 @@
         </a>
         <nav class="rh-actions-wrap" aria-label="Recruiter quick actions">
             <div class="rh-actions">
-                <button id="rh-cases-btn" class="rh-btn rh-btn-primary" type="button" aria-expanded="false" aria-controls="rh-cases-menu">Case Studies (4) ▾</button>
-                <a class="rh-btn" href="resume.html" target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
-                <button class="rh-btn" type="button" onclick="var el=document.getElementById('about-me'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });">About</button>
-                <a class="rh-btn" href="https://www.linkedin.com/in/sean-forrester-615427219/" target="_blank" rel="noopener noreferrer">Contact / LinkedIn</a>
+                <button id="rh-cases-btn" class="rh-btn rh-btn-active" type="button" aria-expanded="false" aria-controls="rh-cases-menu">Case Studies (4) ▾</button>
+                <a id="rh-resume-btn" class="rh-btn" href="resume.html" target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
+                <button id="rh-about-btn" class="rh-btn" type="button" onclick="var el=document.getElementById('about-me'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });">About</button>
+                <button id="rh-contact-btn" class="rh-btn" type="button" onclick="var el=document.getElementById('get-in-touch-btn'); if(el){ el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('git-pulse'); void el.offsetWidth; el.classList.add('git-pulse'); }">Contact Me</button>
             </div>
             <div id="rh-cases-menu" role="menu">
                 <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(0);">
@@ -1796,7 +1806,7 @@
                 I specialize in bringing brands to life through thoughtful typography and meticulous UI/UX design. My focus is on building digital spaces that are not just functional, but memorable.
             </p>
 
-            <a href="mailto:seanlforrester@gmail.com" style="display: inline-block; border: 1px solid rgba(126,232,255,0.45); color: #e8f6ff; background: rgba(10, 24, 42, 0.65); font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; padding: 15px 38px; text-decoration: none; clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0% calc(100% - 12px), 0% 12px); transition: all 0.25s ease;" onmouseover="this.style.background='rgba(18, 44, 72, 0.9)'; this.style.borderColor='#7ee8ff';" onmouseout="this.style.background='rgba(10, 24, 42, 0.65)'; this.style.borderColor='rgba(126,232,255,0.45)';">
+            <a id="get-in-touch-btn" href="mailto:seanlforrester@gmail.com" style="display: inline-block; border: 1px solid rgba(126,232,255,0.45); color: #e8f6ff; background: rgba(10, 24, 42, 0.65); font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; padding: 15px 38px; text-decoration: none; clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0% calc(100% - 12px), 0% 12px); transition: all 0.25s ease;" onmouseover="this.style.background='rgba(18, 44, 72, 0.9)'; this.style.borderColor='#7ee8ff';" onmouseout="this.style.background='rgba(10, 24, 42, 0.65)'; this.style.borderColor='rgba(126,232,255,0.45)';">
                 Get In Touch →
             </a>
         </div>
@@ -2430,6 +2440,41 @@
                     tldrBtn.textContent = collapsed ? 'Show 10s Summary ▼' : 'Hide Summary ▲';
                 });
             }
+
+            // Sync Recruiter HUD active highlight with the section currently in view
+            const rhAboutBtn = document.getElementById('rh-about-btn');
+            const rhContactBtn = document.getElementById('rh-contact-btn');
+            const aboutSec = document.getElementById('about-me');
+            const footerSec = document.getElementById('site-footer');
+            let rhSpyRaf = 0;
+            function updateRecruiterHudActiveSection() {
+                rhSpyRaf = 0;
+                const vh = window.innerHeight || 800;
+                const scrollBottom = window.scrollY + vh;
+                const docHeight = document.documentElement.scrollHeight || 0;
+                let activeKey = 'cases';
+                if (footerSec) {
+                    const fRect = footerSec.getBoundingClientRect();
+                    if (fRect.top <= vh * 0.62 || (docHeight > vh && scrollBottom >= docHeight - 60)) {
+                        activeKey = 'contact';
+                    }
+                }
+                if (activeKey === 'cases' && aboutSec) {
+                    const aRect = aboutSec.getBoundingClientRect();
+                    if (aRect.top <= vh * 0.45) {
+                        activeKey = 'about';
+                    }
+                }
+                if (rhBtn) rhBtn.classList.toggle('rh-btn-active', activeKey === 'cases');
+                if (rhAboutBtn) rhAboutBtn.classList.toggle('rh-btn-active', activeKey === 'about');
+                if (rhContactBtn) rhContactBtn.classList.toggle('rh-btn-active', activeKey === 'contact');
+            }
+            function scheduleHudSpy() {
+                if (!rhSpyRaf) rhSpyRaf = requestAnimationFrame(updateRecruiterHudActiveSection);
+            }
+            window.addEventListener('scroll', scheduleHudSpy, { passive: true });
+            window.addEventListener('resize', scheduleHudSpy, { passive: true });
+            updateRecruiterHudActiveSection();
         });
 
         // Props always load directly at their full final size (no small-to-big pop-in scaling)
