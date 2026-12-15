@@ -1012,19 +1012,24 @@
             top: 0;
             left: 0;
             right: 0;
-            z-index: 60;
+            z-index: 9000;
             pointer-events: none;
             padding: max(16px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) 0 max(26px, env(safe-area-inset-left));
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
             gap: 16px;
+            isolation: isolate;
+            transform: translate3d(0, 0, 0);
+            -webkit-transform: translate3d(0, 0, 0);
+            will-change: transform, opacity;
             transition: opacity 0.24s ease, transform 0.24s ease;
         }
         #recruiter-hud.rh-hidden {
             opacity: 0 !important;
             pointer-events: none !important;
-            transform: translateY(-10px);
+            transform: translate3d(0, -10px, 0);
+            -webkit-transform: translate3d(0, -10px, 0);
         }
         #recruiter-hud.rh-hidden * {
             pointer-events: none !important;
@@ -1153,7 +1158,7 @@
             display: none;
             flex-direction: column;
             gap: 4px;
-            z-index: 70;
+            z-index: 9010;
         }
         #rh-cases-menu.open {
             display: flex;
@@ -1636,6 +1641,7 @@
             }
         }
     </style>
+</head>
 <body>
     <div id="loading">
         <div style="margin-bottom: 15px;">BUILDING HIGH FIDELITY ENVIRONMENT...</div>
@@ -2449,6 +2455,13 @@
             let rhSpyRaf = 0;
             function updateRecruiterHudActiveSection() {
                 rhSpyRaf = 0;
+                // Ensure Recruiter HUD is always visible while scrolling the spiral & page sections
+                const rhEl = document.getElementById('recruiter-hud');
+                const csModalEl = document.getElementById('at-case-study-modal');
+                const isCsOpen = !!(csModalEl && (csModalEl.classList.contains('open') || csModalEl.style.display === 'block'));
+                if (rhEl && !window._isHeroZoomedIn && !isCsOpen) {
+                    rhEl.classList.remove('rh-hidden');
+                }
                 const vh = window.innerHeight || 800;
                 const scrollBottom = window.scrollY + vh;
                 const docHeight = document.documentElement.scrollHeight || 0;
@@ -5465,6 +5478,7 @@
             const view = getResponsiveMonitorView(monName);
             if (!view || !isHeroDeskInteractive()) return;
             isZoomedIn = true;
+            window._isHeroZoomedIn = true;
             isGlitchTriggered = false;
             activeMonitorName = monName;
             activeCaseStudyId = view.caseStudy;
@@ -5797,6 +5811,7 @@
             lastExitTime = Date.now();
 
             isZoomedIn = false;
+            window._isHeroZoomedIn = false;
             isGlitchTriggered = false;
             activeMonitorName = null;
             hoveredDeskMonitor = null;
