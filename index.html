@@ -1672,7 +1672,7 @@
                     <span class="rh-case-arrow">→</span>
                 </button>
                 <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(1);">
-                    <span><span class="rh-case-title">02. AstraCare Companion</span><span class="rh-case-sub">Healthtech App</span></span>
+                    <span><span class="rh-case-title">02. Art Exhibit</span><span class="rh-case-sub">Scalable CMS</span></span>
                     <span class="rh-case-arrow">→</span>
                 </button>
                 <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(2);">
@@ -1680,7 +1680,7 @@
                     <span class="rh-case-arrow">→</span>
                 </button>
                 <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(3);">
-                    <span><span class="rh-case-title">04. Art Exhibit</span><span class="rh-case-sub">Scalable CMS</span></span>
+                    <span><span class="rh-case-title">04. AstraCare Companion</span><span class="rh-case-sub">Healthtech App</span></span>
                     <span class="rh-case-arrow">→</span>
                 </button>
             </div>
@@ -2262,9 +2262,9 @@
                         <h4 class="site-footer-col-title">Selected Work</h4>
                         <ul class="site-footer-list">
                             <li><a class="site-footer-link" href="case-study-lunartech.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(0); }">01. LunarTech Academy</a></li>
-                            <li><a class="site-footer-link" href="case-study-astracare.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(1); }">02. AstraCare Companion</a></li>
+                            <li><a class="site-footer-link" href="case-study-exhibit.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(1); }">02. 2025 Art Exhibit</a></li>
                             <li><a class="site-footer-link" href="case-study-fuse.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(2); }">03. 2025 FUSE Website</a></li>
-                            <li><a class="site-footer-link" href="case-study-exhibit.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(3); }">04. 2025 Art Exhibit</a></li>
+                            <li><a class="site-footer-link" href="case-study-astracare.html" onclick="if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && typeof window.openPortfolioCaseStudy === 'function'){ event.preventDefault(); window.openPortfolioCaseStudy(3); }">04. AstraCare Companion</a></li>
                         </ul>
                     </div>
 
@@ -6080,9 +6080,9 @@
         // Top-right "My Work + View Case Study" pill (Option 1) for left/right monitors + phone
         const MONITOR_CASE_PILL_DATA = {
             'lunartech':      { label: '01. LUNARTECH ACADEMY', btnText: 'VIEW CASE STUDY →', projectIdx: 0 },
-            'astracare':      { label: '02. ASTRACARE COMPANION', btnText: 'VIEW CASE STUDY →', projectIdx: 1 },
+            'art-exhibition': { label: '02. 2025 ART EXHIBIT', btnText: 'VIEW CASE STUDY →', projectIdx: 1 },
             'fuse':           { label: '03. FUSE 2025', btnText: 'VIEW CASE STUDY →', projectIdx: 2 },
-            'art-exhibition': { label: '04. 2025 ART EXHIBIT', btnText: 'VIEW CASE STUDY →', projectIdx: 3 }
+            'astracare':      { label: '04. ASTRACARE COMPANION', btnText: 'VIEW CASE STUDY →', projectIdx: 3 }
         };
         function showMonitorCasePill(caseStudyId) {
             const cfg = MONITOR_CASE_PILL_DATA[caseStudyId];
@@ -6913,63 +6913,63 @@
                     }
                 },
                 {
-                    title: "ASTRA ASSISTANT APP",
-                    shortLabel: "02. AstraCare Companion",
-                    shortTag: "Healthtech App",
-                    replicaUrl: "case-study-astracare.html",
-                    client: "LUNARTECH · ASTRA KIT",
-                    category: "UI/UX · HEALTHCARE ECOSYSTEM",
-                    type: "HEALTHTECH SYSTEM",
-                    year: "2026",
-                    role: "5-Person Team · Design Systems & UX",
-                    timeline: "2026 · Bidirectional Platform",
-                    stack: "Figma · Astra Kit · Inter Typography",
-                    platform: "Patient Mobile & Provider Dashboard",
+                    title: "2025 ART EXHIBIT",
+                    shortLabel: "02. Art Exhibit",
+                    shortTag: "Scalable CMS",
+                    replicaUrl: "case-study-exhibit.html",
+                    client: "404 STAR NOT FOUND · BRADLEY",
+                    category: "WEBSITE · RETRO BEAT IDENTITY",
+                    type: "ARCHIVE PLATFORM",
+                    year: "2025",
+                    role: "5-Person Team · Architecture & Identity",
+                    timeline: "Spring 2025 · Exhibition Launch",
+                    stack: "WordPress · ACF / CPT · Faustina & Poppins",
+                    platform: "Unified 4-Major Web Archive",
                     tldr: {
-                        problem: "Oncology patients faced high cognitive fatigue logging daily symptoms on dense forms, while clinicians lacked fast risk triage summaries.",
-                        role: "Product & Design Systems Designer on a 5-person team, crafting patient check-in flows, AstraCare Companion, and Astra Kit tokens.",
-                        decisions: "Paired 48px accessible touch targets and color-coded 1-to-10 symptom scales with a vertical chemo timeline synced to provider risk alerts.",
-                        outcome: "Delivered 100% Astra Kit component parity across patient mobile and clinician dashboard with low-friction, WCAG-focused workflows."
+                        problem: "Four art & interactive majors were scattered across broken legacy domains and rigid static templates that could not scale year over year.",
+                        role: "UX & CMS Architect on a 5-person team (404 Star Not Found), designing the relational database, navigation, and Retro Beat identity.",
+                        decisions: "Consolidated 4 domains into a WordPress + ACF/CPT schema with 29 custom field groups and 22 integrations mirroring a physical gallery walk.",
+                        outcome: "Shipped one permanent departmental archive showcasing 30+ seniors across photography, UI/UX, game design, and motion graphics."
                     },
-                    image: "lunar_mark.png",
-                    imageFit: "contain",
-                    previewBg: "assets/preview_astracare_live.jpg",
-                    bgTop: "#0b1020", bgBottom: "#136664", glow: "rgba(0, 229, 255, 0.35)",
-                    fogHex: 0x05161a,
-                    ambientBg: "radial-gradient(ellipse at 72% 45%, rgba(0, 229, 255, 0.24) 0%, rgba(19, 102, 100, 0.45) 40%, rgba(3, 8, 12, 0.96) 82%)",
-                    summary: "A BIDIRECTIONAL HEALTHCARE ECOSYSTEM BRIDGING PATIENT SYMPTOM REPORTING AND PROVIDER CLINICAL MONITORING THROUGH THE ASTRA KIT DESIGN SYSTEM.",
-                    challenge: "Patients undergoing complex treatments face high cognitive load when communicating daily symptoms and medication adherence, while healthcare providers need high-density trend summaries to spot discrepancies and intervene rapidly without sifting through raw data.",
-                    approach: "Developed the Astra Kit design system with a calming healing palette (#00E5FF, #25A3A0, #136664) and 48px accessible touch targets. Expanded the ecosystem with AstraCare Companion for oncology support, pairing 1-to-10 visual symptom scales and vertical care timelines with a synchronized Provider Clinical Dashboard.",
+                    image: "bradley_logo.svg",
+                    previewBg: "assets/preview_exhibit_live.jpg",
+                    previewTone: "light",
+                    bgTop: "#4f070e", bgBottom: "#140204", glow: "rgba(165, 0, 0, 0.48)",
+                    fogHex: 0x1a0306,
+                    ambientBg: "radial-gradient(ellipse at 70% 45%, rgba(165, 0, 0, 0.34) 0%, rgba(79, 7, 14, 0.48) 38%, rgba(12, 2, 4, 0.96) 80%)",
+                    summary: "CENTRALIZING STUDENT PORTFOLIOS INTO A UNIFIED, PROFESSIONAL ARCHIVE, CONSOLIDATING FOUR FRAGMENTED DOMAINS INTO ONE OFFICIAL DEPARTMENTAL PLATFORM.",
+                    challenge: "The department's online presence was a maze of fragmented domains and broken links like bradleythesisexhibit.com/lander built on static templates that couldn't scale. Our team, 404 Star Not Found, was tasked with building a unified home for all four majors that aligned directly with the university's brand.",
+                    approach: "Expanded the university's 2024 photography site into a scalable multidisciplinary ecosystem using a relational database (ACF/CPT) with 29 custom field groups and 22 unique integrations, supporting Photography, UI/UX, Game Design, and Motion Graphics for 30+ Interactive Media seniors.",
                     metrics: [
-                        { num: "48PX", title: "Touch Targets", desc: "High-contrast accessible primary actions built for patients regardless of technical proficiency." },
-                        { num: "1–10", title: "Oncology Symptom Scales", desc: "Visual symptom tracking and vertical care-plan timelines inside AstraCare Companion." },
-                        { num: "100%", title: "Astra Kit Parity", desc: "Unified component system synchronizing Patient Input Flows with the Provider Clinical Dashboard." }
+                        { num: "30+", title: "Interactive Media Seniors", desc: "Unified platform showcasing work from 3D game art and motion graphics to traditional sculpture." },
+                        { num: "29", title: "Custom Field Groups", desc: "Relational ACF/CPT database engineered to keep every student profile consistent across diverse media." },
+                        { num: "22", title: "Unique Integrations", desc: "Connected archive modules and gallery navigation mirroring the physical exhibition experience." }
                     ],
-                    deliverables: ["Astra Kit Design System", "Patient Input Flow", "Provider Clinical Dashboard", "AstraCare Oncology Module", "48px Accessible Targets", "Bidirectional Data Sync"],
+                    deliverables: ["Retro Beat Visual Identity", "Relational ACF / CPT Build", "29 Custom Field Groups", "22 Unique Integrations", "4-Major Domain Consolidation", "Gallery Navigation Structure"],
                     blueprint: {
-                        accent: "#00E5FF",
-                        evolutionIntro: "Designed to bridge the communication gap between patients and medical providers with a bidirectional workflow and 100% component consistency.",
-                        beforeTitle: "FRAGMENTED CLINICAL PORTALS",
-                        beforeDesc: "High Cognitive Load: Patients struggled with dense clinical forms while doctors spent time sifting through unorganized raw symptom logs.",
-                        afterTitle: "THE ASTRA KIT ECOSYSTEM",
-                        afterDesc: "Bidirectional Sync: Patient-reported symptoms and medication adherence translate instantly into actionable Provider Clinical Dashboard trends.",
-                        bentoTitle: "AstraCare Companion",
-                        bentoDesc: "Specialized oncology support utilizing 1-to-10 visual symptom scales and a vertical care-plan timeline that transforms intimidating clinical schedules into a supportive path.",
-                        bentoStatNum: "48px",
-                        bentoStatLabel: "Accessible Touch Targets",
-                        themeName: "Calming & Healing",
-                        palette: ["#FFFFFE", "#E4E0E0", "#16FBFF", "#00E5FF", "#25A3A0", "#136664", "#155B5A"],
+                        accent: "#d4af37",
+                        evolutionIntro: "The original 2024 site was built specifically for photography, but the 2025 curriculum required a broader multidisciplinary home for 30+ Interactive Media seniors.",
+                        beforeTitle: "THE LEGACY SYSTEM",
+                        beforeDesc: "Siloed Architecture: Limited to static imagery, rigid database fields, and a single-major focus.",
+                        afterTitle: "THE EXPANDED ECOSYSTEM",
+                        afterDesc: "Scalable Architecture: Engineered a relational database (ACF/CPT) to support Photography, UI/UX, Game Design, and Motion Graphics.",
+                        bentoTitle: "Site Architecture and Build",
+                        bentoDesc: "Developed 29 custom field groups and 22 unique integrations so every student profile remained consistent while supporting everything from 3D game art to traditional sculpture.",
+                        bentoStatNum: "30+",
+                        bentoStatLabel: "Interactive Media Seniors",
+                        themeName: "Retro Beat",
+                        palette: ["#FFFFFE", "#F7F6F3", "#FF6262", "#A50303", "#56BDB9", "#4C89C1", "#11151C"],
                         fonts: [
-                            { role: "H1", spec: "Inter · 35pt · Bold" },
-                            { role: "H2", spec: "Inter · 24pt · Bold" },
-                            { role: "BODY", spec: "Inter · 20pt · Regular" }
+                            { role: "H1", spec: "Faustina · 64pt · Light" },
+                            { role: "H2", spec: "Faustina · 48pt · Light" },
+                            { role: "BODY", spec: "Poppins · 16pt · Regular" }
                         ],
                         primaryBtn: "Primary Action",
-                        secondaryBtn: "Glass Component",
+                        secondaryBtn: "Explore Gallery",
                         messyMiddle: [
-                            { title: "Patient Input Flow", desc: "A streamlined reporting interface reducing cognitive load so patients communicate symptoms and adherence in seconds." },
-                            { title: "Provider Clinical Dashboard", desc: "High-density summary view highlighting high-risk patient trends and medication discrepancies for rapid intervention." },
-                            { title: "Unified Astra Kit", desc: "Built with our 5-person team to guarantee 100% component consistency across Oncology, Prescriptions, and Reporting." }
+                            { title: "4-Domain Consolidation", desc: "Eliminated broken legacy links like bradleythesisexhibit.com/lander into one official departmental archive." },
+                            { title: "Systems & Infrastructure", desc: "Built a centralized WordPress + ACF/CPT workflow enabling smooth 5-person team collaboration." },
+                            { title: "Navigation Structure", desc: "Designed the browse experience to mirror the physical gallery walkthrough across all four majors." }
                         ]
                     }
                 },
@@ -7035,63 +7035,63 @@
                     }
                 },
                 {
-                    title: "2025 ART EXHIBIT",
-                    shortLabel: "04. Art Exhibit",
-                    shortTag: "Scalable CMS",
-                    replicaUrl: "case-study-exhibit.html",
-                    client: "404 STAR NOT FOUND · BRADLEY",
-                    category: "WEBSITE · RETRO BEAT IDENTITY",
-                    type: "ARCHIVE PLATFORM",
-                    year: "2025",
-                    role: "5-Person Team · Architecture & Identity",
-                    timeline: "Spring 2025 · Exhibition Launch",
-                    stack: "WordPress · ACF / CPT · Faustina & Poppins",
-                    platform: "Unified 4-Major Web Archive",
+                    title: "ASTRA ASSISTANT APP",
+                    shortLabel: "04. AstraCare Companion",
+                    shortTag: "Healthtech App",
+                    replicaUrl: "case-study-astracare.html",
+                    client: "LUNARTECH · ASTRA KIT",
+                    category: "UI/UX · HEALTHCARE ECOSYSTEM",
+                    type: "HEALTHTECH SYSTEM",
+                    year: "2026",
+                    role: "5-Person Team · Design Systems & UX",
+                    timeline: "2026 · Bidirectional Platform",
+                    stack: "Figma · Astra Kit · Inter Typography",
+                    platform: "Patient Mobile & Provider Dashboard",
                     tldr: {
-                        problem: "Four art & interactive majors were scattered across broken legacy domains and rigid static templates that could not scale year over year.",
-                        role: "UX & CMS Architect on a 5-person team (404 Star Not Found), designing the relational database, navigation, and Retro Beat identity.",
-                        decisions: "Consolidated 4 domains into a WordPress + ACF/CPT schema with 29 custom field groups and 22 integrations mirroring a physical gallery walk.",
-                        outcome: "Shipped one permanent departmental archive showcasing 30+ seniors across photography, UI/UX, game design, and motion graphics."
+                        problem: "Oncology patients faced high cognitive fatigue logging daily symptoms on dense forms, while clinicians lacked fast risk triage summaries.",
+                        role: "Product & Design Systems Designer on a 5-person team, crafting patient check-in flows, AstraCare Companion, and Astra Kit tokens.",
+                        decisions: "Paired 48px accessible touch targets and color-coded 1-to-10 symptom scales with a vertical chemo timeline synced to provider risk alerts.",
+                        outcome: "Delivered 100% Astra Kit component parity across patient mobile and clinician dashboard with low-friction, WCAG-focused workflows."
                     },
-                    image: "bradley_logo.svg",
-                    previewBg: "assets/preview_exhibit_live.jpg",
-                    previewTone: "light",
-                    bgTop: "#4f070e", bgBottom: "#140204", glow: "rgba(165, 0, 0, 0.48)",
-                    fogHex: 0x1a0306,
-                    ambientBg: "radial-gradient(ellipse at 70% 45%, rgba(165, 0, 0, 0.34) 0%, rgba(79, 7, 14, 0.48) 38%, rgba(12, 2, 4, 0.96) 80%)",
-                    summary: "CENTRALIZING STUDENT PORTFOLIOS INTO A UNIFIED, PROFESSIONAL ARCHIVE, CONSOLIDATING FOUR FRAGMENTED DOMAINS INTO ONE OFFICIAL DEPARTMENTAL PLATFORM.",
-                    challenge: "The department's online presence was a maze of fragmented domains and broken links like bradleythesisexhibit.com/lander built on static templates that couldn't scale. Our team, 404 Star Not Found, was tasked with building a unified home for all four majors that aligned directly with the university's brand.",
-                    approach: "Expanded the university's 2024 photography site into a scalable multidisciplinary ecosystem using a relational database (ACF/CPT) with 29 custom field groups and 22 unique integrations, supporting Photography, UI/UX, Game Design, and Motion Graphics for 30+ Interactive Media seniors.",
+                    image: "lunar_mark.png",
+                    imageFit: "contain",
+                    previewBg: "assets/preview_astracare_live.jpg",
+                    bgTop: "#0b1020", bgBottom: "#136664", glow: "rgba(0, 229, 255, 0.35)",
+                    fogHex: 0x05161a,
+                    ambientBg: "radial-gradient(ellipse at 72% 45%, rgba(0, 229, 255, 0.24) 0%, rgba(19, 102, 100, 0.45) 40%, rgba(3, 8, 12, 0.96) 82%)",
+                    summary: "A BIDIRECTIONAL HEALTHCARE ECOSYSTEM BRIDGING PATIENT SYMPTOM REPORTING AND PROVIDER CLINICAL MONITORING THROUGH THE ASTRA KIT DESIGN SYSTEM.",
+                    challenge: "Patients undergoing complex treatments face high cognitive load when communicating daily symptoms and medication adherence, while healthcare providers need high-density trend summaries to spot discrepancies and intervene rapidly without sifting through raw data.",
+                    approach: "Developed the Astra Kit design system with a calming healing palette (#00E5FF, #25A3A0, #136664) and 48px accessible touch targets. Expanded the ecosystem with AstraCare Companion for oncology support, pairing 1-to-10 visual symptom scales and vertical care timelines with a synchronized Provider Clinical Dashboard.",
                     metrics: [
-                        { num: "30+", title: "Interactive Media Seniors", desc: "Unified platform showcasing work from 3D game art and motion graphics to traditional sculpture." },
-                        { num: "29", title: "Custom Field Groups", desc: "Relational ACF/CPT database engineered to keep every student profile consistent across diverse media." },
-                        { num: "22", title: "Unique Integrations", desc: "Connected archive modules and gallery navigation mirroring the physical exhibition experience." }
+                        { num: "48PX", title: "Touch Targets", desc: "High-contrast accessible primary actions built for patients regardless of technical proficiency." },
+                        { num: "1–10", title: "Oncology Symptom Scales", desc: "Visual symptom tracking and vertical care-plan timelines inside AstraCare Companion." },
+                        { num: "100%", title: "Astra Kit Parity", desc: "Unified component system synchronizing Patient Input Flows with the Provider Clinical Dashboard." }
                     ],
-                    deliverables: ["Retro Beat Visual Identity", "Relational ACF / CPT Build", "29 Custom Field Groups", "22 Unique Integrations", "4-Major Domain Consolidation", "Gallery Navigation Structure"],
+                    deliverables: ["Astra Kit Design System", "Patient Input Flow", "Provider Clinical Dashboard", "AstraCare Oncology Module", "48px Accessible Targets", "Bidirectional Data Sync"],
                     blueprint: {
-                        accent: "#d4af37",
-                        evolutionIntro: "The original 2024 site was built specifically for photography, but the 2025 curriculum required a broader multidisciplinary home for 30+ Interactive Media seniors.",
-                        beforeTitle: "THE LEGACY SYSTEM",
-                        beforeDesc: "Siloed Architecture: Limited to static imagery, rigid database fields, and a single-major focus.",
-                        afterTitle: "THE EXPANDED ECOSYSTEM",
-                        afterDesc: "Scalable Architecture: Engineered a relational database (ACF/CPT) to support Photography, UI/UX, Game Design, and Motion Graphics.",
-                        bentoTitle: "Site Architecture and Build",
-                        bentoDesc: "Developed 29 custom field groups and 22 unique integrations so every student profile remained consistent while supporting everything from 3D game art to traditional sculpture.",
-                        bentoStatNum: "30+",
-                        bentoStatLabel: "Interactive Media Seniors",
-                        themeName: "Retro Beat",
-                        palette: ["#FFFFFE", "#F7F6F3", "#FF6262", "#A50303", "#56BDB9", "#4C89C1", "#11151C"],
+                        accent: "#00E5FF",
+                        evolutionIntro: "Designed to bridge the communication gap between patients and medical providers with a bidirectional workflow and 100% component consistency.",
+                        beforeTitle: "FRAGMENTED CLINICAL PORTALS",
+                        beforeDesc: "High Cognitive Load: Patients struggled with dense clinical forms while doctors spent time sifting through unorganized raw symptom logs.",
+                        afterTitle: "THE ASTRA KIT ECOSYSTEM",
+                        afterDesc: "Bidirectional Sync: Patient-reported symptoms and medication adherence translate instantly into actionable Provider Clinical Dashboard trends.",
+                        bentoTitle: "AstraCare Companion",
+                        bentoDesc: "Specialized oncology support utilizing 1-to-10 visual symptom scales and a vertical care-plan timeline that transforms intimidating clinical schedules into a supportive path.",
+                        bentoStatNum: "48px",
+                        bentoStatLabel: "Accessible Touch Targets",
+                        themeName: "Calming & Healing",
+                        palette: ["#FFFFFE", "#E4E0E0", "#16FBFF", "#00E5FF", "#25A3A0", "#136664", "#155B5A"],
                         fonts: [
-                            { role: "H1", spec: "Faustina · 64pt · Light" },
-                            { role: "H2", spec: "Faustina · 48pt · Light" },
-                            { role: "BODY", spec: "Poppins · 16pt · Regular" }
+                            { role: "H1", spec: "Inter · 35pt · Bold" },
+                            { role: "H2", spec: "Inter · 24pt · Bold" },
+                            { role: "BODY", spec: "Inter · 20pt · Regular" }
                         ],
                         primaryBtn: "Primary Action",
-                        secondaryBtn: "Explore Gallery",
+                        secondaryBtn: "Glass Component",
                         messyMiddle: [
-                            { title: "4-Domain Consolidation", desc: "Eliminated broken legacy links like bradleythesisexhibit.com/lander into one official departmental archive." },
-                            { title: "Systems & Infrastructure", desc: "Built a centralized WordPress + ACF/CPT workflow enabling smooth 5-person team collaboration." },
-                            { title: "Navigation Structure", desc: "Designed the browse experience to mirror the physical gallery walkthrough across all four majors." }
+                            { title: "Patient Input Flow", desc: "A streamlined reporting interface reducing cognitive load so patients communicate symptoms and adherence in seconds." },
+                            { title: "Provider Clinical Dashboard", desc: "High-density summary view highlighting high-risk patient trends and medication discrepancies for rapid intervention." },
+                            { title: "Unified Astra Kit", desc: "Built with our 5-person team to guarantee 100% component consistency across Oncology, Prescriptions, and Reporting." }
                         ]
                     }
                 }
