@@ -1789,21 +1789,343 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- ABOUT ME: CLEAN & TRADITIONAL              -->
+        <!-- ABOUT ME: EDITORIAL STUDIO PROFILE         -->
         <!-- ========================================== -->
-        <section id="about-me" style="background: #05070e; position: relative; margin-top: -100vh; z-index: 3; pointer-events: auto; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 100px 5%; border-bottom: 1px solid rgba(145,215,240,0.08);">
-        <div style="max-width: 820px; text-align: center;">
-            <div style="color: #7ee8ff; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 24px;">ABOUT ME</div>
-            
-            <h2 style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 700; letter-spacing: -0.025em; font-size: clamp(2.25rem, 4.5vw, 3.6rem); line-height: 1.15; margin: 0 0 32px 0; color: #ffffff;">
-                Hi, I'm a digital designer &amp; developer crafting immersive web experiences.
-            </h2>
-            
-            <p style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 1.05rem; line-height: 1.8; color: rgba(195, 215, 232, 0.76); margin: 0 auto; max-width: 640px;">
-                I specialize in bringing brands to life through thoughtful typography and meticulous UI/UX design. My focus is on building digital spaces that are not just functional, but memorable.
-            </p>
-        </div>
-    </section>
+        <style>
+            #about-me {
+                background:
+                    radial-gradient(ellipse 68% 52% at 18% 18%, rgba(56, 189, 248, 0.07) 0%, transparent 65%),
+                    radial-gradient(ellipse 58% 48% at 84% 82%, rgba(99, 102, 241, 0.06) 0%, transparent 65%),
+                    #05070e;
+                position: relative;
+                margin-top: -100vh;
+                z-index: 3;
+                pointer-events: auto;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 120px 5%;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .about-shell {
+                width: 100%;
+                max-width: 1180px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+                gap: 56px;
+                align-items: center;
+            }
+            .about-eyebrow-row {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 22px;
+            }
+            .about-eyebrow {
+                font-family: 'Space Mono', monospace;
+                font-size: 11px;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.54);
+            }
+            .about-status-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 5px 11px;
+                border-radius: 999px;
+                background: rgba(16, 185, 129, 0.10);
+                border: 1px solid rgba(52, 211, 153, 0.26);
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 11.5px;
+                font-weight: 500;
+                color: #a7f3d0;
+                letter-spacing: -0.005em;
+            }
+            .about-status-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #34d399;
+                box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+            }
+            .about-heading {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-weight: 700;
+                letter-spacing: -0.03em;
+                font-size: clamp(2.1rem, 3.6vw, 3.25rem);
+                line-height: 1.12;
+                margin: 0 0 24px 0;
+                color: #ffffff;
+            }
+            .about-heading span {
+                color: rgba(255, 255, 255, 0.56);
+                font-weight: 500;
+            }
+            .about-lead {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 1.04rem;
+                line-height: 1.75;
+                color: rgba(226, 232, 240, 0.84);
+                margin: 0 0 16px 0;
+                max-width: 580px;
+            }
+            .about-body {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 0.96rem;
+                line-height: 1.75;
+                color: rgba(186, 200, 218, 0.68);
+                margin: 0 0 32px 0;
+                max-width: 580px;
+            }
+            .about-actions {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+            .about-btn-primary {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                height: 42px;
+                padding: 0 20px;
+                border-radius: 999px;
+                background: #ffffff;
+                color: #090c14;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 13px;
+                font-weight: 600;
+                letter-spacing: -0.01em;
+                text-decoration: none;
+                transition: transform 0.18s ease, background 0.18s ease;
+            }
+            .about-btn-primary:hover {
+                background: rgba(255, 255, 255, 0.9);
+                transform: translateY(-1px);
+            }
+            .about-btn-ghost {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                height: 42px;
+                padding: 0 18px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                color: rgba(255, 255, 255, 0.88);
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 13px;
+                font-weight: 500;
+                letter-spacing: -0.01em;
+                text-decoration: none;
+                transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            }
+            .about-btn-ghost:hover {
+                background: rgba(255, 255, 255, 0.09);
+                border-color: rgba(255, 255, 255, 0.28);
+                color: #ffffff;
+            }
+            .about-panel {
+                background: linear-gradient(180deg, rgba(16, 20, 32, 0.78) 0%, rgba(10, 13, 22, 0.88) 100%);
+                border: 1px solid rgba(255, 255, 255, 0.10);
+                border-radius: 20px;
+                padding: 28px;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+                display: flex;
+                flex-direction: column;
+                gap: 24px;
+            }
+            .about-metrics {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+            .about-metric {
+                padding: 16px 16px 14px;
+                border-radius: 13px;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.07);
+            }
+            .about-metric-val {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 1.55rem;
+                font-weight: 700;
+                letter-spacing: -0.03em;
+                color: #ffffff;
+                line-height: 1.1;
+                margin-bottom: 5px;
+            }
+            .about-metric-lbl {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 11.5px;
+                line-height: 1.35;
+                color: rgba(196, 210, 226, 0.68);
+            }
+            .about-divider {
+                height: 1px;
+                background: rgba(255, 255, 255, 0.08);
+            }
+            .about-creds {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+            .about-cred-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                gap: 12px;
+            }
+            .about-cred-title {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 13px;
+                font-weight: 600;
+                color: #ffffff;
+                letter-spacing: -0.01em;
+            }
+            .about-cred-sub {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 12px;
+                color: rgba(196, 210, 226, 0.64);
+                margin-top: 2px;
+            }
+            .about-cred-year {
+                font-family: 'Space Mono', monospace;
+                font-size: 11px;
+                color: rgba(255, 255, 255, 0.45);
+                white-space: nowrap;
+            }
+            .about-tools-label {
+                font-family: 'Space Mono', monospace;
+                font-size: 10px;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.45);
+                margin-bottom: 10px;
+            }
+            .about-tools {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 7px;
+            }
+            .about-tool-chip {
+                padding: 5px 10px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 11.5px;
+                font-weight: 500;
+                color: rgba(236, 242, 248, 0.82);
+            }
+            @media (max-width: 920px) {
+                .about-shell {
+                    grid-template-columns: 1fr;
+                    gap: 36px;
+                }
+            }
+            @media (max-width: 520px) {
+                .about-panel {
+                    padding: 20px;
+                    gap: 18px;
+                }
+                .about-metrics {
+                    gap: 10px;
+                }
+                .about-metric {
+                    padding: 13px 12px;
+                }
+                .about-metric-val {
+                    font-size: 1.35rem;
+                }
+            }
+        </style>
+        <section id="about-me">
+            <div class="about-shell">
+                <div class="about-narrative">
+                    <div class="about-eyebrow-row">
+                        <span class="about-eyebrow">ABOUT // SEAN FORRESTER</span>
+                        <span class="about-status-pill"><span class="about-status-dot" aria-hidden="true"></span>Chicago, IL · Open to Product &amp; UI/UX Roles</span>
+                    </div>
+
+                    <h2 class="about-heading">
+                        Designing clear, scalable digital products <span>from systems to live web.</span>
+                    </h2>
+
+                    <p class="about-lead">
+                        I'm a UI/UX &amp; product designer focused on turning complex workflows—from SaaS learning platforms and healthtech companion apps to multi-disciplinary web systems—into intuitive, high-craft experiences.
+                    </p>
+
+                    <p class="about-body">
+                        With a background in Interactive Media &amp; UX at Bradley University and the LunarTech UI/UX Design Fellowship, I bridge user research, Figma design systems, and responsive front-end production so products ship cleanly without translation loss.
+                    </p>
+
+                    <div class="about-actions">
+                        <a class="about-btn-primary" href="Sean_Forrester_Resume.pdf" target="_blank" rel="noopener noreferrer">View Resume (PDF) ↗</a>
+                        <a class="about-btn-ghost" href="https://www.linkedin.com/in/sean-forrester-615427219/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                    </div>
+                </div>
+
+                <aside class="about-panel" aria-label="Experience highlights and credentials">
+                    <div class="about-metrics">
+                        <div class="about-metric">
+                            <div class="about-metric-val">4</div>
+                            <div class="about-metric-lbl">End-to-End Shipped Case Studies</div>
+                        </div>
+                        <div class="about-metric">
+                            <div class="about-metric-val">521+</div>
+                            <div class="about-metric-lbl">Course &amp; Cert Titles Architected</div>
+                        </div>
+                        <div class="about-metric">
+                            <div class="about-metric-val">48px</div>
+                            <div class="about-metric-lbl">WCAG Healthtech Design System</div>
+                        </div>
+                        <div class="about-metric">
+                            <div class="about-metric-val">120+</div>
+                            <div class="about-metric-lbl">Exhibition Portfolios Launched</div>
+                        </div>
+                    </div>
+
+                    <div class="about-divider"></div>
+
+                    <div class="about-creds">
+                        <div class="about-cred-row">
+                            <div>
+                                <div class="about-cred-title">LunarTech Fellowship Program</div>
+                                <div class="about-cred-sub">UI/UX Designer · SaaS &amp; Healthtech Systems</div>
+                            </div>
+                            <span class="about-cred-year">2026</span>
+                        </div>
+                        <div class="about-cred-row">
+                            <div>
+                                <div class="about-cred-title">Bradley University</div>
+                                <div class="about-cred-sub">Interactive Media &amp; UX Design · FUSE &amp; CMS Lead</div>
+                            </div>
+                            <span class="about-cred-year">2025</span>
+                        </div>
+                    </div>
+
+                    <div class="about-divider"></div>
+
+                    <div>
+                        <div class="about-tools-label">Core Stack</div>
+                        <div class="about-tools">
+                            <span class="about-tool-chip">Figma</span>
+                            <span class="about-tool-chip">Design Systems</span>
+                            <span class="about-tool-chip">UX Research</span>
+                            <span class="about-tool-chip">Prototyping</span>
+                            <span class="about-tool-chip">HTML / CSS / JS</span>
+                            <span class="about-tool-chip">Three.js</span>
+                            <span class="about-tool-chip">WordPress ACF</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
     <!-- ========================================== -->
         
         <!-- ========================================== -->
