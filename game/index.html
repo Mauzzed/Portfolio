@@ -136,18 +136,13 @@
           if (window.AudioContext) window.AudioContext = WrappedAC;
           if (window.webkitAudioContext) window.webkitAudioContext = WrappedAC;
         }
+        window.__isUnityMuted = false;
         window.__resumeUnityAudio = function () {
-          isMuted = false;
-          for (var i = 0; i < contexts.length; i++) {
-            try {
-              if (contexts[i].state === "suspended" && typeof contexts[i].resume === "function") {
-                contexts[i].resume().catch(function () {});
-              }
-            } catch (e) {}
-          }
+          window.__setUnityMuted(false);
         };
         window.__setUnityMuted = function (shouldMute) {
           isMuted = !!shouldMute;
+          window.__isUnityMuted = isMuted;
           for (var i = 0; i < contexts.length; i++) {
             try {
               if (isMuted && typeof contexts[i].suspend === "function") {
@@ -157,6 +152,11 @@
               }
             } catch (e) {}
           }
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "gameMuteState", muted: isMuted }, "*");
+            }
+          } catch (e) {}
           return isMuted;
         };
         window.__toggleUnityMute = function () {
@@ -164,12 +164,18 @@
         };
         window.addEventListener("blur", function () {
           if (window.__unityExiting) return;
-          window.__setUnityMuted(true);
-          try {
-            if (window.parent && window.parent !== window) {
-              window.parent.postMessage({ type: "gameAutoMuted" }, "*");
-            }
-          } catch (e) {}
+          setTimeout(function () {
+            if (window.__unityExiting) return;
+            try {
+              if (window.parent && window.parent._clickingMuteBtn) return;
+            } catch (e) {}
+            window.__setUnityMuted(true);
+          }, 20);
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && !window.__unityExiting) {
+            window.__setUnityMuted(true);
+          }
         });
         window.__shutdownUnityCleanly = function () {
           if (window.__unityExiting) return;
