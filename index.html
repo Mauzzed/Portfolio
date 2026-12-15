@@ -1189,72 +1189,6 @@
             font-size: 12px;
         }
 
-        /* Floating Project Pills anchored over 3D Desk Objects */
-        #desk-object-labels {
-            position: fixed;
-            inset: 0;
-            z-index: 25;
-            pointer-events: none;
-            overflow: hidden;
-            transition: opacity 0.25s ease;
-        }
-        #desk-object-labels.dol-hidden {
-            opacity: 0 !important;
-        }
-        #desk-object-labels.dol-hidden .desk-pill {
-            pointer-events: none !important;
-        }
-        .desk-pill {
-            position: absolute;
-            transform: translate(-50%, -100%);
-            pointer-events: auto;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 1px;
-            padding: 6px 11px;
-            border-radius: 10px;
-            background: rgba(5, 10, 20, 0.84);
-            border: 1px solid rgba(126, 232, 255, 0.42);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 243, 255, 0.12);
-            color: #ffffff;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-        }
-        .desk-pill::after {
-            content: "";
-            position: absolute;
-            left: 50%;
-            top: 100%;
-            width: 1px;
-            height: 12px;
-            background: linear-gradient(180deg, rgba(126, 232, 255, 0.7), rgba(126, 232, 255, 0));
-            pointer-events: none;
-        }
-        .desk-pill:hover {
-            transform: translate(-50%, calc(-100% - 3px));
-            border-color: #00f3ff;
-            background: rgba(8, 18, 34, 0.94);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(0, 243, 255, 0.34);
-        }
-        .desk-pill-title {
-            font-family: 'Inter', -apple-system, sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: -0.01em;
-        }
-        .desk-pill-sub {
-            font-family: 'Space Mono', monospace;
-            font-size: 9px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #7ee8ff;
-        }
-
         /* 10-Second Recruiter Summary Card pinned at top of every Case Study Drawer */
         #at-cs-tldr-bar {
             flex: 0 0 auto;
@@ -1366,9 +1300,6 @@
                 padding: 6px 9px;
                 font-size: 9.5px;
             }
-            #desk-object-labels {
-                display: none !important;
-            }
         }
         @media (max-width: 560px) {
             .rh-role-sep, .rh-role {
@@ -1395,9 +1326,6 @@
             .rh-btn {
                 padding: 5px 9px;
                 font-size: 9.5px;
-            }
-            #desk-object-labels {
-                display: none !important;
             }
             #at-cs-tldr-bar {
                 padding: 8px 16px;
@@ -1752,26 +1680,6 @@
             </div>
         </nav>
     </header>
-
-    <!-- Floating High-Contrast Project Pills Projected Above Interactive 3D Desk Objects -->
-    <div id="desk-object-labels" class="dol-hidden" aria-label="Interactive desk projects">
-        <button id="desk-pill-0" type="button" class="desk-pill" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('phone');">
-            <span class="desk-pill-title">01. LunarTech Academy</span>
-            <span class="desk-pill-sub">SaaS &amp; Enrollment UX</span>
-        </button>
-        <button id="desk-pill-1" type="button" class="desk-pill" onclick="if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(1);">
-            <span class="desk-pill-title">02. AstraCare Companion</span>
-            <span class="desk-pill-sub">Healthtech App</span>
-        </button>
-        <button id="desk-pill-2" type="button" class="desk-pill" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('right_monitor');">
-            <span class="desk-pill-title">03. FUSE 2025</span>
-            <span class="desk-pill-sub">Multi-Disciplinary Platform</span>
-        </button>
-        <button id="desk-pill-3" type="button" class="desk-pill" onclick="if(window.triggerMonitorZoom) window.triggerMonitorZoom('left_monitor');">
-            <span class="desk-pill-title">04. Art Exhibit</span>
-            <span class="desk-pill-sub">Scalable CMS</span>
-        </button>
-    </div>
 
     <!-- 3D Hero Section Canvas Container (Pinned underneath WebGL organic dissolve transition) -->
     <div id="canvas-container" style="position: sticky; top: 0; width: 100vw; height: 100vh; background: #000; z-index: 1;"></div>
@@ -6275,35 +6183,6 @@
 
             renderer.render(scene, camera);
             if (cssRenderer) cssRenderer.render(cssScene, camera);
-
-            // Project floating high-contrast project pills above the 4 interactive 3D desk objects
-            const dolContainer = document.getElementById('desk-object-labels');
-            if (dolContainer) {
-                const csModalEl = document.getElementById('at-case-study-modal');
-                const modalOpen = !!(csModalEl && (csModalEl.classList.contains('open') || csModalEl.style.display === 'block'));
-                const showPills = !!(window._introRevealed && !isZoomedIn && !modalOpen && (window._smoothSpineP === undefined || window._smoothSpineP < 0.04) && window.scrollY < 40);
-                dolContainer.classList.toggle('dol-hidden', !showPills);
-                if (showPills && window.innerWidth > 820 && window.innerHeight > 500) {
-                    const anchors = [
-                        { id: 'desk-pill-0', vec: new THREE.Vector3(-6.41, 4.02, -3.80) }, // 01. LunarTech Academy (3D Phone)
-                        { id: 'desk-pill-1', vec: new THREE.Vector3(-6.20, 4.38, -1.50) }, // 02. AstraCare Companion (Left Desk Showcase)
-                        { id: 'desk-pill-2', vec: new THREE.Vector3(-0.45, 4.92, -4.40) }, // 03. FUSE 2025 (Right Monitor)
-                        { id: 'desk-pill-3', vec: new THREE.Vector3(-4.55, 4.92, -4.40) }  // 04. Art Exhibit (Left Monitor)
-                    ];
-                    const vw = window.innerWidth, vh = window.innerHeight;
-                    for (let i = 0; i < anchors.length; i++) {
-                        const el = document.getElementById(anchors[i].id);
-                        if (!el) continue;
-                        const p = anchors[i].vec.project(camera);
-                        if (p.z < 1) {
-                            const sx = Math.max(96, Math.min(vw - 96, (p.x * 0.5 + 0.5) * vw));
-                            const sy = Math.max(106, Math.min(vh - 24, (-p.y * 0.5 + 0.5) * vh));
-                            el.style.left = Math.round(sx) + 'px';
-                            el.style.top = Math.round(sy) + 'px';
-                        }
-                    }
-                }
-            }
         }
 
         // 8. RESIZE & ORIENTATION HANDLER (Portrait <-> Landscape seamlessly re-frames 3D desk & active monitor)
@@ -7718,8 +7597,6 @@
                 isCaseStudyOpen = true;
                 const rh = document.getElementById('recruiter-hud');
                 if (rh) rh.classList.add('rh-hidden');
-                const dol = document.getElementById('desk-object-labels');
-                if (dol) dol.classList.add('dol-hidden');
                 clickZoomTarget = 1.0;
                 hoveredCard = null;
                 lastSpineTime = performance.now();
