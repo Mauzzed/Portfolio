@@ -6064,23 +6064,15 @@
                 if (sy < minY) minY = sy;
                 if (sy > maxY) maxY = sy;
             }
-            // On mobile phones (portrait & landscape), give live sites a clean, readable safe frame
+            // Clamp only if projected corners extend offscreen (never replace the 3D monitor projection with a popup)
             const isCompactViewport = (w <= 960 || h <= 500);
             if (isCompactViewport) {
-                const safeTop = (h <= 500) ? 58 : 74;
-                const pad = 12;
-                if (monName === 'left_monitor' || monName === 'right_monitor') {
-                    // Use full safe viewport width & comfortable height so responsive sites aren't squashed into a tiny strip
-                    minX = pad;
-                    maxX = w - pad;
-                    minY = safeTop;
-                    maxY = h - pad;
-                } else {
-                    minX = Math.max(pad, minX);
-                    maxX = Math.min(w - pad, maxX);
-                    minY = Math.max(safeTop, minY);
-                    maxY = Math.min(h - pad, maxY);
-                }
+                const safeTop = (h <= 500) ? 54 : 66;
+                const pad = 10;
+                minX = Math.max(pad, minX);
+                maxX = Math.min(w - pad, maxX);
+                minY = Math.max(safeTop, minY);
+                maxY = Math.min(h - pad, maxY);
             }
             const stageW = Math.max(120, Math.round(maxX - minX));
             const stageH = Math.max(120, Math.round(maxY - minY));
@@ -6089,7 +6081,7 @@
             wrapper.style.width = stageW + 'px';
             wrapper.style.height = stageH + 'px';
             wrapper.style.zIndex = '50';
-            wrapper.style.borderRadius = monName === 'phone' ? '18px' : (isCompactViewport ? '12px' : '0px');
+            wrapper.style.borderRadius = monName === 'phone' ? '18px' : '0px';
             wrapper.style.clipPath = 'none';
             wrapper.style.contain = 'none';
 
@@ -6118,9 +6110,9 @@
                         iframe.style.transform = `scale(${scale})`;
                     }
                 } else {
-                    // On mobile/compact screens, render native 1:1 responsive site (zero weird CSS scaling);
-                    // on desktop monitors, project the 1440px desktop viewport cleanly onto the 3D bezel
-                    if (isCompactViewport || stageW < 760) {
+                    // On actual mobile/touch phones, render native 1:1 responsive site inside the monitor;
+                    // on desktop, always project the full 1440px desktop site flush into the 3D monitor bezel
+                    if (isMobileOrTouchDevice()) {
                         iframe.style.width = '100%';
                         iframe.style.height = '100%';
                         iframe.style.transform = 'none';
@@ -6748,10 +6740,10 @@
 
         // Top-right "My Work + View Case Study" pill (Option 1) for left/right monitors + phone
         const MONITOR_CASE_PILL_DATA = {
-            'lunartech':      { label: '01. LUNARTECH ACADEMY', btnText: 'VIEW CASE STUDY →', projectIdx: 0 },
-            'art-exhibition': { label: '02. 2025 ART EXHIBIT', btnText: 'VIEW CASE STUDY →', projectIdx: 1 },
-            'fuse':           { label: '03. FUSE 2025', btnText: 'VIEW CASE STUDY →', projectIdx: 2 },
-            'astracare':      { label: '04. ASTRACARE COMPANION', btnText: 'VIEW CASE STUDY →', projectIdx: 3 }
+            'lunartech':      { label: 'LUNARTECH ACADEMY', btnText: 'View Case Study →', projectIdx: 0 },
+            'art-exhibition': { label: '2025 ART EXHIBIT', btnText: 'View Case Study →', projectIdx: 1 },
+            'fuse':           { label: 'FUSE 2025', btnText: 'View Case Study →', projectIdx: 2 },
+            'astracare':      { label: 'ASTRACARE COMPANION', btnText: 'View Case Study →', projectIdx: 3 }
         };
         function showMonitorCasePill(caseStudyId) {
             const cfg = MONITOR_CASE_PILL_DATA[caseStudyId];
