@@ -6153,21 +6153,16 @@
                     iframe.style.height = '100%';
                     iframe.style.transform = 'none';
                 } else if (monName === 'phone') {
-                    // Render native unscaled mobile viewport; push Windows' 17px iframe scrollbar cleanly past overflow:hidden edge on desktop
-                    const sbPad = isMobileOrTouchDevice() ? 0 : 18;
-                    if (stageW >= 260 || isCompactViewport) {
-                        iframe.style.width = sbPad ? `calc(100% + ${sbPad}px)` : '100%';
-                        iframe.style.height = '100%';
-                        iframe.style.transform = 'none';
-                    } else {
-                        const mobileW = 360;
-                        const scale = stageW / mobileW;
-                        const mobileH = Math.round(stageH / scale);
-                        iframe.style.width = (mobileW + sbPad) + 'px';
-                        iframe.style.height = mobileH + 'px';
-                        iframe.style.transformOrigin = 'top left';
-                        iframe.style.transform = `scale(${scale})`;
-                    }
+                    // Always project a true 390px iPhone viewport scaled cleanly to the 3D phone width
+                    // (pushing Windows' 17px scrollbar past the overflow:hidden bezel on desktop)
+                    const mobileW = 390;
+                    const sbPad = isMobileOrTouchDevice() ? 0 : 17;
+                    const scale = stageW / mobileW;
+                    const mobileH = Math.ceil(stageH / scale) + 2;
+                    iframe.style.width = (mobileW + sbPad) + 'px';
+                    iframe.style.height = mobileH + 'px';
+                    iframe.style.transformOrigin = 'top left';
+                    iframe.style.transform = `scale(${scale})`;
                 } else {
                     // On actual mobile/touch phones, render native 1:1 responsive site inside the monitor;
                     // on desktop, always project the full 1440px desktop site flush into the 3D monitor bezel
@@ -6344,10 +6339,14 @@
                     phoneWrapper.style.opacity = '0';
                     phoneWrapper.style.display = 'block';
                     phoneWrapper.style.pointerEvents = 'none';
+                    const initMobileW = 390;
+                    const initSbPad = isMobileOrTouchDevice() ? 0 : 17;
+                    const initScale = initW / initMobileW;
                     phoneIframe.style.left = '0px';
-                    phoneIframe.style.width = isMobileOrTouchDevice() ? '100%' : 'calc(100% + 16px)';
-                    phoneIframe.style.height = '100%';
-                    phoneIframe.style.transform = 'none';
+                    phoneIframe.style.width = (initMobileW + initSbPad) + 'px';
+                    phoneIframe.style.height = (Math.ceil(initH / initScale) + 2) + 'px';
+                    phoneIframe.style.transformOrigin = 'top left';
+                    phoneIframe.style.transform = `scale(${initScale})`;
                     phoneIframe.style.display = 'block';
                     phoneIframe.onload = () => {
                         phoneIframeLoaded = true;
