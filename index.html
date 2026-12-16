@@ -6141,9 +6141,55 @@
             }
         }
 
-        function triggerMonitorZoom(monName) {
+        function triggerMonitorZoom(monName, allowDirectSwitch = false) {
             const view = getResponsiveMonitorView(monName);
-            if (!view || !isHeroDeskInteractive()) return;
+            if (!view) return;
+            if (!allowDirectSwitch && !isHeroDeskInteractive()) return;
+            if (isZoomedIn && activeMonitorName === monName) return;
+
+            // Cleanly tear down previous monitor's live overlay/audio/game before gliding directly to the next monitor
+            if (isZoomedIn && activeMonitorName && activeMonitorName !== monName) {
+                isGameTrailerActive = false;
+                window.__portfolioTrailerPlaying = false;
+                cleanupGameTrailerListeners();
+                const trOv = document.getElementById('game-trailer-overlay');
+                if (trOv) {
+                    trOv.style.display = 'none';
+                    trOv.innerHTML = '';
+                    trOv.setAttribute('aria-hidden', 'true');
+                }
+                const prevWrap = document.getElementById('monitor-iframe-wrapper');
+                const prevIframe = document.getElementById('monitor-live-iframe');
+                const prevVideo = document.getElementById('monitor-live-video');
+                if (prevVideo) {
+                    prevVideo.onended = null;
+                    prevVideo.pause();
+                    prevVideo.removeAttribute('src');
+                    prevVideo.load();
+                    prevVideo.style.display = 'none';
+                }
+                if (prevIframe) {
+                    prevIframe.onload = null;
+                    try {
+                        if (prevIframe.contentWindow && typeof prevIframe.contentWindow.__shutdownUnityCleanly === 'function') {
+                            prevIframe.contentWindow.__shutdownUnityCleanly();
+                        }
+                    } catch (e) {}
+                    prevIframe.src = 'about:blank';
+                    prevIframe.style.display = 'none';
+                    prevIframe.style.opacity = '1';
+                }
+                if (prevWrap) {
+                    prevWrap.style.opacity = '0';
+                    prevWrap.style.pointerEvents = 'none';
+                    prevWrap.style.zIndex = '-1';
+                }
+                const prevPill = document.getElementById('opt1-case-pill');
+                if (prevPill) prevPill.style.display = 'none';
+                const prevMute = document.getElementById('opt1-mute-btn');
+                if (prevMute) { prevMute.style.display = 'none'; prevMute.onclick = null; }
+            }
+
             isZoomedIn = true;
             window._isHeroZoomedIn = true;
             isGlitchTriggered = false;
@@ -6843,15 +6889,22 @@
 
         // Touch-safe click/tap-to-zoom on monitor screen mesh (ignores vertical scroll swipes on phones!)
         let deskTapX = 0, deskTapY = 0, deskTapTime = 0, deskTapValid = false;
+        function canClickDeskMonitor() {
+            if (isHeroDeskInteractive()) return true;
+            if (!isZoomedIn) return false;
+            const csModal = document.getElementById('at-case-study-modal');
+            const modalOpen = !!(csModal && (csModal.classList.contains('open') || csModal.style.display === 'block'));
+            return !modalOpen;
+        }
         renderer.domElement.addEventListener('pointerdown', (e) => {
-            if (!isHeroDeskInteractive()) { deskTapValid = false; return; }
+            if (!canClickDeskMonitor()) { deskTapValid = false; return; }
             deskTapX = e.clientX;
             deskTapY = e.clientY;
             deskTapTime = performance.now();
             deskTapValid = true;
         });
         renderer.domElement.addEventListener('pointerup', (e) => {
-            if (!deskTapValid || !isHeroDeskInteractive()) return;
+            if (!deskTapValid || !canClickDeskMonitor()) return;
             deskTapValid = false;
             const moved = Math.hypot(e.clientX - deskTapX, e.clientY - deskTapY);
             const dur = performance.now() - deskTapTime;
@@ -6863,8 +6916,15 @@
             const intersects = deskRaycaster.intersectObjects(deskMonitorScreens);
             if (intersects.length > 0) {
                 const hitName = intersects[0].object.name;
-                if (hitName === lastExitedDevice && Date.now() - lastExitTime < 400) return;
-                triggerMonitorZoom(hitName);
+                if (isZoomedIn) {
+                    // Direct click/tap switch from current monitor to an adjacent visible monitor (never hover!)
+                    if (hitName && hitName !== activeMonitorName) {
+                        triggerMonitorZoom(hitName, true);
+                    }
+                } else {
+                    if (hitName === lastExitedDevice && Date.now() - lastExitTime < 400) return;
+                    triggerMonitorZoom(hitName);
+                }
             }
             if (e.pointerType === 'touch') {
                 deskMouse.set(-1000, -1000);
@@ -6920,7 +6980,13 @@
                     hoverStartTime = 0;
                     renderer.domElement.style.cursor = 'default';
                 }
-            } else if (!isZoomedIn) {
+            } else if (isZoomedIn) {
+                // When already zoomed into a monitor, show pointer cursor on adjacent peeking monitors (click/tap only — never hover-switch!)
+                deskRaycaster.setFromCamera(deskMouse, camera);
+                const adjHits = deskRaycaster.intersectObjects(deskMonitorScreens);
+                const overOther = adjHits.length > 0 && adjHits[0].object.name !== activeMonitorName;
+                renderer.domElement.style.cursor = overOther ? 'pointer' : 'default';
+            } else {
                 hoveredDeskMonitor = null;
                 hoverStartTime = 0;
                 renderer.domElement.style.cursor = 'default';
