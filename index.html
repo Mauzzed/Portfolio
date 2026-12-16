@@ -6053,8 +6053,8 @@
             camera.updateMatrixWorld(true);
             scrn.updateWorldMatrix(true, false);
 
-            const halfW = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.width) ? scrn.geometry.parameters.width / 2 : 1.075) * (monName === 'phone' ? 0.99 : 1);
-            const halfH = (scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.height) ? scrn.geometry.parameters.height / 2 : 0.595;
+            const halfW = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.width) ? scrn.geometry.parameters.width / 2 : 1.075) * (monName === 'phone' ? 0.99 : 1.003);
+            const halfH = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.height) ? scrn.geometry.parameters.height / 2 : 0.595) * (monName === 'phone' ? 1 : 1.008);
 
             const corners = [
                 new THREE.Vector3(-halfW,  halfH, 0.002),
@@ -6084,10 +6084,12 @@
                 minY = Math.max(safeTop, minY);
                 maxY = Math.min(h - pad, maxY);
             }
-            const stageW = Math.max(120, Math.round(maxX - minX));
-            const stageH = Math.max(120, Math.round(maxY - minY));
-            wrapper.style.left = Math.round(minX) + 'px';
-            wrapper.style.top = Math.round(minY) + 'px';
+            const leftPx = Math.floor(minX);
+            const topPx = Math.floor(minY);
+            const stageW = Math.max(120, Math.ceil(maxX) - leftPx);
+            const stageH = Math.max(120, Math.ceil(maxY) - topPx + (monName === 'phone' ? 0 : 2));
+            wrapper.style.left = leftPx + 'px';
+            wrapper.style.top = topPx + 'px';
             wrapper.style.width = stageW + 'px';
             wrapper.style.height = stageH + 'px';
             wrapper.style.zIndex = '50';
@@ -6129,7 +6131,7 @@
                     } else {
                         const desktopW = 1440;
                         const scale = stageW / desktopW;
-                        const desktopH = Math.round(stageH / scale);
+                        const desktopH = Math.ceil(stageH / scale) + 2;
                         iframe.style.width = desktopW + 'px';
                         iframe.style.height = desktopH + 'px';
                         iframe.style.transformOrigin = 'top left';
