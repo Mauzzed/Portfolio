@@ -1647,9 +1647,12 @@
     <!-- 1-to-1 Borderless Monitor Screen Stage (Projected Directly Onto Active 3D Monitor Screen) -->
     <div id="monitor-iframe-wrapper" style="position: fixed; top: 0; left: 0; width: 0; height: 0; display: none; opacity: 0; z-index: 50; overflow: hidden; background: #040b14; transition: opacity 0.28s ease;">
         <iframe id="monitor-live-iframe" src="" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14;"></iframe>
-        <iframe id="phone-live-iframe" src="" allow="fullscreen; clipboard-write; autoplay" referrerpolicy="no-referrer-when-downgrade" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14; display: none;"></iframe>
         <video id="monitor-live-video" playsinline preload="auto" style="position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; pointer-events: none;"></video>
         <div id="game-trailer-overlay" style="display: none; position: absolute; inset: 0; z-index: 5; cursor: pointer; pointer-events: auto;" aria-hidden="true"></div>
+    </div>
+    <!-- Dedicated Persistent 3D Phone Stage (isolated from monitors so phone NEVER resets or resizes when visiting other screens) -->
+    <div id="phone-iframe-wrapper" style="position: fixed; top: 0; left: 0; width: 0; height: 0; display: none; opacity: 0; z-index: -1; overflow: hidden; background: #040b14; pointer-events: none; transition: opacity 0.24s ease;">
+        <iframe id="phone-live-iframe" src="" allow="fullscreen; clipboard-write; autoplay" referrerpolicy="no-referrer-when-downgrade" style="width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; background: #040b14;"></iframe>
     </div>
 
     <!-- Persistent Recruiter HUD (Top-left identity + Top-right 1-click quick-action bar) -->
@@ -6089,11 +6092,10 @@
         let activeMonitorName = null;
 
         function fitStageToMonitor(monName) {
-            const wrapper = document.getElementById('monitor-iframe-wrapper');
-            const iframe = document.getElementById(monName === 'phone' ? 'phone-live-iframe' : 'monitor-live-iframe');
-            const otherIframe = document.getElementById(monName === 'phone' ? 'monitor-live-iframe' : 'phone-live-iframe');
+            const isPhone = (monName === 'phone');
+            const wrapper = document.getElementById(isPhone ? 'phone-iframe-wrapper' : 'monitor-iframe-wrapper');
+            const iframe = document.getElementById(isPhone ? 'phone-live-iframe' : 'monitor-live-iframe');
             if (!wrapper) return;
-            if (otherIframe) otherIframe.style.display = 'none';
             const scrn = deskMonitorScreens.find(m => m.name === monName && m.geometry && m.geometry.type === 'PlaneGeometry') || deskMonitorScreens.find(m => m.name === monName);
             if (!scrn) return;
 
@@ -6226,6 +6228,12 @@
                     prevWrap.style.pointerEvents = 'none';
                     prevWrap.style.zIndex = '-1';
                 }
+                const prevPhoneWrap = document.getElementById('phone-iframe-wrapper');
+                if (prevPhoneWrap && monName !== 'phone') {
+                    prevPhoneWrap.style.opacity = '0';
+                    prevPhoneWrap.style.pointerEvents = 'none';
+                    prevPhoneWrap.style.zIndex = '-1';
+                }
                 const prevPill = document.getElementById('opt1-case-pill');
                 if (prevPill) prevPill.style.display = 'none';
                 const prevMute = document.getElementById('opt1-mute-btn');
@@ -6279,13 +6287,9 @@
                     matPhoneScreen.emissiveIntensity = 1.85;
                     renderPhoneBootScreen(0, 'booting', 0);
                 }
-                // Persistent phone iframe: load academy.lunartech.ai ONCE on first hover and keep it alive in memory!
+                // Persistent phone iframe in its own isolated wrapper: load academy.lunartech.ai ONCE and NEVER reset!
                 const phoneIframe = document.getElementById('phone-live-iframe');
-                const monIframe = document.getElementById('monitor-live-iframe');
-                const phoneWrapper = document.getElementById('monitor-iframe-wrapper');
-                const phoneVideo = document.getElementById('monitor-live-video');
-                if (phoneVideo) phoneVideo.style.display = 'none';
-                if (monIframe) monIframe.style.display = 'none';
+                const phoneWrapper = document.getElementById('phone-iframe-wrapper');
                 if (phoneWrapper && phoneIframe && !phoneIframeInitialized) {
                     phoneIframeInitialized = true;
                     phoneIframeLoaded = false;
@@ -6633,6 +6637,17 @@
                     }
                 } catch (err) {}
             }
+            const phoneWrapperKeep = document.getElementById('phone-iframe-wrapper');
+            if (phoneWrapperKeep && phoneIframeInitialized) {
+                // Keep #phone-live-iframe alive at its exact size & page behind canvas (never display:none, never reset!)
+                phoneWrapperKeep.style.opacity = '0';
+                phoneWrapperKeep.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    if (phoneWrapperKeep && (!isZoomedIn || activeMonitorName !== 'phone')) {
+                        phoneWrapperKeep.style.zIndex = '-1';
+                    }
+                }, 260);
+            }
             if (wrapper) {
                 wrapper.style.opacity = '0';
                 wrapper.style.pointerEvents = 'none';
@@ -6644,13 +6659,8 @@
                             iframe.style.opacity = '1';
                         }
                         wrapper.style.zIndex = '-1';
-                        if (phoneIframeKeep && phoneIframeInitialized) {
-                            // Keep #phone-live-iframe rendered in-viewport behind canvas so Chromium never drops its OOPIF surface
-                            wrapper.style.visibility = 'visible';
-                        } else {
-                            wrapper.style.visibility = 'hidden';
-                            wrapper.style.left = '-9999px';
-                        }
+                        wrapper.style.visibility = 'hidden';
+                        wrapper.style.left = '-9999px';
                     }
                 }, 280);
             }
@@ -7201,24 +7211,25 @@
                 } else if (activeCaseStudyId === 'game-trailer' && matScrnMid) {
                     runGlitchSwap(matScrnMid);
                     startGameTrailerSequence();
-                } else if (activeCaseStudyId === 'lunartech' && wrapper) {
+                } else if (activeCaseStudyId === 'lunartech') {
+                    const phoneWrapEl = document.getElementById('phone-iframe-wrapper');
                     const phoneIframeEl = document.getElementById('phone-live-iframe');
-                    if (video) video.style.display = 'none';
-                    if (iframe) iframe.style.display = 'none';
-                    phoneBootComplete = true;
-                    fitStageToMonitor('phone');
-                    if (phoneIframeEl) phoneIframeEl.style.display = 'block';
-                    wrapper.style.visibility = 'visible';
-                    wrapper.style.display = 'block';
-                    wrapper.style.pointerEvents = 'auto';
-                    requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
-                    setTimeout(() => {
-                        phoneScreenMode = 'active';
-                        renderPhoneBootScreen(1, 'active', 0);
-                        if (isZoomedIn && activeCaseStudyId === 'lunartech') {
-                            if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) matPhoneScreen.emissiveIntensity = 0.25;
-                        }
-                    }, 300);
+                    if (phoneWrapEl) {
+                        phoneBootComplete = true;
+                        fitStageToMonitor('phone');
+                        if (phoneIframeEl) phoneIframeEl.style.display = 'block';
+                        phoneWrapEl.style.visibility = 'visible';
+                        phoneWrapEl.style.display = 'block';
+                        phoneWrapEl.style.pointerEvents = 'auto';
+                        requestAnimationFrame(() => { phoneWrapEl.style.opacity = '1'; });
+                        setTimeout(() => {
+                            phoneScreenMode = 'active';
+                            renderPhoneBootScreen(1, 'active', 0);
+                            if (isZoomedIn && activeCaseStudyId === 'lunartech') {
+                                if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) matPhoneScreen.emissiveIntensity = 0.25;
+                            }
+                        }, 300);
+                    }
                     showMonitorCasePill('lunartech');
                 }
             }
