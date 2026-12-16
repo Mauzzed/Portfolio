@@ -2577,33 +2577,74 @@
                 align-items: center;
                 justify-content: center;
             }
-            .ck-grid {
+            .ck-screensaver {
                 position: absolute;
                 inset: 0;
-                display: grid;
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-                grid-template-rows: repeat(2, minmax(0, 1fr));
-                gap: 10px;
-                padding: 10px;
-                box-sizing: border-box;
-                pointer-events: none;
-                will-change: transform, opacity;
-            }
-            .ck-tile {
-                position: relative;
                 overflow: hidden;
-                border-radius: 10px;
-                background: #090c14;
-                border: 1px solid rgba(255, 255, 255, 0.05);
+                pointer-events: none;
+                background: #05070e;
+                will-change: transform;
             }
-            .ck-tile img {
+            .ck-slide {
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+                overflow: hidden;
+                pointer-events: none;
+            }
+            .ck-slide.active {
+                opacity: 1;
+            }
+            .ck-slide img {
+                position: absolute;
+                top: 0;
+                left: 50%;
                 width: 100%;
-                height: 100%;
+                min-width: 100%;
+                min-height: 120%;
+                height: auto;
                 object-fit: cover;
                 display: block;
-                filter: brightness(0.38) contrast(1.1) saturate(0.86);
-                transform: scale(1.06);
-                transition: filter 0.4s ease;
+                filter: brightness(0.42) contrast(1.06) saturate(0.92);
+                transform: translate3d(-50%, 0%, 0) scale(1.04);
+                animation: ckSiteDrift 22s ease-in-out infinite alternate;
+                will-change: transform;
+            }
+            .ck-slide:not(.active) img {
+                animation-play-state: paused;
+            }
+            @keyframes ckSiteDrift {
+                0%   { transform: translate3d(-50%, 0%, 0) scale(1.04); }
+                100% { transform: translate3d(-50%, -26%, 0) scale(1.08); }
+            }
+            .ck-slide-badge {
+                position: absolute;
+                right: 26px;
+                bottom: 22px;
+                z-index: 4;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 12px;
+                border-radius: 999px;
+                background: rgba(11, 14, 21, 0.68);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                font-family: 'Space Mono', monospace;
+                font-size: 10px;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.68);
+                pointer-events: none;
+                transition: opacity 0.4s ease;
+            }
+            .ck-slide-dot {
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.72);
             }
             .ck-scrim {
                 position: absolute;
@@ -2730,11 +2771,10 @@
                 .connect-kinetic-stage {
                     height: 155vh;
                 }
-                .ck-grid {
-                    grid-template-columns: repeat(2, minmax(0, 1fr));
-                    grid-template-rows: repeat(4, minmax(0, 1fr));
-                    gap: 6px;
-                    padding: 6px;
+                .ck-slide-badge {
+                    right: 14px;
+                    bottom: 14px;
+                    font-size: 9px;
                 }
             }
         </style>
@@ -2743,17 +2783,13 @@
             <!-- Scroll-Driven LunarTech-Style Kinetic "Let's Connect." Stage -->
             <div class="connect-kinetic-stage" id="connect-kinetic-stage">
                 <div class="connect-kinetic-sticky">
-                    <div class="ck-grid" id="ck-grid" aria-hidden="true">
-                        <div class="ck-tile"><img src="assets/preview_lunartech_live.jpg" alt="" loading="lazy"></div>
-                        <div class="ck-tile"><img src="assets/preview_fuse_live.jpg" alt="" loading="lazy"></div>
-                        <div class="ck-tile"><img src="assets/preview_exhibit_live.jpg" alt="" loading="lazy"></div>
-                        <div class="ck-tile"><img src="assets/live_lunartech_phone.jpg" alt="" loading="lazy"></div>
-                        <div class="ck-tile"><img src="assets/tex_poster.jpg" alt="" loading="lazy"></div>
-                        <div class="ck-tile"><img src="assets/live_fuse_scroll.jpg" alt="" loading="lazy"></div>
-                        <div class="ck-tile"><img src="assets/live_exhibit_scroll.jpg" alt="" loading="lazy"></div>
-                        <div class="ck-tile"><img src="assets/tex_mid_wp.jpg" alt="" loading="lazy"></div>
+                    <div class="ck-screensaver" id="ck-grid" aria-hidden="true">
+                        <div class="ck-slide active" data-site-label="01 / LUNARTECH ACADEMY"><img src="assets/preview_lunartech_live.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-slide" data-site-label="02 / 2025 ART EXHIBIT"><img src="assets/preview_exhibit_live.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-slide" data-site-label="03 / 2025 FUSE WEBSITE"><img src="assets/preview_fuse_live.jpg" alt="" loading="lazy"></div>
                     </div>
                     <div class="ck-scrim" aria-hidden="true"></div>
+                    <div class="ck-slide-badge" id="ck-slide-badge" aria-hidden="true"><span class="ck-slide-dot"></span><span id="ck-slide-label">01 / LUNARTECH ACADEMY</span></div>
                     <div class="ck-content">
                         <div class="ck-eyebrow" id="ck-eyebrow">AVAILABLE IN CHICAGO &amp; REMOTE</div>
                         <h2 class="ck-headline" id="ck-headline" aria-label="Let's Connect.">Let's Connect.</h2>
@@ -2914,6 +2950,25 @@
                 window.addEventListener('scroll', scheduleUpdate, { passive: true });
                 window.addEventListener('resize', scheduleUpdate, { passive: true });
                 updateKineticFooter();
+
+                // Gently crossfade live-site screensaver slides every 5.5s when footer is near/in view
+                const slides = Array.from(stage.querySelectorAll('.ck-slide'));
+                const slideLabelEl = document.getElementById('ck-slide-label');
+                let slideIdx = 0;
+                if (slides.length > 1) {
+                    setInterval(() => {
+                        if (document.hidden) return;
+                        const r = stage.getBoundingClientRect();
+                        const vh = window.innerHeight || 800;
+                        if (r.bottom < -100 || r.top > vh + 200) return;
+                        slides[slideIdx].classList.remove('active');
+                        slideIdx = (slideIdx + 1) % slides.length;
+                        slides[slideIdx].classList.add('active');
+                        if (slideLabelEl) {
+                            slideLabelEl.textContent = slides[slideIdx].getAttribute('data-site-label') || '';
+                        }
+                    }, 5500);
+                }
             })();
         </script>
         <!-- ========================================== -->
