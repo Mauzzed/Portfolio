@@ -5553,7 +5553,7 @@
                 scrnW: 2.15, scrnH: 1.19
             },
             "phone": {
-                pos: new THREE.Vector3(-5.64, 3.46, -3.24),
+                pos: new THREE.Vector3(-5.73, 3.455, -3.31),
                 look: new THREE.Vector3(-6.41, 3.42, -3.80),
                 caseStudy: "lunartech",
                 scrnW: 0.38, scrnH: 0.78
@@ -6091,10 +6091,98 @@
 
         let activeMonitorName = null;
 
+        const PHONE_BASE_W = 390;
+        const PHONE_BASE_H = 810;
+
+        function computePhoneMatrix3d(w, h, x0, y0, x1, y1, x2, y2, x3, y3) {
+            const dx1 = x1 - x3, dx2 = x2 - x3, dx3 = x0 - x1 + x3 - x2;
+            const dy1 = y1 - y3, dy2 = y2 - y3, dy3 = y0 - y1 + y3 - y2;
+            const det = dx1 * dy2 - dx2 * dy1;
+            if (Math.abs(det) < 1e-6) return null;
+            const g = (dx3 * dy2 - dx2 * dy3) / det;
+            const hc = (dx1 * dy3 - dx3 * dy1) / det;
+            const a = (x1 - x0 + g * x1) / w;
+            const b = (x2 - x0 + hc * x2) / h;
+            const c = x0;
+            const d = (y1 - y0 + g * y1) / w;
+            const e = (y2 - y0 + hc * y2) / h;
+            const f = y0;
+            const gw = g / w;
+            const hh = hc / h;
+            return `matrix3d(${a.toFixed(6)},${d.toFixed(6)},0,${gw.toFixed(8)},${b.toFixed(6)},${e.toFixed(6)},0,${hh.toFixed(8)},0,0,1,0,${c.toFixed(3)},${f.toFixed(3)},0,1)`;
+        }
+
+        function updateLivePhonePerspectiveProjection() {
+            const phoneWrap = document.getElementById('phone-iframe-wrapper');
+            if (!phoneWrap || !phoneIframeInitialized) return;
+            const csModal = document.getElementById('at-case-study-modal');
+            const modalOpen = !!(csModal && (csModal.classList.contains('open') || csModal.style.display === 'block'));
+            const scrolledAway = (window.scrollY > 12 && (window._smoothSpineP === undefined || window._smoothSpineP > 0.03));
+            const zoomingInFirstTime = (isZoomedIn && activeMonitorName === 'phone' && !phoneBootComplete);
+            if (!phoneBootComplete || modalOpen || scrolledAway || zoomingInFirstTime) {
+                phoneWrap.style.opacity = '0';
+                phoneWrap.style.pointerEvents = 'none';
+                phoneWrap.style.zIndex = '-1';
+                return;
+            }
+            const scrn = deskMonitorScreens.find(m => m.name === 'phone' && m.geometry && m.geometry.type === 'PlaneGeometry') || deskMonitorScreens.find(m => m.name === 'phone');
+            if (!scrn) return;
+
+            camera.updateMatrixWorld(true);
+            scrn.updateWorldMatrix(true, false);
+            const hw = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.width) ? scrn.geometry.parameters.width / 2 : 0.17) * 0.986;
+            const hh = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.height) ? scrn.geometry.parameters.height / 2 : 0.355) * 0.992;
+            const pts = [
+                new THREE.Vector3(-hw,  hh, 0.002), // TL
+                new THREE.Vector3( hw,  hh, 0.002), // TR
+                new THREE.Vector3(-hw, -hh, 0.002), // BL
+                new THREE.Vector3( hw, -hh, 0.002)  // BR
+            ];
+            const vw = window.innerWidth, vh = window.innerHeight;
+            const coords = [];
+            for (const p of pts) {
+                scrn.localToWorld(p);
+                p.project(camera);
+                if (p.z > 1) {
+                    phoneWrap.style.opacity = '0';
+                    phoneWrap.style.pointerEvents = 'none';
+                    phoneWrap.style.zIndex = '-1';
+                    return;
+                }
+                coords.push((p.x * 0.5 + 0.5) * vw, (-p.y * 0.5 + 0.5) * vh);
+            }
+            const mat = computePhoneMatrix3d(
+                PHONE_BASE_W, PHONE_BASE_H,
+                coords[0], coords[1],
+                coords[2], coords[3],
+                coords[4], coords[5],
+                coords[6], coords[7]
+            );
+            if (!mat) return;
+
+            const isPhoneFocused = (isZoomedIn && activeMonitorName === 'phone' && !camTweenActive);
+            phoneWrap.style.left = '0px';
+            phoneWrap.style.top = '0px';
+            phoneWrap.style.width = PHONE_BASE_W + 'px';
+            phoneWrap.style.height = PHONE_BASE_H + 'px';
+            phoneWrap.style.borderRadius = Math.round(PHONE_BASE_W * 0.145) + 'px';
+            phoneWrap.style.transformOrigin = '0 0';
+            phoneWrap.style.transform = mat;
+            phoneWrap.style.display = 'block';
+            phoneWrap.style.visibility = 'visible';
+            phoneWrap.style.zIndex = isPhoneFocused ? '50' : '4';
+            phoneWrap.style.pointerEvents = isPhoneFocused ? 'auto' : 'none';
+            phoneWrap.style.opacity = '1';
+        }
+
         function fitStageToMonitor(monName) {
             const isPhone = (monName === 'phone');
-            const wrapper = document.getElementById(isPhone ? 'phone-iframe-wrapper' : 'monitor-iframe-wrapper');
-            const iframe = document.getElementById(isPhone ? 'phone-live-iframe' : 'monitor-live-iframe');
+            if (isPhone) {
+                updateLivePhonePerspectiveProjection();
+                return;
+            }
+            const wrapper = document.getElementById('monitor-iframe-wrapper');
+            const iframe = document.getElementById('monitor-live-iframe');
             if (!wrapper) return;
             const scrn = deskMonitorScreens.find(m => m.name === monName && m.geometry && m.geometry.type === 'PlaneGeometry') || deskMonitorScreens.find(m => m.name === monName);
             if (!scrn) return;
@@ -6287,70 +6375,31 @@
                     matPhoneScreen.emissiveIntensity = 1.85;
                     renderPhoneBootScreen(0, 'booting', 0);
                 }
-                // Persistent phone iframe in its own isolated wrapper: load academy.lunartech.ai ONCE and NEVER reset!
+                // Persistent phone iframe in its own isolated 390x810 wrapper:
+                // NEVER resized, NEVER hidden with display:none, and perspective-projected live onto the 3D phone even when zoomed out!
                 const phoneIframe = document.getElementById('phone-live-iframe');
                 const phoneWrapper = document.getElementById('phone-iframe-wrapper');
                 if (phoneWrapper && phoneIframe && !phoneIframeInitialized) {
                     phoneIframeInitialized = true;
                     phoneIframeLoaded = false;
-                    // Compute the exact final zoomed-in phone screen position & size using a clone camera at view.pos/view.look
-                    // so the wrapper is ALREADY dead-center on the phone before reveal (zero sliding borders!)
-                    let initW = Math.round(window.innerHeight * 0.72 * (242 / 502));
-                    let initH = Math.round(window.innerHeight * 0.72);
-                    let initLeft = Math.round((window.innerWidth - initW) * 0.5);
-                    let initTop = Math.round((window.innerHeight - initH) * 0.5);
-                    const phoneScrn = deskMonitorScreens.find(m => m.name === 'phone' && m.geometry && m.geometry.type === 'PlaneGeometry') || deskMonitorScreens.find(m => m.name === 'phone');
-                    if (phoneScrn) {
-                        const tmpCam = camera.clone();
-                        tmpCam.position.copy(view.pos);
-                        tmpCam.lookAt(view.look);
-                        tmpCam.updateMatrixWorld(true);
-                        phoneScrn.updateWorldMatrix(true, false);
-                        const hw = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.width) ? phoneScrn.geometry.parameters.width / 2 : 0.24) * 0.962;
-                        const hh = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.height) ? phoneScrn.geometry.parameters.height / 2 : 0.50) * 0.984;
-                        const pts = [
-                            new THREE.Vector3(-hw,  hh, 0.002),
-                            new THREE.Vector3( hw,  hh, 0.002),
-                            new THREE.Vector3(-hw, -hh, 0.002),
-                            new THREE.Vector3( hw, -hh, 0.002)
-                        ];
-                        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-                        const vw = window.innerWidth, vh = window.innerHeight;
-                        for (const p of pts) {
-                            phoneScrn.localToWorld(p);
-                            p.project(tmpCam);
-                            const sx = (p.x * 0.5 + 0.5) * vw;
-                            const sy = (-p.y * 0.5 + 0.5) * vh;
-                            if (sx < x0) x0 = sx; if (sx > x1) x1 = sx;
-                            if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
-                        }
-                        if (isFinite(x0) && isFinite(x1) && x1 > x0) {
-                            initLeft = Math.floor(x0);
-                            initTop = Math.floor(y0);
-                            initW = Math.max(120, Math.ceil(x1) - initLeft);
-                            initH = Math.max(120, Math.ceil(y1) - initTop);
-                        }
-                    }
-                    phoneWrapper.style.left = initLeft + 'px';
-                    phoneWrapper.style.top = initTop + 'px';
-                    phoneWrapper.style.width = initW + 'px';
-                    phoneWrapper.style.height = initH + 'px';
+                    const initSbPad = isMobileOrTouchDevice() ? 0 : 17;
+                    phoneWrapper.style.left = '0px';
+                    phoneWrapper.style.top = '0px';
+                    phoneWrapper.style.width = PHONE_BASE_W + 'px';
+                    phoneWrapper.style.height = PHONE_BASE_H + 'px';
                     phoneWrapper.style.zIndex = '-1';
-                    phoneWrapper.style.borderRadius = Math.round(initW * 0.145) + 'px';
+                    phoneWrapper.style.borderRadius = Math.round(PHONE_BASE_W * 0.145) + 'px';
                     phoneWrapper.style.clipPath = 'none';
                     phoneWrapper.style.contain = 'none';
                     phoneWrapper.style.visibility = 'visible';
                     phoneWrapper.style.opacity = '0';
                     phoneWrapper.style.display = 'block';
                     phoneWrapper.style.pointerEvents = 'none';
-                    const initMobileW = 390;
-                    const initSbPad = isMobileOrTouchDevice() ? 0 : 17;
-                    const initScale = initW / initMobileW;
                     phoneIframe.style.left = '0px';
-                    phoneIframe.style.width = (initMobileW + initSbPad) + 'px';
-                    phoneIframe.style.height = (Math.ceil(initH / initScale) + 2) + 'px';
-                    phoneIframe.style.transformOrigin = 'top left';
-                    phoneIframe.style.transform = `scale(${initScale})`;
+                    phoneIframe.style.top = '0px';
+                    phoneIframe.style.width = (PHONE_BASE_W + initSbPad) + 'px';
+                    phoneIframe.style.height = PHONE_BASE_H + 'px';
+                    phoneIframe.style.transform = 'none';
                     phoneIframe.style.display = 'block';
                     phoneIframe.onload = () => {
                         phoneIframeLoaded = true;
@@ -6639,14 +6688,9 @@
             }
             const phoneWrapperKeep = document.getElementById('phone-iframe-wrapper');
             if (phoneWrapperKeep && phoneIframeInitialized) {
-                // Keep #phone-live-iframe alive at its exact size & page behind canvas (never display:none, never reset!)
-                phoneWrapperKeep.style.opacity = '0';
+                // Keep #phone-live-iframe visibly perspective-projected onto the 3D phone even while zooming out!
                 phoneWrapperKeep.style.pointerEvents = 'none';
-                setTimeout(() => {
-                    if (phoneWrapperKeep && (!isZoomedIn || activeMonitorName !== 'phone')) {
-                        phoneWrapperKeep.style.zIndex = '-1';
-                    }
-                }, 260);
+                phoneWrapperKeep.style.zIndex = '4';
             }
             if (wrapper) {
                 wrapper.style.opacity = '0';
@@ -6999,6 +7043,8 @@
             if (window.scrollY > 12 && (window._smoothSpineP !== undefined && window._smoothSpineP > 0.06) && !isZoomedIn) {
                 divCSSLeft.style.display = 'none';
                 divCSSRight.style.display = 'none';
+                const pwHide = document.getElementById('phone-iframe-wrapper');
+                if (pwHide) { pwHide.style.opacity = '0'; pwHide.style.pointerEvents = 'none'; pwHide.style.zIndex = '-1'; }
                 return;
             }
 
@@ -7236,6 +7282,7 @@
 
             renderer.render(scene, camera);
             if (cssRenderer) cssRenderer.render(cssScene, camera);
+            updateLivePhonePerspectiveProjection();
         }
 
         // 8. RESIZE & ORIENTATION HANDLER (Portrait <-> Landscape seamlessly re-frames 3D desk & active monitor)
