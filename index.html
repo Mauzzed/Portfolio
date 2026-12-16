@@ -6053,8 +6053,8 @@
             camera.updateMatrixWorld(true);
             scrn.updateWorldMatrix(true, false);
 
-            const halfW = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.width) ? scrn.geometry.parameters.width / 2 : 1.075) * (monName === 'phone' ? 0.99 : 1.003);
-            const halfH = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.height) ? scrn.geometry.parameters.height / 2 : 0.595) * (monName === 'phone' ? 1 : 1.008);
+            const halfW = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.width) ? scrn.geometry.parameters.width / 2 : 1.075) * (monName === 'phone' ? 0.962 : 1.003);
+            const halfH = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.height) ? scrn.geometry.parameters.height / 2 : 0.595) * (monName === 'phone' ? 0.984 : 1.008);
 
             const corners = [
                 new THREE.Vector3(-halfW,  halfH, 0.002),
@@ -6093,7 +6093,7 @@
             wrapper.style.width = stageW + 'px';
             wrapper.style.height = stageH + 'px';
             wrapper.style.zIndex = '50';
-            wrapper.style.borderRadius = monName === 'phone' ? '18px' : '0px';
+            wrapper.style.borderRadius = monName === 'phone' ? (Math.round(stageW * 0.145) + 'px') : '0px';
             wrapper.style.clipPath = 'none';
             wrapper.style.contain = 'none';
 
@@ -6247,10 +6247,12 @@
                 if (phoneWrapper && phoneIframe && !phoneIframeInitialized) {
                     phoneIframeInitialized = true;
                     phoneIframeLoaded = false;
-                    // Compute the exact final zoomed-in phone screen size using a clone camera at view.pos/view.look
-                    // so LunarTech's loading bar & mobile layout initialize centered at the exact final width (zero jump!)
+                    // Compute the exact final zoomed-in phone screen position & size using a clone camera at view.pos/view.look
+                    // so the wrapper is ALREADY dead-center on the phone before reveal (zero sliding borders!)
                     let initW = Math.round(window.innerHeight * 0.72 * (242 / 502));
                     let initH = Math.round(window.innerHeight * 0.72);
+                    let initLeft = Math.round((window.innerWidth - initW) * 0.5);
+                    let initTop = Math.round((window.innerHeight - initH) * 0.5);
                     const phoneScrn = deskMonitorScreens.find(m => m.name === 'phone' && m.geometry && m.geometry.type === 'PlaneGeometry') || deskMonitorScreens.find(m => m.name === 'phone');
                     if (phoneScrn) {
                         const tmpCam = camera.clone();
@@ -6258,8 +6260,8 @@
                         tmpCam.lookAt(view.look);
                         tmpCam.updateMatrixWorld(true);
                         phoneScrn.updateWorldMatrix(true, false);
-                        const hw = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.width) ? phoneScrn.geometry.parameters.width / 2 : 0.24) * 0.99;
-                        const hh = (phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.height) ? phoneScrn.geometry.parameters.height / 2 : 0.50;
+                        const hw = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.width) ? phoneScrn.geometry.parameters.width / 2 : 0.24) * 0.962;
+                        const hh = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.height) ? phoneScrn.geometry.parameters.height / 2 : 0.50) * 0.984;
                         const pts = [
                             new THREE.Vector3(-hw,  hh, 0.002),
                             new THREE.Vector3( hw,  hh, 0.002),
@@ -6277,16 +6279,18 @@
                             if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
                         }
                         if (isFinite(x0) && isFinite(x1) && x1 > x0) {
-                            initW = Math.max(120, Math.round(x1 - x0));
-                            initH = Math.max(120, Math.round(y1 - y0));
+                            initLeft = Math.floor(x0);
+                            initTop = Math.floor(y0);
+                            initW = Math.max(120, Math.ceil(x1) - initLeft);
+                            initH = Math.max(120, Math.ceil(y1) - initTop);
                         }
                     }
-                    phoneWrapper.style.left = '0px';
-                    phoneWrapper.style.top = '0px';
+                    phoneWrapper.style.left = initLeft + 'px';
+                    phoneWrapper.style.top = initTop + 'px';
                     phoneWrapper.style.width = initW + 'px';
                     phoneWrapper.style.height = initH + 'px';
                     phoneWrapper.style.zIndex = '-1';
-                    phoneWrapper.style.borderRadius = '18px';
+                    phoneWrapper.style.borderRadius = Math.round(initW * 0.145) + 'px';
                     phoneWrapper.style.clipPath = 'none';
                     phoneWrapper.style.contain = 'none';
                     phoneWrapper.style.visibility = 'visible';
