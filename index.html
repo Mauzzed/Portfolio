@@ -6197,10 +6197,40 @@
                 if (phoneWrapper && phoneIframe && !phoneIframeInitialized) {
                     phoneIframeInitialized = true;
                     phoneIframeLoaded = false;
-                    // Preload LunarTech Academy at real mobile dimensions behind the canvas (visibility: visible)
-                    // so SPA hydration, IntersectionObserver, and Chromium OOPIF compositing initialize cleanly
-                    const initH = Math.max(580, Math.round(window.innerHeight * 0.72));
-                    const initW = Math.max(360, Math.round(initH * (242 / 502)));
+                    // Compute the exact final zoomed-in phone screen size using a clone camera at view.pos/view.look
+                    // so LunarTech's loading bar & mobile layout initialize centered at the exact final width (zero jump!)
+                    let initW = Math.round(window.innerHeight * 0.72 * (242 / 502));
+                    let initH = Math.round(window.innerHeight * 0.72);
+                    const phoneScrn = deskMonitorScreens.find(m => m.name === 'phone' && m.geometry && m.geometry.type === 'PlaneGeometry') || deskMonitorScreens.find(m => m.name === 'phone');
+                    if (phoneScrn) {
+                        const tmpCam = camera.clone();
+                        tmpCam.position.copy(view.pos);
+                        tmpCam.lookAt(view.look);
+                        tmpCam.updateMatrixWorld(true);
+                        phoneScrn.updateWorldMatrix(true, false);
+                        const hw = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.width) ? phoneScrn.geometry.parameters.width / 2 : 0.24) * 0.99;
+                        const hh = (phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.height) ? phoneScrn.geometry.parameters.height / 2 : 0.50;
+                        const pts = [
+                            new THREE.Vector3(-hw,  hh, 0.002),
+                            new THREE.Vector3( hw,  hh, 0.002),
+                            new THREE.Vector3(-hw, -hh, 0.002),
+                            new THREE.Vector3( hw, -hh, 0.002)
+                        ];
+                        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+                        const vw = window.innerWidth, vh = window.innerHeight;
+                        for (const p of pts) {
+                            phoneScrn.localToWorld(p);
+                            p.project(tmpCam);
+                            const sx = (p.x * 0.5 + 0.5) * vw;
+                            const sy = (-p.y * 0.5 + 0.5) * vh;
+                            if (sx < x0) x0 = sx; if (sx > x1) x1 = sx;
+                            if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
+                        }
+                        if (isFinite(x0) && isFinite(x1) && x1 > x0) {
+                            initW = Math.max(120, Math.round(x1 - x0));
+                            initH = Math.max(120, Math.round(y1 - y0));
+                        }
+                    }
                     phoneWrapper.style.left = '0px';
                     phoneWrapper.style.top = '0px';
                     phoneWrapper.style.width = initW + 'px';
@@ -6213,7 +6243,8 @@
                     phoneWrapper.style.opacity = '0';
                     phoneWrapper.style.display = 'block';
                     phoneWrapper.style.pointerEvents = 'none';
-                    phoneIframe.style.width = isMobileOrTouchDevice() ? '100%' : 'calc(100% + 18px)';
+                    phoneIframe.style.left = '0px';
+                    phoneIframe.style.width = isMobileOrTouchDevice() ? '100%' : 'calc(100% + 16px)';
                     phoneIframe.style.height = '100%';
                     phoneIframe.style.transform = 'none';
                     phoneIframe.style.display = 'block';
