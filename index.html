@@ -6174,16 +6174,15 @@
             if (monName === 'phone') {
                 window._tryRevealPhoneSite = null;
                 if (phoneBootComplete) {
-                    // Already booted from a prior hover: stay loaded without replaying the boot bar
+                    // Already opened previously: stay on the live screen capture
                     phoneScreenMode = 'active';
                     matPhoneScreen.color.setHex(0x000000);
                     matPhoneScreen.emissiveIntensity = 1.5;
                     renderPhoneBootScreen(1, 'active', 0);
                 } else {
-                    // First hover/open: kick off the dedicated Apple-style OLED boot animation on the phone
-                    phoneHoverBootStart = performance.now();
+                    // Go straight from the clean LunarTech logo screen to the live site (no redundant loading bar)
+                    phoneScreenMode = 'logo';
                     phoneBootProgress = 0;
-                    phoneScreenMode = 'booting';
                     matPhoneScreen.color.setHex(0x000000);
                     matPhoneScreen.emissiveIntensity = 1.85;
                     renderPhoneBootScreen(0, 'booting', 0);
@@ -6957,8 +6956,8 @@
             updateMonitorBoot(monBootRight, isRightHovered);
 
             // 3D Phone standby & dedicated hover-boot sequence:
-            // - On page load: ONLY wake up to show the glowing LunarTech logo (do NOT turn on full UI until hovered)
-            // - On first hover/zoom: play dedicated Apple-style OLED boot progress bar, then stay loaded permanently
+            // - On page load: show the glowing LunarTech logo standby
+            // - On zoom-in: go straight from the clean logo screen into the live site (no redundant custom bar)
             if (!isZoomedIn) {
                 if (phoneBootComplete) {
                     const targetPhoneI = isPhoneHovered ? 2.0 : 1.5;
@@ -6980,34 +6979,6 @@
                     matPhoneScreen.emissiveIntensity += (targetLogoI - matPhoneScreen.emissiveIntensity) * 0.22;
                 } else {
                     matPhoneScreen.emissiveIntensity = 0.0;
-                }
-            } else if (isZoomedIn && activeCaseStudyId === 'lunartech') {
-                if (!phoneBootComplete) {
-                    // Play dedicated OLED boot progress bar ONCE underneath the glowing LunarTech logo
-                    if (!phoneHoverBootStart) phoneHoverBootStart = performance.now();
-                    const hSec = (performance.now() - phoneHoverBootStart) / 1000;
-                    const BAR_START = 0.30;
-                    const BAR_END = 1.32;
-                    matPhoneScreen.color.setHex(0x000000);
-                    matPhoneScreen.emissiveIntensity = 1.85;
-                    if (hSec < BAR_START) {
-                        phoneScreenMode = 'booting';
-                        phoneBootProgress = 0;
-                        renderPhoneBootScreen(0, 'booting', 0);
-                    } else if (hSec < BAR_END) {
-                        const rawP = (hSec - BAR_START) / (BAR_END - BAR_START);
-                        phoneBootProgress = Math.max(0.01, easeInOutCubic(Math.min(1, rawP)));
-                        phoneScreenMode = 'booting';
-                        renderPhoneBootScreen(phoneBootProgress, 'booting', 0);
-                    } else {
-                        // Hold cleanly on 100% OLED boot screen until the live iframe fades straight over it (ZERO double-load!)
-                        phoneBootComplete = true;
-                        phoneBootProgress = 1;
-                        renderPhoneBootScreen(1, 'booting', 0);
-                        if (typeof window._tryRevealPhoneSite === 'function') {
-                            window._tryRevealPhoneSite();
-                        }
-                    }
                 }
             }
 
@@ -7083,36 +7054,20 @@
                     const phoneIframeEl = document.getElementById('phone-live-iframe');
                     if (video) video.style.display = 'none';
                     if (iframe) iframe.style.display = 'none';
-                    let revealed = false;
-                    let fallbackReady = false;
-                    const revealPhoneSite = () => {
-                        if (revealed || !isZoomedIn || activeCaseStudyId !== 'lunartech') return;
-                        if (!phoneBootComplete) return; // Wait for dedicated OLED boot animation to finish first
-                        if (!phoneIframeLoaded && !fallbackReady) return;
-                        revealed = true;
-                        window._tryRevealPhoneSite = null;
-                        fitStageToMonitor('phone');
-                        if (phoneIframeEl) phoneIframeEl.style.display = 'block';
-                        wrapper.style.visibility = 'visible';
-                        wrapper.style.display = 'block';
-                        wrapper.style.pointerEvents = 'auto';
-                        requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
-                        // After the live iframe has faded cleanly in, silently paint the matching live screenshot on the 3D phone mesh behind it
-                        setTimeout(() => {
-                            if (phoneBootComplete) {
-                                phoneScreenMode = 'active';
-                                renderPhoneBootScreen(1, 'active', 0);
-                            }
-                            if (isZoomedIn && activeCaseStudyId === 'lunartech') {
-                                if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) matPhoneScreen.emissiveIntensity = 0.25;
-                            }
-                        }, 300);
-                    };
-                    window._tryRevealPhoneSite = revealPhoneSite;
-                    if (phoneIframeLoaded) {
-                        revealPhoneSite();
-                    }
-                    setTimeout(() => { fallbackReady = true; revealPhoneSite(); }, 1600);
+                    phoneBootComplete = true;
+                    fitStageToMonitor('phone');
+                    if (phoneIframeEl) phoneIframeEl.style.display = 'block';
+                    wrapper.style.visibility = 'visible';
+                    wrapper.style.display = 'block';
+                    wrapper.style.pointerEvents = 'auto';
+                    requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
+                    setTimeout(() => {
+                        phoneScreenMode = 'active';
+                        renderPhoneBootScreen(1, 'active', 0);
+                        if (isZoomedIn && activeCaseStudyId === 'lunartech') {
+                            if (typeof matPhoneScreen !== 'undefined' && matPhoneScreen) matPhoneScreen.emissiveIntensity = 0.25;
+                        }
+                    }, 300);
                     showMonitorCasePill('lunartech');
                 }
             }
