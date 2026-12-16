@@ -8720,8 +8720,14 @@
 
                 // Full 320vh card track across 1.56..4.76 with 36vh safe landing buffers on Card 01 & Card 04
                 const cardFrac = Math.max(0, Math.min(1, (smoothPhaseP - 1.56) / 3.2));
-                smoothActiveIndex = cardFrac * (cards.length - 1);
+                const rawActiveIndex = cardFrac * (cards.length - 1);
                 scrollVel = (smoothPhaseP >= 1.56 && smoothPhaseP <= 4.76) ? (phaseVel / 3.2) * (cards.length - 1) : 0;
+
+                // Subtle velocity-aware magnetic detent around each centered card (strictly monotonic:
+                // ~45% gentle slowdown at slow scroll speeds so it's harder to overshoot; eases off at fast flicks)
+                const slowBlend = 1 - Math.max(0, Math.min(1, (smoothSpeed - 0.35) / 1.15));
+                const detentAmp = 0.032 + (0.042 * slowBlend);
+                smoothActiveIndex = rawActiveIndex - Math.sin(rawActiveIndex * Math.PI * 2) * detentAmp;
 
                 const inEntryTransition = (smoothPhaseP > 0.005 && smoothPhaseP < 1.195);
                 const inExitTransition = (smoothPhaseP > 5.125 && smoothPhaseP < 6.315);
@@ -8828,8 +8834,8 @@
                 const speedAlpha = 1 - Math.exp(-8 * dt);
                 smoothSpeed += (instSpeed - smoothSpeed) * speedAlpha;
 
-                // 2. SOFT FOCUS PACING (strictly monotonic: subtly lingers near cards, glides faster between)
-                const focusedIndex = smoothActiveIndex - Math.sin(smoothActiveIndex * Math.PI * 2) * 0.045;
+                // 2. SOFT FOCUS PACING (detent already applied cleanly to smoothActiveIndex above)
+                const focusedIndex = smoothActiveIndex;
 
                 // CAMERA MOVES ALONG A SMOOTH HELICAL ARC (CARDS REMAIN AT SAVED POSITIONS)
                 const currentTheta = focusedIndex * ANGLE_STEP;
