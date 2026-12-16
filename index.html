@@ -3536,8 +3536,8 @@
             const ctx = phoneBootCtx;
             ctx.clearRect(0, 0, 1024, 2176);
             ctx.save();
-            // Clip OLED screen canvas to subtle rounded corners matching the 3D phone chassis
-            const cr = 56;
+            // Clip OLED screen texture to exact rounded iPhone corner radius so no square corners ever show
+            const cr = Math.round(1024 * 0.145);
             ctx.beginPath();
             ctx.moveTo(cr, 0);
             ctx.lineTo(1024 - cr, 0);
@@ -3588,8 +3588,6 @@
             emissiveMap: texPhoneBoot,
             emissive: 0xffffff,
             emissiveIntensity: 0.0,
-            transparent: true,
-            alphaTest: 0.05,
             color: 0x000000,
             roughness: 0.1,
             metalness: 0.05
@@ -4613,29 +4611,30 @@
             const pW = 0.35;
             const pH = 0.72;
             const pD = 0.026;
-            const pR = pW * 0.058; // Subtle curved chassis corners matching the live site overlay
 
-            function makeRoundedRectShape(w, h, r) {
+            // Helper: centered rounded-rectangle 2D shape matching the live phone screen contour
+            function makePhoneRoundedShape(w, h, r) {
                 const s = new THREE.Shape();
-                const hw = w / 2, hh = h / 2;
-                s.moveTo(-hw + r, -hh);
-                s.lineTo(hw - r, -hh);
-                s.quadraticCurveTo(hw, -hh, hw, -hh + r);
-                s.lineTo(hw, hh - r);
-                s.quadraticCurveTo(hw, hh, hw - r, hh);
-                s.lineTo(-hw + r, hh);
-                s.quadraticCurveTo(-hw, hh, -hw, hh - r);
-                s.lineTo(-hw, -hh + r);
-                s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+                const x = -w / 2, y = -h / 2;
+                s.moveTo(x + r, y);
+                s.lineTo(x + w - r, y);
+                s.quadraticCurveTo(x + w, y, x + w, y + r);
+                s.lineTo(x + w, y + h - r);
+                s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                s.lineTo(x + r, y + h);
+                s.quadraticCurveTo(x, y + h, x, y + h - r);
+                s.lineTo(x, y + r);
+                s.quadraticCurveTo(x, y, x + r, y);
                 return s;
             }
 
-            // 1. Rounded Titanium Chassis (Main Body matching curved iPhone contour)
-            const bodyShape = makeRoundedRectShape(pW, pH, pR);
+            // 1. Titanium Chassis (Rounded Main Body matching the live site phone contour)
+            const phoneCornerR = pW * 0.148;
+            const bodyShape = makePhoneRoundedShape(pW, pH, phoneCornerR);
             const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
                 depth: pD,
                 bevelEnabled: true,
-                bevelThickness: 0.0025,
+                bevelThickness: 0.002,
                 bevelSize: 0.002,
                 bevelSegments: 3,
                 curveSegments: 16
@@ -4646,11 +4645,12 @@
             phoneBody.receiveShadow = true;
             phoneGroup.add(phoneBody);
 
-            // 2. Matte Glass Back Panel (Rounded to match chassis)
-            const backGeo = new THREE.ShapeGeometry(makeRoundedRectShape(pW - 0.008, pH - 0.008, pR * 0.92), 16);
+            // 2. Matte Glass Back Panel (Rounded)
+            const backShape = makePhoneRoundedShape(pW - 0.008, pH - 0.008, phoneCornerR * 0.96);
+            const backGeo = new THREE.ShapeGeometry(backShape, 16);
             const phoneBack = new THREE.Mesh(backGeo, matGlassBack);
             phoneBack.rotation.y = Math.PI;
-            phoneBack.position.set(0, 0, -pD / 2 - 0.003);
+            phoneBack.position.set(0, 0, -pD / 2 - 0.0025);
             phoneGroup.add(phoneBack);
 
             // 3. Apple Camera Plateau (Top-left on back)
@@ -4693,12 +4693,14 @@
             lidar.position.set(-pW / 4 - 0.015, pH / 4 + 0.005, -pD / 2 - 0.009);
             phoneGroup.add(lidar);
 
-            // 4. OLED Active Screen Mesh (Raycast target for hover and zoom — rounded corners via transparent canvas alpha)
+            // 4. OLED Active Screen Mesh (Raycast target for hover and zoom — rounded corners clipped in canvas)
             const scrnW = pW - 0.012;
             const scrnH = pH - 0.014;
             const scrnGeo = new THREE.PlaneGeometry(scrnW, scrnH);
+            matPhoneScreen.transparent = true;
+            matPhoneScreen.alphaTest = 0.05;
             phoneScreenMesh = new THREE.Mesh(scrnGeo, matPhoneScreen);
-            phoneScreenMesh.position.set(0, 0, pD / 2 + 0.0032);
+            phoneScreenMesh.position.set(0, 0, pD / 2 + 0.0028);
             phoneScreenMesh.name = "phone";
             deskMonitorScreens.push(phoneScreenMesh);
             phoneGroup.add(phoneScreenMesh);
@@ -4707,7 +4709,7 @@
             const pillGeo = new THREE.PlaneGeometry(0.09, 0.022);
             const matPill = new THREE.MeshBasicMaterial({ color: 0x000000 });
             const dynamicIsland = new THREE.Mesh(pillGeo, matPill);
-            dynamicIsland.position.set(0, scrnH / 2 - 0.03, pD / 2 + 0.004);
+            dynamicIsland.position.set(0, scrnH / 2 - 0.03, pD / 2 + 0.002);
             phoneGroup.add(dynamicIsland);
 
             // 6. Side Buttons (Titanium)
@@ -6098,8 +6100,8 @@
             camera.updateMatrixWorld(true);
             scrn.updateWorldMatrix(true, false);
 
-            const halfW = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.width) ? scrn.geometry.parameters.width / 2 : 1.075) * (monName === 'phone' ? 0.99 : 1.003);
-            const halfH = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.height) ? scrn.geometry.parameters.height / 2 : 0.595) * (monName === 'phone' ? 1 : 1.008);
+            const halfW = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.width) ? scrn.geometry.parameters.width / 2 : 1.075) * (monName === 'phone' ? 0.962 : 1.003);
+            const halfH = ((scrn.geometry && scrn.geometry.parameters && scrn.geometry.parameters.height) ? scrn.geometry.parameters.height / 2 : 0.595) * (monName === 'phone' ? 0.984 : 1.008);
 
             const corners = [
                 new THREE.Vector3(-halfW,  halfH, 0.002),
@@ -6138,7 +6140,7 @@
             wrapper.style.width = stageW + 'px';
             wrapper.style.height = stageH + 'px';
             wrapper.style.zIndex = '50';
-            wrapper.style.borderRadius = monName === 'phone' ? '18px' : '0px';
+            wrapper.style.borderRadius = monName === 'phone' ? (Math.round(stageW * 0.145) + 'px') : '0px';
             wrapper.style.clipPath = 'none';
             wrapper.style.contain = 'none';
 
@@ -6305,8 +6307,8 @@
                         tmpCam.lookAt(view.look);
                         tmpCam.updateMatrixWorld(true);
                         phoneScrn.updateWorldMatrix(true, false);
-                        const hw = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.width) ? phoneScrn.geometry.parameters.width / 2 : 0.24) * 0.99;
-                        const hh = (phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.height) ? phoneScrn.geometry.parameters.height / 2 : 0.50;
+                        const hw = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.width) ? phoneScrn.geometry.parameters.width / 2 : 0.24) * 0.962;
+                        const hh = ((phoneScrn.geometry && phoneScrn.geometry.parameters && phoneScrn.geometry.parameters.height) ? phoneScrn.geometry.parameters.height / 2 : 0.50) * 0.984;
                         const pts = [
                             new THREE.Vector3(-hw,  hh, 0.002),
                             new THREE.Vector3( hw,  hh, 0.002),
@@ -6335,7 +6337,7 @@
                     phoneWrapper.style.width = initW + 'px';
                     phoneWrapper.style.height = initH + 'px';
                     phoneWrapper.style.zIndex = '-1';
-                    phoneWrapper.style.borderRadius = '18px';
+                    phoneWrapper.style.borderRadius = Math.round(initW * 0.145) + 'px';
                     phoneWrapper.style.clipPath = 'none';
                     phoneWrapper.style.contain = 'none';
                     phoneWrapper.style.visibility = 'visible';
