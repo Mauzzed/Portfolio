@@ -3534,10 +3534,27 @@
 
         function renderPhoneBootScreen(progress = 0, mode = 'off', scrollY = 0) {
             const ctx = phoneBootCtx;
+            ctx.clearRect(0, 0, 1024, 2176);
+            ctx.save();
+            // Clip OLED screen canvas to rounded iPhone corners so corners never poke outside the curved 3D chassis
+            const cr = 148;
+            ctx.beginPath();
+            ctx.moveTo(cr, 0);
+            ctx.lineTo(1024 - cr, 0);
+            ctx.quadraticCurveTo(1024, 0, 1024, cr);
+            ctx.lineTo(1024, 2176 - cr);
+            ctx.quadraticCurveTo(1024, 2176, 1024 - cr, 2176);
+            ctx.lineTo(cr, 2176);
+            ctx.quadraticCurveTo(0, 2176, 0, 2176 - cr);
+            ctx.lineTo(0, cr);
+            ctx.quadraticCurveTo(0, 0, cr, 0);
+            ctx.closePath();
+            ctx.clip();
             ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, 1024, 2176);
 
             if (mode === 'off') {
+                ctx.restore();
                 texPhoneBoot.needsUpdate = true;
                 return;
             }
@@ -3562,6 +3579,7 @@
                 }
             }
 
+            ctx.restore();
             texPhoneBoot.needsUpdate = true;
         }
 
@@ -3570,6 +3588,8 @@
             emissiveMap: texPhoneBoot,
             emissive: 0xffffff,
             emissiveIntensity: 0.0,
+            transparent: true,
+            alphaTest: 0.05,
             color: 0x000000,
             roughness: 0.1,
             metalness: 0.05
@@ -4593,19 +4613,44 @@
             const pW = 0.35;
             const pH = 0.72;
             const pD = 0.026;
+            const pR = pW * 0.145; // Matches live screen overlay corner contour (14.5% of width)
 
-            // 1. Titanium Chassis (Main Body)
-            const bodyGeo = new THREE.BoxGeometry(pW, pH, pD);
+            function makeRoundedRectShape(w, h, r) {
+                const s = new THREE.Shape();
+                const hw = w / 2, hh = h / 2;
+                s.moveTo(-hw + r, -hh);
+                s.lineTo(hw - r, -hh);
+                s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+                s.lineTo(hw, hh - r);
+                s.quadraticCurveTo(hw, hh, hw - r, hh);
+                s.lineTo(-hw + r, hh);
+                s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+                s.lineTo(-hw, -hh + r);
+                s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+                return s;
+            }
+
+            // 1. Rounded Titanium Chassis (Main Body matching curved iPhone contour)
+            const bodyShape = makeRoundedRectShape(pW, pH, pR);
+            const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
+                depth: pD,
+                bevelEnabled: true,
+                bevelThickness: 0.0025,
+                bevelSize: 0.002,
+                bevelSegments: 3,
+                curveSegments: 16
+            });
+            bodyGeo.translate(0, 0, -pD / 2);
             const phoneBody = new THREE.Mesh(bodyGeo, matTitanium);
             phoneBody.castShadow = true;
             phoneBody.receiveShadow = true;
             phoneGroup.add(phoneBody);
 
-            // 2. Matte Glass Back Panel
-            const backGeo = new THREE.PlaneGeometry(pW - 0.008, pH - 0.008);
+            // 2. Matte Glass Back Panel (Rounded to match chassis)
+            const backGeo = new THREE.ShapeGeometry(makeRoundedRectShape(pW - 0.008, pH - 0.008, pR * 0.92), 16);
             const phoneBack = new THREE.Mesh(backGeo, matGlassBack);
             phoneBack.rotation.y = Math.PI;
-            phoneBack.position.set(0, 0, -pD / 2 - 0.001);
+            phoneBack.position.set(0, 0, -pD / 2 - 0.003);
             phoneGroup.add(phoneBack);
 
             // 3. Apple Camera Plateau (Top-left on back)
@@ -4648,12 +4693,12 @@
             lidar.position.set(-pW / 4 - 0.015, pH / 4 + 0.005, -pD / 2 - 0.009);
             phoneGroup.add(lidar);
 
-            // 4. OLED Active Screen Mesh (Raycast target for hover and zoom)
+            // 4. OLED Active Screen Mesh (Raycast target for hover and zoom — rounded corners via transparent canvas alpha)
             const scrnW = pW - 0.012;
             const scrnH = pH - 0.014;
             const scrnGeo = new THREE.PlaneGeometry(scrnW, scrnH);
             phoneScreenMesh = new THREE.Mesh(scrnGeo, matPhoneScreen);
-            phoneScreenMesh.position.set(0, 0, pD / 2 + 0.001);
+            phoneScreenMesh.position.set(0, 0, pD / 2 + 0.0032);
             phoneScreenMesh.name = "phone";
             deskMonitorScreens.push(phoneScreenMesh);
             phoneGroup.add(phoneScreenMesh);
@@ -4662,7 +4707,7 @@
             const pillGeo = new THREE.PlaneGeometry(0.09, 0.022);
             const matPill = new THREE.MeshBasicMaterial({ color: 0x000000 });
             const dynamicIsland = new THREE.Mesh(pillGeo, matPill);
-            dynamicIsland.position.set(0, scrnH / 2 - 0.03, pD / 2 + 0.002);
+            dynamicIsland.position.set(0, scrnH / 2 - 0.03, pD / 2 + 0.004);
             phoneGroup.add(dynamicIsland);
 
             // 6. Side Buttons (Titanium)
