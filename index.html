@@ -3084,6 +3084,12 @@
                 tldrBtn.addEventListener('click', () => {
                     const collapsed = tldrBar.classList.toggle('collapsed');
                     tldrBtn.textContent = collapsed ? 'Show 10s Summary ▼' : 'Hide Summary ▲';
+                    if (!collapsed) {
+                        try {
+                            const f = document.getElementById('at-cs-framer-iframe');
+                            window._tldrOpenAtScrollY = (f && f.contentWindow) ? (f.contentWindow.scrollY || 0) : 0;
+                        } catch (e) { window._tldrOpenAtScrollY = 0; }
+                    }
                 });
             }
 
@@ -8311,6 +8317,22 @@
                         tldrBar.style.display = 'block';
                     }
                     framerEmbed.style.display = 'flex';
+                    window._tldrOpenAtScrollY = 0;
+                    framerIframe.onload = () => {
+                        try {
+                            const cw = framerIframe.contentWindow;
+                            if (!cw) return;
+                            cw.addEventListener('scroll', () => {
+                                if (!tldrBar || tldrBar.classList.contains('collapsed')) return;
+                                const y = cw.scrollY || (cw.document && cw.document.documentElement ? cw.document.documentElement.scrollTop : 0) || 0;
+                                const anchor = window._tldrOpenAtScrollY || 0;
+                                if (y > 36 && y > anchor + 32) {
+                                    tldrBar.classList.add('collapsed');
+                                    if (tldrBtn) tldrBtn.textContent = 'Show 10s Summary ▼';
+                                }
+                            }, { passive: true });
+                        } catch (e) {}
+                    };
                     framerIframe.src = d.replicaUrl;
                     return;
                 }
