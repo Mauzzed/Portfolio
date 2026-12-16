@@ -6102,17 +6102,17 @@
                     iframe.style.height = '100%';
                     iframe.style.transform = 'none';
                 } else if (monName === 'phone') {
-                    // Render native unscaled mobile viewport whenever >= 260px wide so cross-origin SPA navigation,
-                    // fixed mobile menus, and IntersectionObserver reveals never break or drop to black in Chromium
+                    // Render native unscaled mobile viewport; push Windows' 17px iframe scrollbar cleanly past overflow:hidden edge on desktop
+                    const sbPad = isMobileOrTouchDevice() ? 0 : 18;
                     if (stageW >= 260 || isCompactViewport) {
-                        iframe.style.width = '100%';
+                        iframe.style.width = sbPad ? `calc(100% + ${sbPad}px)` : '100%';
                         iframe.style.height = '100%';
                         iframe.style.transform = 'none';
                     } else {
                         const mobileW = 360;
                         const scale = stageW / mobileW;
                         const mobileH = Math.round(stageH / scale);
-                        iframe.style.width = mobileW + 'px';
+                        iframe.style.width = (mobileW + sbPad) + 'px';
                         iframe.style.height = mobileH + 'px';
                         iframe.style.transformOrigin = 'top left';
                         iframe.style.transform = `scale(${scale})`;
@@ -6213,7 +6213,7 @@
                     phoneWrapper.style.opacity = '0';
                     phoneWrapper.style.display = 'block';
                     phoneWrapper.style.pointerEvents = 'none';
-                    phoneIframe.style.width = '100%';
+                    phoneIframe.style.width = isMobileOrTouchDevice() ? '100%' : 'calc(100% + 18px)';
                     phoneIframe.style.height = '100%';
                     phoneIframe.style.transform = 'none';
                     phoneIframe.style.display = 'block';
