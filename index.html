@@ -1664,7 +1664,7 @@
                 <button id="rh-cases-btn" class="rh-btn rh-btn-active" type="button" aria-expanded="false" aria-controls="rh-cases-menu">Case Studies ▾</button>
                 <a id="rh-resume-btn" class="rh-btn" href="Sean_Forrester_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
                 <button id="rh-about-btn" class="rh-btn" type="button" onclick="var el=document.getElementById('about-me'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });">About</button>
-                <button id="rh-contact-btn" class="rh-btn" type="button" onclick="var el=document.getElementById('site-footer'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });">Contact Me</button>
+                <button id="rh-contact-btn" class="rh-btn" type="button" onclick="var st=document.getElementById('connect-kinetic-stage'); if(st){ var y=st.getBoundingClientRect().top + window.scrollY + Math.max(0, st.offsetHeight - window.innerHeight); window.scrollTo({ top: y, behavior: 'smooth' }); } else { var el=document.getElementById('site-footer'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }">Contact Me</button>
             </div>
             <div id="rh-cases-menu" role="menu">
                 <button type="button" class="rh-case-item" role="menuitem" onclick="document.getElementById('rh-cases-menu').classList.remove('open'); if(window.openPortfolioCaseStudy) window.openPortfolioCaseStudy(0);">
@@ -2554,30 +2554,226 @@
                 letter-spacing: 0.1em;
                 color: rgba(175, 200, 222, 0.56);
             }
+
+            /* LunarTech-inspired Scroll-Driven Kinetic Footer ("Let's Connect.") */
+            .site-footer {
+                padding: 0 0 44px !important;
+            }
+            .connect-kinetic-stage {
+                position: relative;
+                width: 100%;
+                height: 210vh;
+                background: #05070e;
+                pointer-events: auto;
+            }
+            .connect-kinetic-sticky {
+                position: sticky;
+                top: 0;
+                width: 100%;
+                height: 100vh;
+                height: 100dvh;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .ck-grid {
+                position: absolute;
+                inset: 0;
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-rows: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                padding: 10px;
+                box-sizing: border-box;
+                pointer-events: none;
+                will-change: transform, opacity;
+            }
+            .ck-tile {
+                position: relative;
+                overflow: hidden;
+                border-radius: 10px;
+                background: #090c14;
+                border: 1px solid rgba(255, 255, 255, 0.05);
+            }
+            .ck-tile img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                filter: brightness(0.38) contrast(1.1) saturate(0.86);
+                transform: scale(1.06);
+                transition: filter 0.4s ease;
+            }
+            .ck-scrim {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                background:
+                    linear-gradient(180deg, #05070e 0%, rgba(5, 7, 14, 0.25) 18%, rgba(5, 7, 14, 0.35) 74%, #05070e 100%),
+                    radial-gradient(ellipse 68% 58% at 50% 50%, rgba(5, 7, 14, 0.38) 0%, rgba(5, 7, 14, 0.82) 100%);
+            }
+            .ck-content {
+                position: relative;
+                z-index: 4;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 0 24px;
+                max-width: 960px;
+            }
+            .ck-eyebrow {
+                font-family: 'Space Mono', monospace;
+                font-size: 11px;
+                letter-spacing: 0.24em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.62);
+                margin-bottom: 18px;
+                opacity: 0;
+                transform: translateY(14px);
+                will-change: transform, opacity;
+            }
+            .ck-headline {
+                margin: 0;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-weight: 700;
+                font-size: clamp(2.85rem, 8.2vw, 6.8rem);
+                line-height: 1.02;
+                letter-spacing: -0.04em;
+                color: #ffffff;
+                display: inline-flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                user-select: none;
+            }
+            .ck-char {
+                display: inline-block;
+                will-change: transform, opacity;
+                text-shadow: 0 12px 42px rgba(0, 0, 0, 0.65);
+            }
+            .ck-char.ck-space {
+                width: 0.28em;
+            }
+            .ck-sub {
+                margin: 22px 0 32px;
+                max-width: 520px;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: clamp(0.95rem, 1.5vw, 1.12rem);
+                line-height: 1.65;
+                color: rgba(226, 232, 240, 0.78);
+                opacity: 0;
+                transform: translateY(18px);
+                will-change: transform, opacity;
+            }
+            .ck-actions {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                opacity: 0;
+                transform: translateY(20px);
+                will-change: transform, opacity;
+            }
+            .ck-btn-primary {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                height: 44px;
+                padding: 0 22px;
+                border-radius: 999px;
+                background: #ffffff;
+                color: #090c14;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 13.5px;
+                font-weight: 600;
+                letter-spacing: -0.01em;
+                text-decoration: none;
+                border: none;
+                cursor: pointer;
+                transition: transform 0.18s ease, background 0.18s ease;
+            }
+            .ck-btn-primary:hover {
+                background: rgba(255, 255, 255, 0.9);
+                transform: translateY(-1px);
+            }
+            .ck-btn-ghost {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                height: 44px;
+                padding: 0 20px;
+                border-radius: 999px;
+                background: rgba(11, 14, 21, 0.72);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                color: #ffffff;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 13.5px;
+                font-weight: 500;
+                letter-spacing: -0.01em;
+                text-decoration: none;
+                cursor: pointer;
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                transition: background 0.18s ease, border-color 0.18s ease;
+            }
+            .ck-btn-ghost:hover {
+                background: rgba(255, 255, 255, 0.12);
+                border-color: rgba(255, 255, 255, 0.34);
+            }
+            .site-footer-links-wrap {
+                padding: 24px 5% 0;
+            }
+            @media (max-width: 820px) {
+                .connect-kinetic-stage {
+                    height: 155vh;
+                }
+                .ck-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    grid-template-rows: repeat(4, minmax(0, 1fr));
+                    gap: 6px;
+                    padding: 6px;
+                }
+            }
         </style>
 
         <footer class="site-footer" id="site-footer">
-            <div class="site-footer-inner">
-                <div class="site-footer-cta">
-                    <div>
-                        <div class="site-footer-eyebrow">LET'S CONNECT</div>
-                        <h2 class="site-footer-heading">Open for UI/UX, Web &amp; Interactive Design opportunities.</h2>
+            <!-- Scroll-Driven LunarTech-Style Kinetic "Let's Connect." Stage -->
+            <div class="connect-kinetic-stage" id="connect-kinetic-stage">
+                <div class="connect-kinetic-sticky">
+                    <div class="ck-grid" id="ck-grid" aria-hidden="true">
+                        <div class="ck-tile"><img src="assets/preview_lunartech_live.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-tile"><img src="assets/preview_fuse_live.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-tile"><img src="assets/preview_exhibit_live.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-tile"><img src="assets/live_lunartech_phone.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-tile"><img src="assets/tex_poster.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-tile"><img src="assets/live_fuse_scroll.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-tile"><img src="assets/live_exhibit_scroll.jpg" alt="" loading="lazy"></div>
+                        <div class="ck-tile"><img src="assets/tex_mid_wp.jpg" alt="" loading="lazy"></div>
                     </div>
-                    <div class="site-footer-actions">
-                        <a class="site-footer-btn" href="https://www.linkedin.com/in/sean-forrester-615427219/" target="_blank" rel="noopener noreferrer">
-                            Connect on LinkedIn ↗
-                        </a>
-                        <button type="button" class="site-footer-btn site-footer-btn-ghost" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });">
-                            Back to Desk ↑
-                        </button>
+                    <div class="ck-scrim" aria-hidden="true"></div>
+                    <div class="ck-content">
+                        <div class="ck-eyebrow" id="ck-eyebrow">AVAILABLE IN CHICAGO &amp; REMOTE</div>
+                        <h2 class="ck-headline" id="ck-headline" aria-label="Let's Connect.">Let's Connect.</h2>
+                        <p class="ck-sub" id="ck-sub">Open for UI/UX, Web &amp; Product Design opportunities. Reach out anytime to talk through a role or project.</p>
+                        <div class="ck-actions" id="ck-actions">
+                            <a class="ck-btn-primary" href="https://www.linkedin.com/in/sean-forrester-615427219/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a>
+                            <a class="ck-btn-ghost" href="mailto:seanlforrester@gmail.com">seanlforrester@gmail.com</a>
+                            <button type="button" class="ck-btn-ghost" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });">Back to Desk ↑</button>
+                        </div>
                     </div>
                 </div>
+            </div>
 
+            <div class="site-footer-links-wrap">
+            <div class="site-footer-inner">
                 <div class="site-footer-grid">
                     <div>
                         <h3 class="site-footer-brand">Sean Forrester</h3>
                         <p class="site-footer-bio">
-                            Digital designer &amp; developer crafting immersive web experiences, thoughtful product interfaces, and brand-driven interactive builds.
+                            UI/UX &amp; web designer based in Chicago building clear, responsive sites and product interfaces.
                         </p>
                     </div>
 
@@ -2616,7 +2812,110 @@
                     <span>INTERACTIVE PORTFOLIO // CHICAGO, IL</span>
                 </div>
             </div>
+            </div>
         </footer>
+        <script>
+            (function initConnectKineticFooter() {
+                const stage = document.getElementById('connect-kinetic-stage');
+                const headline = document.getElementById('ck-headline');
+                const grid = document.getElementById('ck-grid');
+                const eyebrow = document.getElementById('ck-eyebrow');
+                const sub = document.getElementById('ck-sub');
+                const actions = document.getElementById('ck-actions');
+                if (!stage || !headline) return;
+
+                // Split "Let's Connect." into individually animated kinetic letters
+                const text = headline.textContent.trim();
+                headline.textContent = '';
+                const scatterPresets = [
+                    { dx: -34, dy: -26, rot: -14, s: 1.28, o: 0.42 },
+                    { dx: -22, dy:  18, rot:   9, s: 0.92, o: 0.65 },
+                    { dx: -16, dy: -32, rot:  -8, s: 1.18, o: 0.85 },
+                    { dx:  -8, dy:  28, rot:  16, s: 0.84, o: 0.35 },
+                    { dx: -28, dy:  10, rot: -11, s: 1.12, o: 0.55 },
+                    { dx:   0, dy:   0, rot:   0, s: 1.00, o: 1.00 }, // space
+                    { dx:  12, dy: -28, rot:  12, s: 1.24, o: 0.48 },
+                    { dx:  -4, dy:  30, rot:  -9, s: 0.90, o: 0.62 },
+                    { dx:  24, dy: -14, rot:  10, s: 1.16, o: 0.78 },
+                    { dx:  18, dy:  22, rot: -12, s: 0.88, o: 0.50 },
+                    { dx:  30, dy: -24, rot:  14, s: 1.22, o: 0.72 },
+                    { dx:  26, dy:  16, rot:  -7, s: 0.94, o: 0.58 },
+                    { dx:  36, dy: -18, rot:  11, s: 1.15, o: 0.82 },
+                    { dx:  32, dy:  26, rot: -10, s: 1.30, o: 0.45 }
+                ];
+                const chars = [];
+                for (let i = 0; i < text.length; i++) {
+                    const ch = text[i];
+                    const span = document.createElement('span');
+                    span.className = ch === ' ' ? 'ck-char ck-space' : 'ck-char';
+                    span.textContent = ch === ' ' ? '\u00A0' : ch;
+                    headline.appendChild(span);
+                    const cfg = scatterPresets[i % scatterPresets.length];
+                    chars.push({ el: span, isSpace: ch === ' ', cfg });
+                }
+
+                let rafId = 0;
+                function updateKineticFooter() {
+                    rafId = 0;
+                    const rect = stage.getBoundingClientRect();
+                    const vh = window.innerHeight || 800;
+                    const vw = window.innerWidth || 1280;
+                    const totalScroll = Math.max(1, stage.offsetHeight - vh);
+                    // Start assembling as the section enters the viewport, finish assembling near the bottom of the sticky stage
+                    const raw = (-rect.top + vh * 0.42) / (totalScroll + vh * 0.42);
+                    const p = Math.max(0, Math.min(1, raw));
+
+                    // Letters smoothly converge from p = 0.0 -> 0.76
+                    const lp = Math.max(0, Math.min(1, p / 0.76));
+                    const ease = 1 - Math.pow(1 - lp, 3);
+                    const inv = 1 - ease;
+                    const spreadX = Math.min(vw * 0.42, 460);
+                    const spreadY = Math.min(vh * 0.38, 320);
+
+                    for (let i = 0; i < chars.length; i++) {
+                        const c = chars[i];
+                        if (c.isSpace) continue;
+                        const tx = (c.cfg.dx / 36) * spreadX * inv;
+                        const ty = (c.cfg.dy / 32) * spreadY * inv;
+                        const rot = c.cfg.rot * inv;
+                        const sc = 1 + (c.cfg.s - 1) * inv;
+                        const op = c.cfg.o + (1 - c.cfg.o) * ease;
+                        c.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+                        c.el.style.opacity = op.toFixed(3);
+                    }
+
+                    // Subtle zoom-settle on the 4x2 background visual grid
+                    if (grid) {
+                        const gScale = 1.07 - 0.07 * ease;
+                        grid.style.transform = `scale(${gScale.toFixed(4)})`;
+                    }
+
+                    // Reveal eyebrow, subtitle, and CTA buttons cleanly as the headline locks in
+                    const reveal = Math.max(0, Math.min(1, (p - 0.56) / 0.30));
+                    const rEase = 1 - Math.pow(1 - reveal, 3);
+                    if (eyebrow) {
+                        eyebrow.style.opacity = rEase.toFixed(3);
+                        eyebrow.style.transform = `translate3d(0, ${(14 * (1 - rEase)).toFixed(1)}px, 0)`;
+                    }
+                    if (sub) {
+                        sub.style.opacity = rEase.toFixed(3);
+                        sub.style.transform = `translate3d(0, ${(18 * (1 - rEase)).toFixed(1)}px, 0)`;
+                    }
+                    if (actions) {
+                        actions.style.opacity = rEase.toFixed(3);
+                        actions.style.transform = `translate3d(0, ${(22 * (1 - rEase)).toFixed(1)}px, 0)`;
+                        actions.style.pointerEvents = reveal > 0.2 ? 'auto' : 'none';
+                    }
+                }
+
+                function scheduleUpdate() {
+                    if (!rafId) rafId = requestAnimationFrame(updateKineticFooter);
+                }
+                window.addEventListener('scroll', scheduleUpdate, { passive: true });
+                window.addEventListener('resize', scheduleUpdate, { passive: true });
+                updateKineticFooter();
+            })();
+        </script>
         <!-- ========================================== -->
 
     </div>
