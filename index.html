@@ -2403,10 +2403,10 @@
         <!-- ========================================== -->
         <style>
             .site-footer {
-                background: linear-gradient(180deg, #05070e 0%, #03050a 100%);
+                background: #05070e;
                 color: #e8f2fa;
-                border-top: 1px solid rgba(126, 232, 255, 0.14);
-                padding: 96px 5% 44px;
+                border-top: none;
+                padding: 0 0 44px !important;
                 position: relative;
                 z-index: 20;
                 pointer-events: auto;
@@ -2623,8 +2623,8 @@
                 inset: 0;
                 pointer-events: none;
                 background:
-                    linear-gradient(180deg, #05070e 0%, rgba(5, 7, 14, 0.25) 18%, rgba(5, 7, 14, 0.35) 74%, #05070e 100%),
-                    radial-gradient(ellipse 68% 58% at 50% 50%, rgba(5, 7, 14, 0.38) 0%, rgba(5, 7, 14, 0.82) 100%);
+                    linear-gradient(180deg, #05070e 0%, rgba(5, 7, 14, 0.72) 14%, rgba(5, 7, 14, 0.28) 34%, rgba(5, 7, 14, 0.34) 68%, rgba(5, 7, 14, 0.82) 88%, #05070e 100%),
+                    radial-gradient(ellipse 72% 62% at 50% 50%, rgba(5, 7, 14, 0.25) 0%, rgba(5, 7, 14, 0.86) 100%);
             }
             .ck-content {
                 position: relative;
@@ -2826,24 +2826,24 @@
                 const actions = document.getElementById('ck-actions');
                 if (!stage || !headline) return;
 
-                // Split "Let's Connect." into individually animated kinetic letters
+                // Split "Let's Connect." into upright, depth-of-field kinetic letters (zero crooked rotation, zero edge clipping)
                 const text = headline.textContent.trim();
                 headline.textContent = '';
                 const scatterPresets = [
-                    { dx: -34, dy: -26, rot: -14, s: 1.28, o: 0.42 },
-                    { dx: -22, dy:  18, rot:   9, s: 0.92, o: 0.65 },
-                    { dx: -16, dy: -32, rot:  -8, s: 1.18, o: 0.85 },
-                    { dx:  -8, dy:  28, rot:  16, s: 0.84, o: 0.35 },
-                    { dx: -28, dy:  10, rot: -11, s: 1.12, o: 0.55 },
-                    { dx:   0, dy:   0, rot:   0, s: 1.00, o: 1.00 }, // space
-                    { dx:  12, dy: -28, rot:  12, s: 1.24, o: 0.48 },
-                    { dx:  -4, dy:  30, rot:  -9, s: 0.90, o: 0.62 },
-                    { dx:  24, dy: -14, rot:  10, s: 1.16, o: 0.78 },
-                    { dx:  18, dy:  22, rot: -12, s: 0.88, o: 0.50 },
-                    { dx:  30, dy: -24, rot:  14, s: 1.22, o: 0.72 },
-                    { dx:  26, dy:  16, rot:  -7, s: 0.94, o: 0.58 },
-                    { dx:  36, dy: -18, rot:  11, s: 1.15, o: 0.82 },
-                    { dx:  32, dy:  26, rot: -10, s: 1.30, o: 0.45 }
+                    { dx: -0.95, dy: -0.68, s: 1.16, blur: 7, delay: 0.00 },
+                    { dx: -0.62, dy:  0.54, s: 0.92, blur: 4, delay: 0.04 },
+                    { dx: -0.38, dy: -0.82, s: 1.10, blur: 6, delay: 0.02 },
+                    { dx: -0.18, dy:  0.66, s: 0.90, blur: 8, delay: 0.06 },
+                    { dx: -0.52, dy:  0.22, s: 1.06, blur: 5, delay: 0.03 },
+                    { dx:  0.00, dy:  0.00, s: 1.00, blur: 0, delay: 0.00 }, // space
+                    { dx:  0.22, dy: -0.74, s: 1.14, blur: 6, delay: 0.02 },
+                    { dx: -0.08, dy:  0.76, s: 0.92, blur: 7, delay: 0.05 },
+                    { dx:  0.48, dy: -0.36, s: 1.08, blur: 4, delay: 0.01 },
+                    { dx:  0.34, dy:  0.58, s: 0.94, blur: 6, delay: 0.04 },
+                    { dx:  0.68, dy: -0.62, s: 1.12, blur: 5, delay: 0.03 },
+                    { dx:  0.56, dy:  0.42, s: 0.95, blur: 7, delay: 0.06 },
+                    { dx:  0.86, dy: -0.44, s: 1.10, blur: 5, delay: 0.02 },
+                    { dx:  0.96, dy:  0.52, s: 1.18, blur: 8, delay: 0.05 }
                 ];
                 const chars = [];
                 for (let i = 0; i < text.length; i++) {
@@ -2863,37 +2863,41 @@
                     const vh = window.innerHeight || 800;
                     const vw = window.innerWidth || 1280;
                     const totalScroll = Math.max(1, stage.offsetHeight - vh);
-                    // Start assembling as the section enters the viewport, finish assembling near the bottom of the sticky stage
-                    const raw = (-rect.top + vh * 0.42) / (totalScroll + vh * 0.42);
+                    // Begin gently only once the footer is well inside the viewport
+                    const raw = (-rect.top + vh * 0.22) / (totalScroll + vh * 0.22);
                     const p = Math.max(0, Math.min(1, raw));
 
-                    // Letters smoothly converge from p = 0.0 -> 0.76
-                    const lp = Math.max(0, Math.min(1, p / 0.76));
-                    const ease = 1 - Math.pow(1 - lp, 3);
-                    const inv = 1 - ease;
-                    const spreadX = Math.min(vw * 0.42, 460);
-                    const spreadY = Math.min(vh * 0.38, 320);
+                    // Smoothly fade the live-site screensaver in so there is never an abrupt seam
+                    if (grid) {
+                        const bgFade = Math.max(0, Math.min(1, p / 0.28));
+                        const gScale = 1.06 - 0.06 * (1 - Math.pow(1 - Math.min(1, p / 0.78), 3));
+                        grid.style.opacity = bgFade.toFixed(3);
+                        grid.style.transform = `scale(${gScale.toFixed(4)})`;
+                    }
+
+                    // Keep letter travel strictly inside safe viewport bounds (never clips top, left, or right)
+                    const spreadX = Math.min(vw * 0.20, 220);
+                    const spreadY = Math.min(vh * 0.16, 130);
 
                     for (let i = 0; i < chars.length; i++) {
                         const c = chars[i];
                         if (c.isSpace) continue;
-                        const tx = (c.cfg.dx / 36) * spreadX * inv;
-                        const ty = (c.cfg.dy / 32) * spreadY * inv;
-                        const rot = c.cfg.rot * inv;
+                        const lp = Math.max(0, Math.min(1, (p - c.cfg.delay) / (0.72 - c.cfg.delay)));
+                        const ease = 1 - Math.pow(1 - lp, 3);
+                        const inv = 1 - ease;
+                        const tx = c.cfg.dx * spreadX * inv;
+                        const ty = c.cfg.dy * spreadY * inv;
                         const sc = 1 + (c.cfg.s - 1) * inv;
-                        const op = c.cfg.o + (1 - c.cfg.o) * ease;
-                        c.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+                        const blurPx = c.cfg.blur * inv;
+                        // Fade cleanly from 0 -> 1 so stray letters never linger before the section arrives
+                        const op = Math.max(0, Math.min(1, (lp - 0.04) / 0.45));
+                        c.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+                        c.el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
                         c.el.style.opacity = op.toFixed(3);
                     }
 
-                    // Subtle zoom-settle on the 4x2 background visual grid
-                    if (grid) {
-                        const gScale = 1.07 - 0.07 * ease;
-                        grid.style.transform = `scale(${gScale.toFixed(4)})`;
-                    }
-
                     // Reveal eyebrow, subtitle, and CTA buttons cleanly as the headline locks in
-                    const reveal = Math.max(0, Math.min(1, (p - 0.56) / 0.30));
+                    const reveal = Math.max(0, Math.min(1, (p - 0.58) / 0.28));
                     const rEase = 1 - Math.pow(1 - reveal, 3);
                     if (eyebrow) {
                         eyebrow.style.opacity = rEase.toFixed(3);
